@@ -24,6 +24,11 @@ export function picture(p) {
   if (p.kind === "jug") return jug(p);
   if (p.kind === "polygon") return polygon(p);
   if (p.kind === "grid-shape") return gridShape(p);
+  if (p.kind === "l-shape") return lShape(p);
+  if (p.kind === "cubes") return cubes(p);
+  if (p.kind === "cuboid") return cuboid(p);
+  if (p.kind === "triangle" || p.kind === "parallelogram") return slanted(p);
+  if (p.kind === "timetable") return timetable(p);
   return "";
 }
 
@@ -255,13 +260,91 @@ function polygon({ sides, unit = "cm" }) {
 }
 
 /** A shape made of squares on a grid. cells: [[column, row], ...]. Each square is 1 unit. */
-function gridShape({ cells, cols, rows, unit = "cm" }) {
+function gridShape({ cells, cols, rows, unit = "cm", halves = [] }) {
   const s = 26, pad = 6, W = cols * s + pad * 2, H = rows * s + pad * 2;
   const grid = [];
   for (let c = 0; c <= cols; c++) grid.push(`<line x1="${pad + c * s}" y1="${pad}" x2="${pad + c * s}" y2="${pad + rows * s}"/>`);
   for (let r = 0; r <= rows; r++) grid.push(`<line x1="${pad}" y1="${pad + r * s}" x2="${pad + cols * s}" y2="${pad + r * s}"/>`);
-  const filled = cells.map(([c, r]) => `<rect x="${pad + c * s}" y="${pad + r * s}" width="${s}" height="${s}"/>`).join("");
+  const filled = cells.map(([c, r]) => `<rect x="${pad + c * s}" y="${pad + r * s}" width="${s}" height="${s}"/>`).join("")
+    // Half squares, cut corner to corner: corner says which corner of the square is filled.
+    + halves.map(([c, r, corner]) => {
+      const x = pad + c * s, y = pad + r * s;
+      const pts = { tl: [[x, y], [x + s, y], [x, y + s]], tr: [[x, y], [x + s, y], [x + s, y + s]], bl: [[x, y], [x, y + s], [x + s, y + s]], br: [[x + s, y], [x + s, y + s], [x, y + s]] }[corner];
+      return `<polygon points="${pts.map((p) => p.join(",")).join(" ")}"/>`;
+    }).join("");
   return `<figure class="pic"><svg class="grid-shape" viewBox="0 0 ${W} ${H}" role="img" aria-label="A shape made of squares on a grid. Each square is 1 ${unit} by 1 ${unit}." style="max-width:${Math.min(W * 1.3, 340)}px">
       <g class="grid">${grid.join("")}</g><g class="cells">${filled}</g>
     </svg><figcaption>Each square is 1 ${unit} by 1 ${unit}.</figcaption></figure>`;
+}
+
+/** An L shape made of two rectangles, with each side labelled or marked "?". Drawn roughly to scale.
+    sides go clockwise from the top: top, right, inner step across, inner step down, bottom, left. */
+function lShape({ W, H, w, h, labels, unit = "cm" }) {
+  const k = Math.min(180 / W, 150 / H), ox = 64, oy = 26;
+  const X = (v) => (ox + v * k).toFixed(1), Y = (v) => (oy + v * k).toFixed(1);
+  const pts = [[0, 0], [W, 0], [W, h], [w, h], [w, H], [0, H]];
+  // [x, y, nudge x, nudge y, anchor]: side labels sit just outside the shape, reading away from it.
+  const mids = [[W / 2, 0, 0, -14, "middle"], [W, h / 2, 8, 0, "start"], [(W + w) / 2, h, 0, 16, "middle"], [w, (h + H) / 2, 8, 0, "start"], [w / 2, H, 0, 18, "middle"], [0, H / 2, -8, 0, "end"]];
+  const text = labels.map((v, i) => `<text x="${(Number(X(mids[i][0])) + mids[i][2]).toFixed(1)}" y="${(Number(Y(mids[i][1])) + mids[i][3]).toFixed(1)}" dy=".35em" text-anchor="${mids[i][4]}">${v === null ? "?" : `${fmt(v)} ${unit}`}</text>`).join("");
+  const label = `An L shape. Its sides, going round from the top: ${labels.map((v) => (v === null ? "unknown" : `${fmt(v)} ${unit}`)).join(", ")}.`;
+  return `<figure class="pic"><svg class="shape" viewBox="0 0 ${128 + W * k} ${54 + H * k}" role="img" aria-label="${label}" style="max-width:320px">
+      <polygon points="${pts.map(([x, y]) => `${X(x)},${Y(y)}`).join(" ")}"/>${text}
+    </svg><figcaption>Not drawn to scale.</figcaption></figure>`;
+}
+
+/** A cuboid built from 1 cm cubes, drawn at an angle. */
+function cubes({ l, w, h }) {
+  const s = 22, dx = 11, dy = 9;
+  const W = l * s + w * dx + 8, H = h * s + w * dy + 8;
+  const out = [];
+  // Front face, top face and right face, each as a grid of squares.
+  for (let i = 0; i < l; i++) for (let j = 0; j < h; j++) out.push(`<rect class="front" x="${4 + i * s}" y="${4 + w * dy + j * s}" width="${s}" height="${s}"/>`);
+  for (let i = 0; i < l; i++) for (let k = 0; k < w; k++) {
+    const x = 4 + i * s + k * dx, y = 4 + (w - k) * dy;
+    out.push(`<polygon class="top" points="${x},${y} ${x + s},${y} ${x + s + dx},${y - dy} ${x + dx},${y - dy}"/>`);
+  }
+  for (let k = 0; k < w; k++) for (let j = 0; j < h; j++) {
+    const x = 4 + l * s + k * dx, y = 4 + (w - k) * dy + j * s;
+    out.push(`<polygon class="side" points="${x},${y} ${x + dx},${y - dy} ${x + dx},${y - dy + s} ${x},${y + s}"/>`);
+  }
+  return `<figure class="pic"><svg class="cubes" viewBox="0 0 ${W} ${H}" role="img" aria-label="A cuboid built from centimetre cubes: ${l} long, ${w} deep and ${h} high." style="max-width:${Math.min(W * 1.4, 320)}px">${out.join("")}</svg></figure>`;
+}
+
+/** A cuboid with its length, width and height labelled. */
+function cuboid({ l, w, h, unit = "cm" }) {
+  const L = 140, Hh = 80, D = 50, ox = 62, oy = 60;
+  const f = [[ox, oy], [ox + L, oy], [ox + L, oy + Hh], [ox, oy + Hh]];
+  const back = (p) => [p[0] + D * 0.8, p[1] - D * 0.6];
+  return `<figure class="pic"><svg class="cuboid" viewBox="0 0 330 180" role="img" aria-label="A cuboid ${fmt(l)} ${unit} long, ${fmt(w)} ${unit} wide and ${fmt(h)} ${unit} high." style="max-width:300px">
+      <polygon class="top" points="${[f[0], f[1], back(f[1]), back(f[0])].map((p) => p.join(",")).join(" ")}"/>
+      <polygon class="side" points="${[f[1], f[2], back(f[2]), back(f[1])].map((p) => p.join(",")).join(" ")}"/>
+      <polygon class="front" points="${f.map((p) => p.join(",")).join(" ")}"/>
+      <text x="${ox + L / 2}" y="${oy + Hh + 20}" text-anchor="middle">${fmt(l)} ${unit}</text>
+      <text x="${ox - 6}" y="${oy + Hh / 2}" dy=".35em" text-anchor="end">${fmt(h)} ${unit}</text>
+      <text x="${ox + L + D * 0.4 + 10}" y="${oy + Hh + 2 - D * 0.3}" text-anchor="start">${fmt(w)} ${unit}</text>
+    </svg></figure>`;
+}
+
+/** A triangle or parallelogram with its base, perpendicular height (dashed) and a slanted side labelled. */
+function slanted({ kind, base, height, slant, unit = "cm" }) {
+  const B = 180, Hh = 100, ox = 30, oy = 20, off = 50;
+  const pts = kind === "triangle" ? [[ox, oy + Hh], [ox + B, oy + Hh], [ox + off, oy]] : [[ox, oy + Hh], [ox + B, oy + Hh], [ox + B + off, oy], [ox + off, oy]];
+  const label = `A ${kind} with a base of ${fmt(base)} ${unit}, a perpendicular height of ${fmt(height)} ${unit}${slant ? ` and a slanted side of ${fmt(slant)} ${unit}` : ""}.`;
+  return `<figure class="pic"><svg class="shape" viewBox="0 0 ${kind === "triangle" ? 260 : 300} 160" role="img" aria-label="${label}" style="max-width:300px">
+      <polygon points="${pts.map((p) => p.join(",")).join(" ")}"/>
+      <line class="height" x1="${ox + off}" y1="${oy}" x2="${ox + off}" y2="${oy + Hh}"/>
+      <rect class="right-angle" x="${ox + off}" y="${oy + Hh - 10}" width="10" height="10"/>
+      <text x="${ox + B / 2}" y="${oy + Hh + 22}" text-anchor="middle">${fmt(base)} ${unit}</text>
+      <text x="${ox + off + 8}" y="${oy + Hh / 2}" dy=".35em" text-anchor="start">${fmt(height)} ${unit}</text>
+      ${slant ? `<text x="${ox + off / 2 - 8}" y="${oy + Hh / 2}" dy=".35em" text-anchor="end">${fmt(slant)} ${unit}</text>` : ""}
+    </svg><figcaption>Not drawn to scale. The dashed line is the height.</figcaption></figure>`;
+}
+
+/** A bus or train timetable: one row per stop, one column per journey. */
+function timetable({ stops, times }) {
+  const t = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  return `<figure class="pic"><table class="timetable" aria-label="Bus timetable">
+      <thead><tr><th scope="col">Stop</th>${times.map((_, i) => `<th scope="col">Bus ${i + 1}</th>`).join("")}</tr></thead>
+      <tbody>${stops.map((stop, r) => `<tr><th scope="row">${stop}</th>${times.map((col) => `<td>${t(col[r])}</td>`).join("")}</tr>`).join("")}</tbody>
+    </table></figure>`;
 }

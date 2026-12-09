@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.10.0 (2026-12-09)
+
+**Measurement for Years 5 and 6: 16 skills**, each quoting its statement from the DfE programmes of study word for
+word. Measurement is now complete for Years 3 to 6, and Mathling has 146 skills.
+
+- **Year 5:** converting metric units with decimals; inches, pounds and pints; perimeter of composite shapes with
+  missing sides; area of rectangles in cm² and m², and comparing areas; estimating the area of irregular shapes from
+  whole and half squares; volume from 1 cm cubes, and estimating capacity; bus timetables and time problems; measure
+  problems with decimals; scaling a recipe.
+- **Year 6:** converting units to 3 decimal places, including hours as decimals (1.25 hours = 75 minutes); measure
+  problems with several steps; miles and kilometres; same area, different perimeter (and the other way round); which
+  formula finds an area or volume; area of triangles and parallelograms; volume of cuboids in cm³ and m³, and finding
+  a missing edge.
+- **Imperial conversions give the rule to use** (1 inch ≈ 2.5 cm, 1 kg ≈ 2.2 pounds, 1 pint ≈ 570 ml, 5 miles ≈
+  8 km), so every answer is exact. The reasoning is in the README's "Decisions, and why".
+- **New pictures:** L shapes with labelled and missing sides, cuboids built from cubes, cuboids with labelled edges,
+  triangles and parallelograms with a dashed perpendicular height, half squares on grids, and a bus timetable.
+- **New slips spotted and explained**, including using the slanted side instead of the height, forgetting to halve
+  for a triangle, counting only the cubes you can see, counting half squares as whole ones, reading 1.5 hours as 1 hour
+  5 minutes, writing 90 minutes as 1.30 hours, forgetting the journey back, catching a bus that arrives too late, and
+  thinking shapes with the same area must have the same perimeter.
+- 200 tests, with every new skill checked over 3,000 questions against a second, separate working-out.
+
 ## v0.9.0 (2026-12-09)
 
 **Measurement for Years 3 and 4: 16 skills**, each quoting its statement from the DfE programmes of study word for

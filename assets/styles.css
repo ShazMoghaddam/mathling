@@ -507,3 +507,16 @@ button.strand:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix
 .grid-shape .grid line { stroke: var(--line); stroke-width: 1.5; }
 .grid-shape .cells rect { fill: color-mix(in srgb, var(--tint, var(--brand)) 55%, var(--card)); stroke: var(--ink); stroke-width: 1.5; }
 .pic figcaption { text-align: center; font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+.grid-shape .cells polygon { fill: color-mix(in srgb, var(--tint, var(--brand)) 55%, var(--card)); stroke: var(--ink); stroke-width: 1.5; }
+.cubes rect, .cubes polygon, .cuboid polygon { stroke: var(--ink); stroke-width: 1.3; stroke-linejoin: round; }
+.cubes .front, .cuboid .front { fill: color-mix(in srgb, var(--tint, var(--brand)) 60%, var(--card)); }
+.cubes .top, .cuboid .top { fill: color-mix(in srgb, var(--tint, var(--brand)) 30%, var(--card)); }
+.cubes .side, .cuboid .side { fill: color-mix(in srgb, var(--tint, var(--brand)) 85%, var(--ink)); }
+.cuboid text { font-size: 14px; font-weight: 700; fill: var(--ink); }
+.shape .height { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 5; }
+.shape .right-angle { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.timetable { border-collapse: collapse; margin: 0 auto; font-size: 15px; font-variant-numeric: tabular-nums; }
+.timetable th, .timetable td { padding: 6px 10px; border-bottom: 1.5px solid var(--line); text-align: center; }
+.timetable thead th { font-size: 13px; color: var(--muted); }
+.timetable tbody th { text-align: left; font-weight: 700; }
