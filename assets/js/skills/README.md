@@ -30,6 +30,9 @@ export const Y4_NUMBER_LINE = {
 | `input` | `"number"` for the number pad, `"fraction"` for the fraction boxes, `"choice"` for tap-to-pick, or `"order"` to tap numbers into order |
 | `answer` | The right number, the right option's `value`, the values in the right order (for `"order"`), or `frac(n, d, w)` from `engine.js` for a fraction: 1 3⁄4 is `frac(3, 4, 1)` |
 | `mixed` | For `"fraction"`: show a whole-number box too, so mixed numbers like 1 3⁄4 can be typed |
+| `form` | For `"fraction"`, only when the question asks for a way of writing the answer: `"simplest"`, `"mixed"` or `"improper"`. The right amount in another form is "nearly there" |
+| `start` | With `form`: the fraction the question starts from, so typing it straight back gets its own hint |
+| `money`, `percent` | Show £ before the answer box, or % after it |
 | `options` | For `"choice"`: 3 or 4 `{ value, label }`, and every wrong one must also be in `mistakes`. For `"order"`: the tiles |
 | `ends` | For `"order"`: the labels at each end, like `["Smallest", "Largest"]` |
 | `keys` | Optional extra number pad keys: `["−"]` for negative answers, `["."]` for decimals |

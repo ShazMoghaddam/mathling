@@ -1,7 +1,7 @@
 // The engine: seeded randomness, reading typed numbers and checking answers. Run with: npm test
 import test from "node:test";
 import assert from "node:assert/strict";
-import { seeded, tools, fmt, readNumber, check, frac, fmtFrac, readFraction, sameValue, sayFractions, fmtMoney, answerText } from "../assets/js/engine.js";
+import { seeded, tools, fmt, readNumber, check, frac, fmtFrac, readFraction, sameValue, sayFractions, fmtMoney, answerText, fracWords } from "../assets/js/engine.js";
 
 test("the same seed always gives the same numbers", () => {
   const a = seeded("y3:42"), b = seeded("y3:42"), c = seeded("y3:43");
@@ -70,7 +70,7 @@ test("fractions are written and read aloud the way children say them", () => {
   assert.ok(sameValue(frac(1, 2), frac(50, 100)));
   assert.ok(!sameValue(frac(1, 2), frac(2, 3)));
   assert.equal(sayFractions("What is 3⁄4 + 1⁄4?"), "What is 3 quarters + 1 quarter?");
-  assert.equal(sayFractions("2 1⁄2 and 7⁄13"), "2 and 1 half and 7 over 13");
+  assert.equal(sayFractions("2 1⁄2 and 7⁄13"), "2 and 1 half and 7 thirteenths");
 });
 
 test("money always shows pence", () => {
@@ -79,4 +79,33 @@ test("money always shows pence", () => {
   assert.equal(fmtMoney(1234.5), "1,234.50");
   assert.equal(fmtMoney(3), "3");
   assert.equal(answerText({ input: "number", money: true }, 2.4), "£2.40");
+});
+
+test("when a question asks for a form, the right amount in another form is nearly there, not wrong", () => {
+  const simplify = { input: "fraction", form: "simplest", start: frac(6, 8), answer: frac(3, 4), mistakes: [] };
+  assert.equal(check(simplify, { w: "", n: "3", d: "4" }).right, true);
+  const back = check(simplify, { w: "", n: "6", d: "8" });
+  assert.ok(back.nearly && !back.right && /started with/.test(back.says), "typing the question back gets its own hint");
+  const half = check({ ...simplify, start: frac(12, 16) }, { w: "", n: "6", d: "8" });
+  assert.ok(half.nearly && /simplify it further/.test(half.says), "part simplified");
+  assert.equal(check(simplify, { w: "", n: "2", d: "3" }).right, false);
+  assert.ok(!check(simplify, { w: "", n: "2", d: "3" }).nearly, "a different amount is just not yet");
+  const mixed = { input: "fraction", form: "mixed", start: frac(9, 4), answer: frac(1, 4, 2), mistakes: [] };
+  assert.equal(check(mixed, { w: "2", n: "1", d: "4" }).right, true);
+  assert.ok(check(mixed, { w: "", n: "9", d: "4" }).nearly);
+  assert.ok(check(mixed, { w: "1", n: "5", d: "4" }).nearly, "1 5⁄4 is the right amount but not a proper mixed number");
+  const improper = { input: "fraction", form: "improper", start: frac(1, 4, 2), answer: frac(9, 4), mistakes: [] };
+  assert.equal(check(improper, { w: "", n: "9", d: "4" }).right, true);
+  assert.ok(check(improper, { w: "2", n: "1", d: "4" }).nearly);
+});
+
+test("fraction names are said the way children say them", () => {
+  assert.equal(fracWords(1, 2), "1 half");
+  assert.equal(fracWords(3, 2), "3 halves");
+  assert.equal(fracWords(5, 24), "5 twenty-fourths");
+  assert.equal(fracWords(7, 40), "7 fortieths");
+  assert.equal(fracWords(1, 1000), "1 thousandth");
+  assert.equal(fracWords(3, 101), "3 over 101");
+  assert.equal(answerText({ input: "number", percent: true }, 40), "40%");
+  assert.equal(readNumber("40%"), 40);
 });

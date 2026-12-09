@@ -123,7 +123,7 @@ function numberPad(q) {
   const digit = (d) => `<button type="button" class="key" data-key="${d}">${d}</button>`;
   return `
     <form class="pad" novalidate>
-      <div class="answer-wrap ${q.money ? "money" : ""}">${q.money ? `<span class="unit" aria-hidden="true">£</span>` : ""}<input id="answer" class="answer-box" inputmode="none" autocomplete="off" aria-label="Your answer${q.money ? ", in pounds" : ""}" placeholder="?"></div>
+      <div class="answer-wrap ${q.money ? "money" : ""} ${q.percent ? "percent" : ""}">${q.money ? `<span class="unit" aria-hidden="true">£</span>` : ""}<input id="answer" class="answer-box" inputmode="none" autocomplete="off" aria-label="Your answer${q.money ? ", in pounds" : q.percent ? ", as a percentage" : ""}" placeholder="?">${q.percent ? `<span class="unit after" aria-hidden="true">%</span>` : ""}</div>
       <div class="keys">
         ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(digit).join("")}
         ${extra}${digit(0)}
@@ -144,6 +144,7 @@ function fractionPad(q) {
         ${q.mixed ? box("frac-w", "Whole number. Leave it empty if there isn't one", "frac-whole", "") : ""}
         <div class="frac-stack">${box("frac-n", "Top number, the numerator")}<span class="frac-line" aria-hidden="true"></span>${box("frac-d", "Bottom number, the denominator")}</div>
       </div>
+      <div class="nearly-slot" aria-live="polite"></div>
       <p class="frac-tip muted small">${q.mixed ? "A whole number goes in the big box, if there is one." : "Tap a box, then type."}</p>
       <div class="keys">
         ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(digit).join("")}
@@ -165,6 +166,7 @@ function wireFraction(app, submit) {
     b.addEventListener("focus", () => pickBox(b));
     b.addEventListener("click", () => pickBox(b));
     b.addEventListener("input", () => { b.value = b.value.replace(/\D/g, "").slice(0, 4); refresh(); });
+    b.addEventListener("input", () => app.querySelector(".reveal.nearly")?.remove());
     // "/" or the arrow keys move between boxes, as on paper: top, then bottom.
     b.addEventListener("keydown", (e) => {
       if (e.key === "/" || e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); const next = boxes[boxes.indexOf(b) + 1]; if (next) next.focus(); }
@@ -176,6 +178,7 @@ function wireFraction(app, submit) {
     if (key === "next") pickBox(boxes[(boxes.indexOf(active) + 1) % boxes.length]);
     else if (key === "del") active.value = active.value.slice(0, -1);
     else if (active.value.length < 4) active.value += key;
+    app.querySelector(".reveal.nearly")?.remove();
     refresh();
   }));
   app.querySelector("form.pad").addEventListener("submit", (e) => { e.preventDefault(); const v = value(); if (readFraction(v)) submit(v); });
@@ -228,6 +231,17 @@ function answer(ctx, session, progress, turn, given, button) {
   const { q } = turn;
   const result = check(q, given);
   if (result.empty) return;
+  // The right amount, written another way than the question asked: not wrong, so it doesn't count as a try.
+  if (result.nearly) {
+    // Shown right under the answer boxes, so it's seen without scrolling.
+    (ctx.app.querySelector(".nearly-slot") ?? ctx.app.querySelector("#reveal")).innerHTML = `
+      <section class="reveal nearly" aria-labelledby="nearly-title">
+        <h2 id="nearly-title">Nearly there</h2>
+        <p>${rich(result.says)}</p>
+      </section>`;
+    ctx.say(`Nearly there. ${result.says}`);
+    return;
+  }
   turn.tries++;
   const app = ctx.app;
   const reveal = app.querySelector("#reveal");
@@ -243,7 +257,7 @@ function answer(ctx, session, progress, turn, given, button) {
       <section class="reveal good" aria-labelledby="verdict">
         <h2 id="verdict">${icon("i-check")}${turn.tries === 1 ? pickOne(["Right!", "Spot on.", "That's it.", "Nicely done."]) : "Got it on your second go."}</h2>
         <p>${rich(q.why)}</p>
-        <details><summary>How?</summary><ol class="steps">${q.steps.map((s) => `<li>${rich(s)}</li>`).join("")}</ol></details>
+        <details><summary>How?</summary><ol class="steps">${q.steps.map((s) => `<li><span>${rich(s)}</span></li>`).join("")}</ol></details>
         <button class="piece primary" data-next>${session.index + 1 >= session.plan.length ? "Finish" : "Next question"}</button>
       </section>`;
     ctx.say(`Right. ${q.why}`);
@@ -299,7 +313,7 @@ function worked(ctx, session, progress, turn, says = null) {
       <span class="bulb">${icon("s-problem-solving")}</span>
       <div><h2 id="sheet-title">Here's how to work it out</h2>${says ? `<p class="muted">${rich(says)}</p>` : ""}</div>
     </div>
-    <ol class="steps numbered">${q.steps.map((s) => `<li>${rich(s)}</li>`).join("")}</ol>
+    <ol class="steps numbered">${q.steps.map((s) => `<li><span>${rich(s)}</span></li>`).join("")}</ol>
     <p class="answer-line">The answer is <strong>${rich(answerLabel)}</strong>.</p>
     <p class="muted small">A question like this will come back later, so you can try the method yourself.</p>
     <button class="piece primary" data-next>${session.index + 1 >= session.plan.length ? "Finish" : "Next question"}</button>`, {});
@@ -324,6 +338,7 @@ function lock(app, q, given, right) {
   if (input) {
     input.readOnly = true;
     if (right) { input.classList.add("is-right"); input.value = q.money ? fmtMoney(q.answer) : fmt(q.answer); }
+    app.querySelector(".reveal.nearly")?.remove();
     // The pad has done its job: fold it away so the explanation sits right under the answer.
     app.querySelector(".pad")?.classList.add("answered");
   }
