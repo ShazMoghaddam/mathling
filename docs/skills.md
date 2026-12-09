@@ -7,7 +7,7 @@ a little more often in practice.
 
 This file is generated from the code by `npm run skills-doc`, and a test checks it's up to date.
 
-**130 skills so far.** Strands not listed for a year are still to come.
+**146 skills so far.** Strands not listed for a year are still to come.
 
 ## Year 3
 
@@ -188,6 +188,20 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | Per cent: parts per hundred | Recognise the per cent symbol (%) and understand that per cent relates to 'number of parts per hundred', and write percentages as a fraction with denominator 100, and as a decimal. |  |
 | Percentages of halves, quarters, fifths and more | Solve problems which require knowing percentage and decimal equivalents of ½, ¼, ⅕, ⅖, ⅘ and those fractions with a denominator of a multiple of 10 or 25. | 5F–3 |
 
+### Measurement
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| Convert metric units, with decimals | Convert between different units of metric measure. |  |
+| Inches, pounds and pints | Understand and use approximate equivalences between metric units and common imperial units such as inches, pounds and pints. |  |
+| Perimeter of composite shapes | Measure and calculate the perimeter of composite rectilinear shapes in centimetres and metres. |  |
+| Area of rectangles in cm² and m² | Calculate and compare the area of rectangles (including squares), and including using standard units, square centimetres (cm²) and square metres (m²) and estimate the area of irregular shapes. |  |
+| Estimate the area of irregular shapes | Calculate and compare the area of rectangles (including squares), and including using standard units, square centimetres (cm²) and square metres (m²) and estimate the area of irregular shapes. |  |
+| Estimate volume and capacity | Estimate volume and capacity. |  |
+| Timetables and time problems | Solve problems involving converting between units of time. |  |
+| Measure problems with decimals | Use all four operations to solve problems involving measure using decimal notation, including scaling. |  |
+| Scale a recipe | Use all four operations to solve problems involving measure using decimal notation, including scaling. |  |
+
 ## Year 6
 
 ### Place value
@@ -236,6 +250,18 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | Division with decimal answers | Use written division methods in cases where the answer has up to 2 decimal places. |  |
 | Round to the accuracy asked for | Solve problems which require answers to be rounded to specified degrees of accuracy. |  |
 | Fractions, decimals and percentages | Recall and use equivalences between simple fractions, decimals and percentages, including in different contexts. |  |
+
+### Measurement
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| Convert units to 3 decimal places | Use, read, write and convert between standard units, converting measurements of length, mass, volume and time from a smaller unit of measure to a larger unit, and vice versa, using decimal notation to up to 3 decimal places. |  |
+| Measure problems with several steps | Solve problems involving the calculation and conversion of units of measure, using decimal notation up to 3 decimal places where appropriate. |  |
+| Miles and kilometres | Convert between miles and kilometres. |  |
+| Same area, different perimeter | Recognise that shapes with the same areas can have different perimeters and vice versa. |  |
+| When to use a formula | Recognise when it is possible to use formulae for area and volume of shapes. |  |
+| Area of triangles and parallelograms | Calculate the area of parallelograms and triangles. |  |
+| Volume of cuboids in cm³ and m³ | Calculate, estimate and compare volume of cubes and cuboids using standard units, including cubic centimetres (cm³) and cubic metres (m³), and extending to other units. |  |
 
 ---
 

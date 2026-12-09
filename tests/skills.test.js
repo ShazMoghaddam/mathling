@@ -12,6 +12,7 @@ import { DIVISION_CONTEXTS, RATE_PROBLEMS, FOUR_OP_PROBLEMS } from "../assets/js
 import { Y3_PROBLEMS, MONEY_PROBLEMS } from "../assets/js/skills/fractions.js";
 import { Y5_DECIMAL_PROBLEMS, Y6_DIVISION_PROBLEMS } from "../assets/js/skills/fractions-y5-y6.js";
 import { MEASURE_PROBLEMS, CONVERT_PROBLEMS } from "../assets/js/skills/measurement.js";
+import { IMPERIAL, MEASURE_PROBLEMS_Y5, MULTI_STEP_Y6, RECIPES } from "../assets/js/skills/measurement-y5-y6.js";
 
 const SEEDS = 3000;
 const num = (s) => Number(s.replace(/,/g, ""));
@@ -793,6 +794,93 @@ const SECOND_WAY = {
     if (want === "months" || have === "years") return num(n) * 12;
     if (want === "years") return num(n) / 12;
     return (num(n) * SIZE[have]) / SIZE[want];
+  },
+  "y5-me-convert": (q) => {
+    const [, n, from, to] = q.prompt.match(/^([\d,.]+) (\w+) = how many (\w+)\?$/);
+    return Math.round((num(n) * IN_SMALL[from] / IN_SMALL[to]) * 1e6) / 1e6;
+  },
+  "y5-me-imperial": (q) => {
+    const [, a, b, c] = q.prompt.match(/^Use 1 \w+ ≈ ([\d.]+) (\w+)\. About how many (\w+) is/) ?? [];
+    const rule = IMPERIAL.find((r) => q.prompt.includes(r.rule));
+    const [, given, unit] = q.prompt.match(/is ([\d,.]+) (\w+)\?$/);
+    return unit === rule.big ? Math.round(num(given) * rule.k * 100) / 100 : Math.round((num(given) / rule.k) * 100) / 100;
+  },
+  "y5-me-perimeter": (q) => {
+    const { W, H } = q.picture;
+    const [top, right, across, down, bottom, left] = q.picture.labels;
+    // The two missing sides follow from the others; the perimeter of any L shape is also 2 × (W + H).
+    if (top !== null && bottom !== null && across !== null) assert.equal(bottom + across, top);
+    if (left !== null && right !== null && down !== null) assert.equal(right + down, left);
+    return 2 * (W + H);
+  },
+  "y5-me-area": (q) => {
+    const which = q.prompt.match(/^Which rectangle has the bigger area: (\d+) \w+ by (\d+) \w+ or (\d+) \w+ by (\d+) \w+\?$/);
+    if (which) { const [a, b, c, d] = which.slice(1).map(Number); return a * b > c * d ? q.prompt.match(/area: (.+) or/)[1] : q.prompt.match(/ or (.+)\?$/)[1]; }
+    const known = q.picture.sides.filter((x) => x !== null);
+    return known.length === 1 ? known[0] ** 2 : known[0] * known[1];
+  },
+  "y5-me-irregular-area": (q) => q.picture.cells.length + q.picture.halves.length / 2,
+  "y5-me-volume": (q) => {
+    if (q.picture?.kind === "cubes") return q.picture.l * q.picture.w * q.picture.h;
+    const SENSIBLE = { teaspoon: 5, "can of drink": 330, bucket: 10000, "kitchen sink": 20000, bath: 150000, mug: 300 };
+    const key = Object.keys(SENSIBLE).find((k) => q.prompt.includes(k));
+    return q.options.map((o) => o.value).find((v) => measureAmount(v) === SENSIBLE[key]);
+  },
+  "y5-me-time-problems": (q) => {
+    const tt = q.picture?.kind === "timetable" ? q.picture : null;
+    const mins = (t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+    let m = q.prompt.match(/the ([\d:]+) bus take to get from (.+) to (.+)\?$/);
+    if (m) { const col = tt.times.find((c) => c[0] === mins(m[1])); return col[tt.stops.indexOf(m[3])] - col[tt.stops.indexOf(m[2])]; }
+    m = q.prompt.match(/at the Station by ([\d:]+)\./);
+    if (m) { const ok = tt.times.filter((c) => c[c.length - 1] <= mins(m[1])); const c = ok[ok.length - 1]; return T(Math.floor(c[0] / 60), c[0] % 60); }
+    m = q.prompt.match(/in (\d+) minutes (\d+) seconds\. A friend takes (\d+) seconds/);
+    if (m) return Math.abs(Number(m[1]) * 60 + Number(m[2]) - Number(m[3]));
+    return Number(q.prompt.match(/lasts (\d+) minutes/)[1]) % 60;
+  },
+  "y5-me-problems": (q) => textProblem(MEASURE_PROBLEMS_Y5, q, (t, g) => {
+    const c = (k) => Math.round(num(g[k]) * 100);
+    if (t.id === "plank" || t.id === "share") return c("a") / Number(g.n) / 100;
+    if (t.id === "bottles") return (c("a") * Number(g.n)) / 100;
+    if (t.id === "parcels") return (c("a") + c("b") + c("c")) / 100;
+    return (c("a") - c("b")) / 100;
+  }),
+  "y5-me-scaling": (q) => {
+    const [, people, amount, want] = q.prompt.match(/for (\d+) people uses ([\d,]+) \w+ of \w+\. How much \w+ is needed for (\d+) people/).map((x, i) => (i ? num(x) : x));
+    assert.ok(RECIPES.some((r) => q.prompt.includes(r.food)));
+    return (amount * want) / people;
+  },
+  "y6-me-convert": (q) => {
+    const unit = q.prompt.match(/^([\d,.]+) (\w+) = how many (\w+)\?/);
+    return Math.round((num(unit[1]) * IN_SMALL[unit[2]] / IN_SMALL[unit[3]]) * 1e6) / 1e6;
+  },
+  "y6-me-problems": (q) => textProblem(MULTI_STEP_Y6, q, (t, g) => {
+    if (t.id === "jug") return num(g.a) * 1000 - Number(g.n) * num(g.b);
+    if (t.id === "school") return Math.round(num(g.a) * 10 * 2 * Number(g.n)) / 10;
+    if (t.id === "ribbon") return num(g.a) * 100 - Number(g.n) * num(g.b);
+    return Math.floor((num(g.a) * 1000) / num(g.b));
+  }),
+  "y6-me-miles-km": (q) => {
+    const [, n, unit] = q.prompt.match(/is (\d+) (miles|km)\?$/);
+    return unit === "miles" ? (Number(n) / 5) * 8 : (Number(n) / 8) * 5;
+  },
+  "y6-me-same-area": (q) => {
+    const [, a, b, c, d] = q.prompt.match(/: (\d+) cm by (\d+) cm or (\d+) cm by (\d+) cm\?$/).map(Number);
+    const first = `${a} cm by ${b} cm`, second = `${c} cm by ${d} cm`;
+    if (/bigger area/.test(q.prompt)) return a * b > c * d ? first : second;
+    const big = /bigger perimeter/.test(q.prompt);
+    return (a + b > c + d) === big ? first : second;
+  },
+  "y6-me-formulae": (q) => {
+    const p = q.picture;
+    const want = p.kind === "cuboid" ? p.l * p.w * p.h : p.kind === "polygon" ? p.sides[0] * p.sides[1] : p.kind === "triangle" ? (p.base * p.height) / 2 : p.base * p.height;
+    // The right calculation gives the right value; a wrong one that happens to give the same number would be a bad question.
+    return onlyOption(q, (v) => evaluate(v) === want);
+  },
+  "y6-me-area": (q) => (q.picture.kind === "triangle" ? (q.picture.base * q.picture.height) / 2 : q.picture.base * q.picture.height),
+  "y6-me-volume": (q) => {
+    if (q.picture) return q.picture.l * q.picture.w * q.picture.h;
+    const [, v, l, w] = q.prompt.match(/volume of (\d+) \w+³\. Its length is (\d+) \w+ and its width is (\d+)/).map(Number);
+    return v / (l * w);
   },
   "y6-fr-fdp": (q) => {
     if (q.input === "order") {

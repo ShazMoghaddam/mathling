@@ -16,9 +16,9 @@ go, then walks through the method.
 It runs in any browser on a phone, tablet, laptop or desktop. No app to install, no account, no adverts, and nothing
 leaves the device.
 
-> **Mathling is being built in stages.** v0.9.0 has place value, addition and subtraction, multiplication and division,
-> and fractions, decimals and percentages for Years 3 to 6, a Times tables screen, and measurement for Years 3 and 4:
-> 130 skills. The other strands arrive one by one. See the [roadmap](#roadmap) and [everything covered so far](docs/skills.md).
+> **Mathling is being built in stages.** v0.10.0 has place value, addition and subtraction, multiplication and
+> division, fractions, decimals and percentages, and measurement for Years 3 to 6, with a Times tables screen: 146
+> skills. The other strands arrive one by one. See the [roadmap](#roadmap) and [everything covered so far](docs/skills.md).
 
 ## How it helps children learn
 
@@ -127,6 +127,7 @@ contributors know it's deliberate.
 | **Times are typed with a colon key**, like 3:45 or 15:45. | It's how times are written, it works for 12-hour and 24-hour clocks, and it lets the app spot slips like swapping the hands. Picking from four clock times would let a child guess right a quarter of the time. |
 | **Reading a clock face, 3:45 and 15:45 are both right.** | A clock face doesn't show morning or afternoon. When a question asks for a 24-hour time, writing the morning time instead is a real slip, and is explained as one. |
 | **Multiple choice only where the question is a real choice**, such as which unit to use or am or pm. | When a child has to work something out, a typed answer shows what they actually did. Comparisons offer "They're the same" too, so there's no 50:50 guess. |
+| **Imperial conversions give the rule to use**, such as "Use 1 inch ≈ 2.5 cm". | The real equivalents are only approximate. Giving the rule makes every answer exact and keeps the focus on the method, which is what the curriculum asks for. |
 | **Remainders depend on the question.** 31 children in minibuses of 8 needs 4 minibuses, not 3 r 7. | That's what the curriculum asks for ("interpret remainders appropriately for the context"), and it's where children most often go wrong. |
 | **Order of operations is said in plain words**: brackets first, then × and ÷, then + and −. | Mnemonics like BODMAS and BIDMAS can suggest division always comes before multiplication, or addition before subtraction. Plain words avoid that. |
 | **Halfway rounds up** (2.5 rounds to 3). | It's the rule taught in primary schools in England. |
@@ -231,8 +232,8 @@ scripts/check-layout.mjs   plays every screen and skill at four widths and repor
 | v0.6.0 | Multiplication and division for Years 5 and 6: factors, primes, long multiplication and division |
 | v0.7.0 | Fractions and decimals for Years 3 and 4: 18 skills, the fraction boxes, fraction bars and a hundred square |
 | v0.8.0 | Fractions, decimals and percentages for Years 5 and 6: 24 skills, "nearly there" for answers in another form |
-| **v0.9.0** | Measurement for Years 3 and 4: 16 skills, clocks, rulers, jugs, perimeter and area (this release) |
-| v0.10.0 | Measurement for Years 5 and 6 |
+| v0.9.0 | Measurement for Years 3 and 4: 16 skills, clocks, rulers, jugs, perimeter and area |
+| **v0.10.0** | Measurement for Years 5 and 6: 16 skills, timetables, imperial units, area and volume (this release) |
 | v0.11.0 onwards | Shape and angles, statistics, ratio and algebra, problem solving |
 | v1.0.0 | Every strand for Years 3 to 6, an accessibility audit, banner and launch |
 
