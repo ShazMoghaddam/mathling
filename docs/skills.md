@@ -7,7 +7,7 @@ a little more often in practice.
 
 This file is generated from the code by `npm run skills-doc`, and a test checks it's up to date.
 
-**54 skills so far.** Strands not listed for a year are still to come.
+**72 skills so far.** Strands not listed for a year are still to come.
 
 ## Year 3
 
@@ -101,6 +101,22 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | Use rounding to check answers | Use rounding to check answers to calculations and determine, in the context of a problem, levels of accuracy. |  |
 | Multi-step word problems | Solve addition and subtraction multi-step problems in contexts, deciding which operations and methods to use and why. |  |
 
+### Multiply and divide
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| Multiples, factors and common factors | Identify multiples and factors, including finding all factor pairs of a number, and common factors of 2 numbers. | 5MD–2 |
+| Is it prime? Primes up to 100 | Establish whether a number up to 100 is prime and recall prime numbers up to 19. |  |
+| Prime factors and composite numbers | Know and use the vocabulary of prime numbers, prime factors and composite (non-prime) numbers. |  |
+| Square and cube numbers, ² and ³ | Recognise and use square numbers and cube numbers, and the notation for squared (²) and cubed (³). |  |
+| Multiply and divide by 10, 100 and 1,000, including decimals | Multiply and divide whole numbers and those involving decimals by 10, 100 and 1,000. | 5MD–1 |
+| Multiply and divide in your head using facts you know | Multiply and divide numbers mentally, drawing upon known facts. | 5NF–2 |
+| Short multiplication: up to 4 digits by 1 digit | Multiply numbers up to 4 digits by a one- or two-digit number using a formal written method, including long multiplication for two-digit numbers. | 5MD–3 |
+| Long multiplication: up to 3 digits by 2 digits | Multiply numbers up to 4 digits by a one- or two-digit number using a formal written method, including long multiplication for two-digit numbers. |  |
+| Short division, and what to do with the remainder | Divide numbers up to 4 digits by a one-digit number using the formal written method of short division and interpret remainders appropriately for the context. | 5MD–4 |
+| What the = sign means | Solve problems involving addition, subtraction, multiplication and division and a combination of these, including understanding the meaning of the equals sign. |  |
+| Rates and scaling: find one, then multiply | Solve problems involving multiplication and division, including scaling by simple fractions and problems involving simple rates. |  |
+
 ## Year 6
 
 ### Place value
@@ -120,6 +136,18 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | Use a calculation you know to find a related one | Perform mental calculations, including with mixed operations and large numbers. | 6AS/MD–2 |
 | Multi-step word problems with large numbers | Solve addition and subtraction multi-step problems in contexts, deciding which operations and methods to use and why. |  |
 | Estimate to check, to a sensible degree of accuracy | Use estimation to check answers to calculations and determine, in the context of a problem, an appropriate degree of accuracy. |  |
+
+### Multiply and divide
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| Long multiplication: up to 4 digits by 2 digits | Multiply multi-digit numbers up to 4 digits by a two-digit whole number using the formal written method of long multiplication. |  |
+| Long division by a 2-digit number | Divide numbers up to 4 digits by a two-digit whole number using the formal written method of long division, and interpret remainders as whole number remainders, fractions, or by rounding, as appropriate for the context. |  |
+| Remainders as fractions | Divide numbers up to 4 digits by a two-digit whole number using the formal written method of long division, and interpret remainders as whole number remainders, fractions, or by rounding, as appropriate for the context. |  |
+| Short division by a 2-digit number | Divide numbers up to 4 digits by a two-digit number using the formal written method of short division where appropriate, interpreting remainders according to the context. |  |
+| Common factors, common multiples and primes | Identify common factors, common multiples and prime numbers. |  |
+| Order of operations: brackets, then × and ÷, then + and − | Use their knowledge of the order of operations to carry out calculations involving the four operations. |  |
+| Problems using all four operations | Solve problems involving addition, subtraction, multiplication and division. |  |
 
 ---
 
