@@ -6,6 +6,7 @@ import { SKILLS } from "../assets/js/skills/index.js";
 import { makeQuestion, check, fmt } from "../assets/js/engine.js";
 import { STRANDS, YEARS } from "../assets/js/curriculum.js";
 import { picture } from "../assets/js/visuals.js";
+import { PROBLEMS, PROBLEMS_3 } from "../assets/js/skills/add-subtract.js";
 
 const SEEDS = 3000;
 const num = (s) => Number(s.replace(/,/g, ""));
@@ -59,6 +60,58 @@ function rounded(q) {
   return n - r + (2 * r >= p ? p : 0);
 }
 
+function twoNumbers(q) {
+  const [, a, op, b] = q.prompt.match(/([\d,]+) ([+−]) ([\d,]+)[?.]$/);
+  return op === "+" ? num(a) + num(b) : num(a) - num(b);
+}
+function columns(q) {
+  const answer = twoNumbers(q);
+  const [, a, , b] = q.prompt.match(/([\d,]+) ([+−]) ([\d,]+)\?$/);
+  assert.deepEqual([q.picture.top, q.picture.bottom], [num(a), num(b)], `${q.prompt}: the column picture shows the same calculation`);
+  return answer;
+}
+function estimateOrInverse(q) {
+  const est = q.prompt.match(/^Estimate ([\d,]+) ([+−]) ([\d,]+) by rounding each number to the nearest ([\d,]+)\.$/);
+  if (est) {
+    const p = num(est[4]);
+    const r = (n) => { const k = n % p; return n - k + (2 * k >= p ? p : 0); };
+    return est[2] === "+" ? r(num(est[1])) + r(num(est[3])) : r(num(est[1])) - r(num(est[3]));
+  }
+  // Which calculation checks it? Exactly one option must start from the answer, use the opposite operation and
+  // get back to the first number.
+  const [, a, op, b, c] = q.prompt.match(/worked out ([\d,]+) ([+−]) ([\d,]+) = ([\d,]+)\./);
+  assert.equal(op === "+" ? num(a) + num(b) : num(a) - num(b), num(c), `${q.prompt}: the worked example must be right`);
+  const checks = q.options.filter((o) => {
+    const [, x, o2, y] = o.label.match(/^([\d,]+) ([+−]) ([\d,]+)$/);
+    const value = o2 === "+" ? num(x) + num(y) : num(x) - num(y);
+    return num(x) === num(c) && o2 !== op && value === num(a);
+  });
+  assert.equal(checks.length, 1, `${q.prompt}: exactly one option is a correct inverse check`);
+  return checks[0].value;
+}
+function missing(q) {
+  const [, left, right] = q.prompt.match(/^(.+) = ([\d?]+)\. What is the missing number\?$/);
+  const [, x, op, y] = left.match(/^([\d?]+) ([+−]) ([\d?]+)$/);
+  const [X, Y, Z] = [x, y, right].map((v) => (v === "?" ? null : Number(v)));
+  if (op === "+") return X === null ? Z - Y : Y === null ? Z - X : X + Y;
+  return X === null ? Z + Y : Y === null ? X - Z : X - Y;
+}
+function wordProblem(q) {
+  for (const t of [...PROBLEMS, ...PROBLEMS_3]) {
+    const pattern = t.text.replace(/[.?£]/g, (c) => "\\" + c)
+      .replace(/\{([a-d])\}/g, "(?<$1>[\\d,]+)").replace(/\{name\}/, "(?<name>\\w+)").replace(/\{name\}/g, "\\k<name>")
+      .replace(/\{name2\}/g, "\\w+");
+    const m = q.prompt.match(new RegExp(`^${pattern}$`));
+    if (!m) continue;
+    // Our own reading of the calculation, left to right.
+    const tokens = t.solve.split(" ");
+    let total = num(m.groups[tokens[0]]);
+    for (let i = 1; i < tokens.length; i += 2) total += (tokens[i] === "+" ? 1 : -1) * num(m.groups[tokens[i + 1]]);
+    return total;
+  }
+  assert.fail(`no word problem template matches: ${q.prompt}`);
+}
+
 // The second way of working out each answer, read only from what's on screen.
 const SECOND_WAY = {
   "y3-pv-counting": missingInSequence,
@@ -105,11 +158,28 @@ const SECOND_WAY = {
     const [, a, b] = q.prompt.match(/it was ([−\d]+) °C\. In the afternoon it was ([−\d]+) °C/);
     return signed(b) - signed(a);
   },
-  "y3-as-column-add": (q) => {
-    const [, a, b] = q.prompt.match(/What is (\d+) \+ (\d+)\?/).map(Number);
-    assert.deepEqual([q.picture.top, q.picture.bottom], [a, b], "the column picture shows the same sum");
-    return a + b;
+  "y3-as-mental": twoNumbers,
+  "y3-as-complements": (q) => 100 - Number(q.prompt.match(/^(\d+) \+ \? = 100\./)[1]),
+  "y3-as-column-add": columns,
+  "y3-as-column-subtract": columns,
+  "y3-as-estimate-check": estimateOrInverse,
+  "y3-as-missing": missing,
+  "y4-as-column-add": columns,
+  "y4-as-column-subtract": columns,
+  "y4-as-estimate-check": estimateOrInverse,
+  "y4-as-two-step": wordProblem,
+  "y5-as-columns": columns,
+  "y5-as-mental": twoNumbers,
+  "y5-as-rounding-check": estimateOrInverse,
+  "y5-as-multi-step": wordProblem,
+  "y6-as-mental": twoNumbers,
+  "y6-as-related": (q) => {
+    const [, a, b, c, x, op, y] = q.prompt.match(/^([\d,]+) \+ ([\d,]+) = ([\d,]+)\. Use this to find ([\d,]+) ([+−]) ([\d,]+)\./);
+    assert.equal(num(a) + num(b), num(c), `${q.prompt}: the calculation it gives must be true`);
+    return op === "+" ? num(x) + num(y) : num(x) - num(y);
   },
+  "y6-as-multi-step": wordProblem,
+  "y6-as-estimate": estimateOrInverse,
 };
 
 test("every skill has a second way of checking its answers", () => {
@@ -136,7 +206,7 @@ for (const s of SKILLS) {
       const where = `${s.id} seed ${seed}: ${q.prompt}`;
 
       assert.deepEqual(q.answer, SECOND_WAY[s.id](q), `${where}: the answer doesn't match the second way`);
-      assert.ok(q.input === "order" ? q.answer.every(Number.isFinite) : Number.isFinite(q.answer), where);
+      assert.ok(q.input === "order" ? q.answer.every(Number.isFinite) : q.input === "choice" ? q.answer !== undefined : Number.isFinite(q.answer), where);
       if (q.answer < 0) assert.ok(q.keys?.includes("−"), `${where}: a negative answer needs the minus key`);
       assert.deepEqual(makeQuestion(s, seed), q, `${where}: the same seed must give the same question`);
       prompts.add(q.prompt + JSON.stringify(q.picture ?? null) + JSON.stringify(q.options?.map((o) => o.label) ?? null));

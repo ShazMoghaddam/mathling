@@ -2,11 +2,11 @@
    See README.md in this folder for how to write one. */
 
 import { PLACE_VALUE } from "./place-value.js";
-import { Y3_ADD_COLUMNS } from "./add-subtract.js";
+import { ADD_SUBTRACT } from "./add-subtract.js";
 
 export const SKILLS = [
   ...PLACE_VALUE,
-  Y3_ADD_COLUMNS,
+  ...ADD_SUBTRACT,
 ];
 
 export const skill = (id) => SKILLS.find((s) => s.id === id) ?? null;
