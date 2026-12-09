@@ -37,7 +37,7 @@ export const Y4_NUMBER_LINE = {
 | `options` | For `"choice"`: 3 or 4 `{ value, label }`, and every wrong one must also be in `mistakes`. For `"order"`: the tiles |
 | `ends` | For `"order"`: the labels at each end, like `["Smallest", "Largest"]` |
 | `keys` | Optional extra number pad keys: `["−"]` for negative answers, `["."]` for decimals |
-| `picture` | Optional. `{ kind, ... }` drawn by `visuals.js`: `number-line`, `place-value`, `columns`, `sequence`, `array`, `division` (bus stop), `bars` (fraction bars), `pie`, `set` (counters in groups), `hundred` (a hundred square), `clock`, `ruler`, `jug`, `polygon` (a shape with labelled sides) or `grid-shape` (squares on a grid) |
+| `picture` | Optional. `{ kind, ... }` drawn by `visuals.js`: `number-line`, `place-value`, `columns`, `sequence`, `array`, `division` (bus stop), `bars` (fraction bars), `pie`, `set` (counters in groups), `hundred` (a hundred square), `clock`, `ruler`, `jug`, `polygon` (a shape with labelled sides), `grid-shape` (squares on a grid, with optional half squares), `l-shape`, `cubes` (a cuboid of 1 cm cubes), `cuboid` (labelled edges), `triangle` or `parallelogram` (base and perpendicular height), or `timetable` |
 | `why` | One line shown when the answer is right. Says why, not just "well done" |
 | `hint` | A nudge after a first wrong answer. Never gives the answer away |
 | `steps` | The worked method, one step per line, using methods taught in primary schools in England |
