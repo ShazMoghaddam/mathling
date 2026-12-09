@@ -117,7 +117,7 @@ function numberPad(q) {
   const digit = (d) => `<button type="button" class="key" data-key="${d}">${d}</button>`;
   return `
     <form class="pad" novalidate>
-      <input id="answer" class="answer-box" inputmode="none" autocomplete="off" aria-label="Your answer" placeholder="?">
+      <div class="answer-wrap ${q.money ? "money" : ""}">${q.money ? `<span class="unit" aria-hidden="true">£</span>` : ""}<input id="answer" class="answer-box" inputmode="none" autocomplete="off" aria-label="Your answer${q.money ? ", in pounds" : ""}" placeholder="?"></div>
       <div class="keys">
         ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(digit).join("")}
         ${extra}${digit(0)}
@@ -175,7 +175,7 @@ function answer(ctx, session, progress, turn, given, button) {
   turn.tries++;
   const app = ctx.app;
   const reveal = app.querySelector("#reveal");
-  const shown = q.input === "number" ? fmt(Number(String(given).replace(/[\s,]/g, "").replace("−", "-")))
+  const shown = q.input === "number" ? (q.money ? "£" : "") + fmt(Number(String(given).replace(/[\s,£]/g, "").replace("−", "-")))
     : q.input === "order" ? given.map(fmt).join(", ") : q.options.find((o) => o.value === given)?.label;
 
   if (result.right) {
@@ -231,7 +231,7 @@ function worked(ctx, session, progress, turn, says = null) {
   session.shown++;
   finishTurn(session, progress, turn, false);
   session.plan = addSimilar(session.plan, session.index, sk.id, Math.floor(Math.random() * 2 ** 31));
-  const answerLabel = q.input === "number" ? fmt(q.answer) : q.input === "order" ? q.answer.map(fmt).join(", ") : q.options.find((o) => o.value === q.answer).label;
+  const answerLabel = q.input === "number" ? (q.money ? "£" : "") + fmt(q.answer) : q.input === "order" ? q.answer.map(fmt).join(", ") : q.options.find((o) => o.value === q.answer).label;
   sheet(ctx, `
     <div class="sheet-head">
       <span class="bulb">${icon("s-problem-solving")}</span>

@@ -9,6 +9,7 @@
 //   npm run check-layout               (or: node scripts/check-layout.mjs http://localhost:8000 30 320)
 //
 // The second argument is how many questions to try per skill (default 20), and the third checks one width only.
+// ONLY=-as- checks just the skills whose id contains "-as-" (handy after adding a strand).
 
 import { chromium } from "playwright";
 import { SKILLS } from "../assets/js/skills/index.js";
@@ -104,7 +105,7 @@ for (const [width, height] of SIZES) {
   // Every skill: the question, the help panel, the worked method, and a right answer with its "How?"
   await page.evaluate(() => localStorage.setItem("mathling:current", '"p0"'));
   await page.goto(`${SITE}/#/home`); await page.reload(); await page.waitForSelector("[data-today]");
-  for (const skill of SKILLS) {
+  for (const skill of SKILLS.filter((s) => !process.env.ONLY || s.id.includes(process.env.ONLY))) {
     await page.evaluate(({ id, n }) => { window.__plan = Array.from({ length: n }, (_, i) => ({ skillId: id, seed: i * 7919 + 3 })); }, { id: skill.id, n: PER_SKILL });
     await page.goto(`${SITE}/#/home`); await page.waitForSelector("[data-today]");
     await page.click("[data-today]");
@@ -150,4 +151,4 @@ if (problems.size) {
   for (const [p, where] of problems) console.log(`- ${p}\n    first seen: ${where}`);
   process.exit(1);
 }
-console.log(`\nNo layout problems in ${SKILLS.length} skills x ${PER_SKILL} questions at ${SIZES.map((s) => s[0]).join(", ")} px, plus every other screen.`);
+console.log(`\nNo layout problems in ${SKILLS.filter((s) => !process.env.ONLY || s.id.includes(process.env.ONLY)).length} skills x ${PER_SKILL} questions at ${SIZES.map((s) => s[0]).join(", ")} px, plus every other screen.`);

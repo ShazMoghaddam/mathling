@@ -16,8 +16,8 @@ go, then walks through the method.
 It runs in any browser on a phone, tablet, laptop or desktop. No app to install, no account, no adverts, and nothing
 leaves the device.
 
-> **Mathling is being built in stages.** v0.3.0 has place value complete for Years 3 to 6, plus the first addition
-> skill. The other strands arrive one by one. See the [roadmap](#roadmap) and [everything covered so far](docs/skills.md).
+> **Mathling is being built in stages.** v0.4.0 has place value and addition and subtraction complete for Years 3 to
+> 6: 43 skills. The other strands arrive one by one. See the [roadmap](#roadmap) and [everything covered so far](docs/skills.md).
 
 ## How it helps children learn
 
@@ -180,8 +180,8 @@ scripts/check-layout.mjs   plays every screen and skill at four widths and repor
 |---|---|
 | v0.1.0 | The foundation: players, skill map, grown-up corner, offline play, design |
 | v0.2.0 | The maths engine: generated questions, the number pad, help with every answer, progress, five pilot skills |
-| **v0.3.0** | Place value for Years 3 to 6: 25 skills, ordering questions, negative numbers, Roman numerals (this release) |
-| v0.4.0 | Addition and subtraction for Years 3 to 6, with word problems, then play-tested before the rest |
+| v0.3.0 | Place value for Years 3 to 6: 25 skills, ordering questions, negative numbers, Roman numerals |
+| **v0.4.0** | Addition and subtraction for Years 3 to 6: 18 skills, column subtraction, word problems (this release) |
 | v0.5.0 onwards | Multiplication and division with times tables, fractions, decimals and percentages, measurement, shape and angles, statistics, ratio and algebra, problem solving |
 | v1.0.0 | Every strand for Years 3 to 6, an accessibility audit, banner and launch |
 
