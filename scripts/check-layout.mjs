@@ -169,8 +169,9 @@ for (const [width, height] of SIZES) {
         if (q.input === "order") {
           for (const v of value) await page.click(`[data-tile="${q.options.findIndex((o) => o.value === v)}"]`);
           await page.click("[data-check]");
-        } else if (q.input === "number") {
-          await page.fill("#answer", String(value).replace("-", "−")); await page.dispatchEvent("#answer", "input"); await page.click("[data-check]");
+        } else if (q.input === "number" || q.input === "time") {
+          const text = q.input === "time" ? `${q.clock === "24" ? String(value.h).padStart(2, "0") : value.h % 12 || 12}:${String(value.m).padStart(2, "0")}` : String(value).replace("-", "−");
+          await page.fill("#answer", text); await page.dispatchEvent("#answer", "input"); await page.click("[data-check]");
         } else if (q.input === "fraction") {
           if (await page.$("#frac-w")) await page.fill("#frac-w", value.w ? String(value.w) : "");
           await page.fill("#frac-n", value.n || !value.w ? String(value.n) : ""); await page.fill("#frac-d", value.n || !value.w ? String(value.d) : "");
@@ -178,7 +179,7 @@ for (const [width, height] of SIZES) {
         } else await page.click(`[data-option="${q.options.findIndex((o) => o.value === value)}"]`);
       };
       if (i % 2 === 0) {
-        const wrong = q.mistakes[0]?.answer ?? (q.input === "number" ? q.answer + 1 : null);
+        const wrong = q.mistakes[0]?.answer ?? (q.input === "number" ? q.answer + 1 : q.input === "time" ? { h: q.answer.h, m: (q.answer.m + 7) % 60 } : null);
         if (wrong !== null) {
           await answer(wrong);
           await check(page, `${where} (not yet)`);

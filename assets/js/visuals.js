@@ -19,6 +19,11 @@ export function picture(p) {
   if (p.kind === "pie") return pie(p);
   if (p.kind === "set") return set(p);
   if (p.kind === "hundred") return hundred(p);
+  if (p.kind === "clock") return clock(p);
+  if (p.kind === "ruler") return ruler(p);
+  if (p.kind === "jug") return jug(p);
+  if (p.kind === "polygon") return polygon(p);
+  if (p.kind === "grid-shape") return gridShape(p);
   return "";
 }
 
@@ -167,4 +172,96 @@ function hundred({ shaded }) {
     cells.push(`<rect class="${i < shaded ? "on" : ""}" x="${4 + col * s}" y="${4 + row * s}" width="${s}" height="${s}"/>`);
   }
   return `<figure class="pic"><svg class="fr" viewBox="0 0 228 228" role="img" aria-label="A hundred square with ${shaded} of the 100 small squares shaded." style="max-width:200px">${cells.join("")}</svg></figure>`;
+}
+
+/* ---------- Measurement ---------- */
+
+const ROMAN = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+
+/** An analogue clock. The hour hand moves on between the numbers as the minutes pass, as on a real clock. */
+function clock({ h, m, roman = false }) {
+  const C = 100, R = 92;
+  const at = (angle, r) => [C + r * Math.sin((angle * Math.PI) / 180), C - r * Math.cos((angle * Math.PI) / 180)].map((v) => v.toFixed(2));
+  const ticks = Array.from({ length: 60 }, (_, i) => {
+    const big = i % 5 === 0;
+    const [x1, y1] = at(i * 6, R - (big ? 11 : 6)), [x2, y2] = at(i * 6, R - 2);
+    return `<line class="${big ? "big" : ""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  }).join("");
+  const numbers = Array.from({ length: 12 }, (_, i) => {
+    const [x, y] = at(i * 30, R - (roman ? 26 : 24));
+    return `<text x="${x}" y="${y}" dy=".35em" text-anchor="middle"${roman ? ' class="roman"' : ""}>${roman ? ROMAN[i] : i === 0 ? 12 : i}</text>`;
+  }).join("");
+  const hourAngle = ((h % 12) + m / 60) * 30, minuteAngle = m * 6;
+  const [hx, hy] = at(hourAngle, 48), [mx, my] = at(minuteAngle, 74);
+  const label = `An analogue clock${roman ? " with Roman numerals" : ""}. The short hour hand and the long minute hand show a time.`;
+  return `<figure class="pic"><svg class="clock" viewBox="0 0 200 200" role="img" aria-label="${label}" style="max-width:220px">
+      <circle class="face" cx="${C}" cy="${C}" r="${R + 4}"/>
+      <g class="ticks">${ticks}</g>${numbers}
+      <line class="hand hour" x1="${C}" y1="${C}" x2="${hx}" y2="${hy}"/>
+      <line class="hand minute" x1="${C}" y1="${C}" x2="${mx}" y2="${my}"/>
+      <circle class="pin" cx="${C}" cy="${C}" r="5"/>
+    </svg></figure>`;
+}
+
+/** A ruler in centimetres with millimetre marks, and a bar starting at 0 to be measured. */
+function ruler({ length, value, unit = "cm" }) {
+  const W = 320, L = 14, R = W - 14, step = (R - L) / (length * 10);
+  const marks = Array.from({ length: length * 10 + 1 }, (_, i) => {
+    const h = i % 10 === 0 ? 16 : i % 5 === 0 ? 11 : 7;
+    return `<line x1="${L + i * step}" y1="44" x2="${L + i * step}" y2="${44 + h}"/>`;
+  }).join("");
+  const labels = Array.from({ length: length + 1 }, (_, i) => `<text x="${L + i * 10 * step}" y="76" text-anchor="middle">${i}</text>`).join("");
+  const end = L + value * 10 * step;
+  return `<figure class="pic"><svg class="ruler" viewBox="0 0 ${W} 86" role="img" aria-label="A ruler marked in centimetres and millimetres, with a strip lined up at 0." style="max-width:${W + 20}px">
+      <rect class="strip" x="${L}" y="14" width="${(end - L).toFixed(2)}" height="22" rx="4"/>
+      <rect class="body" x="4" y="40" width="${W - 8}" height="44" rx="6"/>
+      <g class="marks">${marks}</g>${labels}<text class="unit-label" x="${W - 12}" y="76" text-anchor="end">${unit === "cm" ? "" : unit}</text>
+    </svg></figure>`;
+}
+
+/** A measuring jug with a scale up the side and liquid up to a level. */
+function jug({ max, step, value, unit = "ml" }) {
+  const H = 190, top = 20, bottom = top + H, x0 = 70, x1 = 190;
+  const y = (v) => bottom - (H * v) / max;
+  const minor = step / 2;
+  const marks = Array.from({ length: Math.round(max / minor) + 1 }, (_, i) => {
+    const v = i * minor, big = Math.abs(v / step - Math.round(v / step)) < 1e-9;
+    return `<line x1="${x0}" y1="${y(v)}" x2="${x0 + (big ? 18 : 10)}" y2="${y(v)}"/>${big ? `<text x="${x0 - 8}" y="${y(v)}" dy=".35em" text-anchor="end">${fmt(v)}</text>` : ""}`;
+  }).join("");
+  return `<figure class="pic"><svg class="jug" viewBox="0 0 240 ${bottom + 14}" role="img" aria-label="A measuring jug marked in ${unit} up to ${fmt(max)} ${unit}, with water inside." style="max-width:220px">
+      <rect class="water" x="${x0}" y="${y(value)}" width="${x1 - x0}" height="${bottom - y(value)}"/>
+      <path class="glass" d="M${x0} ${top - 8}V${bottom}H${x1}V${top - 8}"/>
+      <g class="marks">${marks}</g><text class="unit-label" x="${x1 + 6}" y="${top}" >${unit}</text>
+    </svg></figure>`;
+}
+
+/** A shape with each side labelled. Not drawn to scale, like the shapes in a maths book. */
+function polygon({ sides, unit = "cm" }) {
+  const n = sides.length, C = 110, R = 72;
+  const pts = Array.from({ length: n }, (_, i) => {
+    const a = (Math.PI * 2 * i) / n - Math.PI / 2 + (n === 4 ? Math.PI / 4 : 0);
+    return [C + R * Math.cos(a) * (n === 4 ? 1.25 : 1), C * 0.9 + R * Math.sin(a) * (n === 4 ? 0.8 : 1)];
+  });
+  const labels = pts.map((p, i) => {
+    const q = pts[(i + 1) % n];
+    const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+    const dx = mx - C, dy = my - C * 0.9, len = Math.hypot(dx, dy) || 1;
+    return `<text x="${(mx + (dx / len) * 20).toFixed(1)}" y="${(my + (dy / len) * 20).toFixed(1)}" dy=".35em" text-anchor="middle">${sides[i] === null ? "?" : `${fmt(sides[i])} ${unit}`}</text>`;
+  }).join("");
+  const label = `A shape with ${n} sides, labelled ${sides.map((v) => (v === null ? "unknown" : `${fmt(v)} ${unit}`)).join(", ")}.`;
+  return `<figure class="pic"><svg class="shape" viewBox="-10 0 240 210" role="img" aria-label="${label}" style="max-width:280px">
+      <polygon points="${pts.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ")}"/>${labels}
+    </svg></figure>`;
+}
+
+/** A shape made of squares on a grid. cells: [[column, row], ...]. Each square is 1 unit. */
+function gridShape({ cells, cols, rows, unit = "cm" }) {
+  const s = 26, pad = 6, W = cols * s + pad * 2, H = rows * s + pad * 2;
+  const grid = [];
+  for (let c = 0; c <= cols; c++) grid.push(`<line x1="${pad + c * s}" y1="${pad}" x2="${pad + c * s}" y2="${pad + rows * s}"/>`);
+  for (let r = 0; r <= rows; r++) grid.push(`<line x1="${pad}" y1="${pad + r * s}" x2="${pad + cols * s}" y2="${pad + r * s}"/>`);
+  const filled = cells.map(([c, r]) => `<rect x="${pad + c * s}" y="${pad + r * s}" width="${s}" height="${s}"/>`).join("");
+  return `<figure class="pic"><svg class="grid-shape" viewBox="0 0 ${W} ${H}" role="img" aria-label="A shape made of squares on a grid. Each square is 1 ${unit} by 1 ${unit}." style="max-width:${Math.min(W * 1.3, 340)}px">
+      <g class="grid">${grid.join("")}</g><g class="cells">${filled}</g>
+    </svg><figcaption>Each square is 1 ${unit} by 1 ${unit}.</figcaption></figure>`;
 }

@@ -471,13 +471,39 @@ button.strand:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix
 .nearly-slot .reveal { margin: 0; padding: 14px 16px; gap: 4px; }
 .nearly-slot .reveal p { margin: 0; }
 
-/* Very narrow phones: a smaller ring gives long strand names ("Fractions, decimals, %") room to wrap between words */
+/* Very narrow phones: the ring sits above the name, so long names ("Measurement", "Fractions, decimals, %") get the
+   full width of the tile instead of being squeezed beside it */
 @media (max-width: 360px) {
-  .strand { grid-template-columns: 32px 1fr; padding: 10px; column-gap: 8px; }
-  .strand .ring, .strand .strand-icon { width: 32px; height: 32px; }
-  .strand-name { font-size: 14px; }
+  .strand, .strand.locked { grid-template-columns: 1fr; grid-template-rows: auto; row-gap: 6px; padding: 10px 12px; align-content: start; }
+  .strand .ring, .strand .strand-icon, .strand.locked .ring, .strand.locked .strand-icon { width: 32px; height: 32px; grid-row: 1; grid-column: 1; }
+  .strand-name { grid-row: 2; font-size: 14px; }
+  .soon { grid-column: 1; grid-row: 3; }
 }
 
 /* A stacked fraction never breaks inside its numbers */
 .frac { flex-shrink: 0; }
 .frac > span { white-space: nowrap; }
+
+/* Measurement pictures */
+.clock .face { fill: var(--card); stroke: var(--ink); stroke-width: 4; }
+.clock .ticks line { stroke: var(--muted); stroke-width: 1.5; }
+.clock .ticks line.big { stroke: var(--ink); stroke-width: 3; }
+.clock text { font-size: 17px; font-weight: 700; fill: var(--ink); }
+.clock text.roman { font-size: 13px; }
+.clock .hand { stroke: var(--ink); stroke-linecap: round; }
+.clock .hand.hour { stroke-width: 8; }
+.clock .hand.minute { stroke-width: 4; }
+.clock .pin { fill: var(--ink); }
+.ruler .body { fill: color-mix(in srgb, var(--tint, var(--brand)) 22%, var(--card)); stroke: var(--ink); stroke-width: 1.5; }
+.ruler .marks line { stroke: var(--ink); stroke-width: 1.2; }
+.ruler text { font-size: 12px; font-weight: 700; fill: var(--ink); }
+.ruler .strip { fill: var(--brand); }
+.jug .glass { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.jug .water { fill: color-mix(in srgb, #3A8DFF 45%, var(--card)); }
+.jug .marks line { stroke: var(--ink); stroke-width: 1.5; }
+.jug text { font-size: 12px; font-weight: 700; fill: var(--ink); }
+.shape polygon { fill: color-mix(in srgb, var(--tint, var(--brand)) 25%, var(--card)); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.shape text { font-size: 14px; font-weight: 700; fill: var(--ink); }
+.grid-shape .grid line { stroke: var(--line); stroke-width: 1.5; }
+.grid-shape .cells rect { fill: color-mix(in srgb, var(--tint, var(--brand)) 55%, var(--card)); stroke: var(--ink); stroke-width: 1.5; }
+.pic figcaption { text-align: center; font-size: 13px; color: var(--muted); margin-top: 4px; }
