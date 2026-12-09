@@ -1,5 +1,30 @@
 # Changelog
 
+## v0.3.0 (2026-12-09)
+
+**Place value, complete for Years 3 to 6: 25 skills**, each quoting its statement from the DfE programmes of study word
+for word, with its ready-to-progress code from the DfE's mathematics guidance where one clearly applies.
+
+- **Year 3:** count in 4s, 8s, 50s and 100s; 10 or 100 more or less; the value of each digit; splitting numbers into
+  hundreds, tens and ones in more than one way (457 = 300 + 150 + 7); comparing and ordering; number lines and
+  scales split into 2, 4, 5 or 10 parts; numbers in numerals and in words.
+- **Year 4:** count in 6s, 7s, 9s, 25s and 1,000s; 1,000 more or less; counting back through 0 into negative
+  numbers; digit value; ordering past 1,000; scales to 10,000; rounding to 10, 100 and 1,000; Roman numerals to 100.
+- **Year 5:** digit value and ordering to 1,000,000; counting in powers of 10; negative numbers in context
+  (temperatures); rounding to 100,000; Roman numerals to 1,000, including years.
+- **Year 6:** digit value and ordering to 10,000,000; rounding any whole number; the difference between two
+  temperatures across 0.
+- **New ways to answer:** tap numbers into order (long numbers stack so they never get squeezed), a minus key on the
+  number pad, and number sequences with a gap to fill.
+- **New slips spotted and explained**, including ordering by the first digit only, not exchanging when a digit passes
+  9 (395 + 10 written as 305), adding every Roman numeral (IV read as 6), and ignoring the minus sign across 0.
+- **Ready-to-progress skills come up a little more often** in practice, as the DfE guidance suggests.
+- **`docs/skills.md`** lists every skill with its statement and code, for parents and teachers. It's generated from
+  the code, and a test checks it's up to date.
+- Pictures: place value charts to millions with school headings (M, HTh, TTh, Th, H, T, O), number lines through 0,
+  and number sequences.
+- 64 tests, with every skill checked over 3,000 questions against a second, separate working-out.
+
 ## v0.2.0 (2026-12-09)
 
 **The maths engine: Today's practice now works.** Every question is made by code, every answer is checked a second

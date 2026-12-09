@@ -6,9 +6,10 @@
      {
        prompt,                 what the child reads
        speak?,                 how read-aloud should say it, when the prompt has symbols (e.g. "4,732")
-       input: "number" | "choice",
-       answer,                 a number for "number", the right option's value for "choice"
-       options?,               for "choice": [{ value, label }]
+       input: "number" | "choice" | "order",
+       answer,                 a number for "number", the right option's value for "choice", the values in the
+                               right order for "order"
+       options?,               for "choice" and "order": [{ value, label }]
        keys?,                  extra number-pad keys, e.g. ["."] for decimals
        picture?,               { kind, ...data } drawn by visuals.js
        why,                    one short line shown when the answer is right
@@ -74,8 +75,13 @@ export function readNumber(typed) {
     what to tell the child and key and label describe the slip for the grown-up corner. Otherwise they're null. */
 export function check(question, given) {
   const value = question.input === "number" ? readNumber(given) : given;
-  if (value === null || value === undefined || value === "") return { right: false, empty: true, says: null, key: null, label: null };
-  const same = (x) => (typeof x === "number" && typeof value === "number" ? Math.abs(x - value) < 1e-9 : x === value);
+  if (value === null || value === undefined || value === "" || (Array.isArray(value) && value.length < (question.answer?.length ?? 0))) {
+    return { right: false, empty: true, says: null, key: null, label: null };
+  }
+  const same = (x) => {
+    if (Array.isArray(x)) return Array.isArray(value) && x.length === value.length && x.every((v, i) => v === value[i]);
+    return typeof x === "number" && typeof value === "number" ? Math.abs(x - value) < 1e-9 : x === value;
+  };
   if (same(question.answer)) return { right: true, says: null, key: null, label: null };
   const known = question.mistakes.find((m) => same(m.answer));
   return { right: false, says: known?.says ?? null, key: known?.key ?? null, label: known?.label ?? null };

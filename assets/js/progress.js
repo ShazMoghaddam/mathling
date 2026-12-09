@@ -82,7 +82,7 @@ export function ringFill(skills, progress) {
 /**
  * Plan a practice session: SESSION questions, mixing skills so the same one never comes twice in a row when there's
  * a choice. Skills that need practice come up most, then ones being learnt, then new ones, and mastered ones now and
- * then so they stay fresh. If the year has no skills yet, it reviews earlier years.
+ * then so they stay fresh. Ready-to-progress skills get extra weight.
  */
 export function planSession({ skills, progress, rng = Math.random, length = SESSION }) {
   const weight = { practise: 5, learning: 3, new: 3, mastered: 1 };
@@ -91,7 +91,8 @@ export function planSession({ skills, progress, rng = Math.random, length = SESS
   let last = null;
   for (let i = 0; i < length; i++) {
     const pool = skills.length > 1 ? skills.filter((s) => s.id !== last) : skills;
-    const weights = pool.map((s) => weight[status(progress.skills[s.id])]);
+    // Ready-to-progress skills (the DfE's core ideas for each year) count for a little more.
+    const weights = pool.map((s) => weight[status(progress.skills[s.id])] * (s.rtp ? 1.5 : 1));
     let r = rng() * weights.reduce((a, b) => a + b, 0);
     let chosen = pool[pool.length - 1];
     for (let j = 0; j < pool.length; j++) { r -= weights[j]; if (r < 0) { chosen = pool[j]; break; } }
