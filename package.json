@@ -1,6 +1,6 @@
 {
   "name": "mathling",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "Maths practice for Years 3 to 6 that explains every mistake. Built to follow the National Curriculum in England.",
   "type": "module",
@@ -9,7 +9,8 @@
   "scripts": {
     "test": "node --test tests/*.test.js",
     "start": "python3 -m http.server 8000",
-    "skills-doc": "node scripts/skills-doc.js"
+    "skills-doc": "node scripts/skills-doc.js",
+    "check-layout": "node scripts/check-layout.mjs http://localhost:8000"
   },
   "engines": {
     "node": ">=22"
