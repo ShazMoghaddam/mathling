@@ -263,6 +263,13 @@ button.strand:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix
 .cols-rule { grid-column: 1 / -1; height: 3px; background: var(--ink); border-radius: 2px; margin: 4px 0; }
 .cols-blank { height: 40px; border: 2px dashed var(--line); border-radius: 8px; margin: 2px 3px; }
 
+/* Bus stop division: the divisor sits outside the bar, the digits underneath it */
+.bus { display: grid; grid-template-columns: auto repeat(var(--n), minmax(0, 44px)); justify-content: center; row-gap: 4px;
+  text-align: center; font-weight: 700; font-size: clamp(20px, calc((100vw - 96px) / (var(--n) + 1.5) * 0.72), 32px); }
+.bus-div { padding: 0 10px 0 4px; line-height: 1.3; align-self: center; }
+.bus-in { line-height: 1.3; border-top: 3px solid var(--ink); }
+.bus-div + .bus-in { border-left: 3px solid var(--ink); border-top-left-radius: 8px; }
+
 .pad { display: flex; flex-direction: column; gap: 12px; }
 .answer-box {
   min-height: 64px; border-radius: 20px; border: 3px solid var(--brand); background: var(--card); text-align: center;

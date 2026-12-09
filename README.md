@@ -16,9 +16,8 @@ go, then walks through the method.
 It runs in any browser on a phone, tablet, laptop or desktop. No app to install, no account, no adverts, and nothing
 leaves the device.
 
-> **Mathling is being built in stages.** v0.5.0 has place value and addition and subtraction for Years 3 to 6, and
-> multiplication and division for Years 3 and 4 with a Times tables screen: 54 skills. The other strands arrive one by
-> one. See the [roadmap](#roadmap) and [everything covered so far](docs/skills.md).
+> **Mathling is being built in stages.** v0.6.0 has place value, addition and subtraction, and multiplication and
+> division for Years 3 to 6, with a Times tables screen: 72 skills. The other strands arrive one by one. See the [roadmap](#roadmap) and [everything covered so far](docs/skills.md).
 
 ## How it helps children learn
 
@@ -177,7 +176,7 @@ assets/js/app.js           the screens: players, home, skill map, grown-up corne
 assets/js/practice.js      a practice session: questions, number pad, help, summary
 assets/js/tables.js        the Times tables screen: quick rounds, facts to practise, check practice
 assets/js/engine.js        makes questions from skills and checks answers
-assets/js/skills/          every skill, one file per strand (see its README to add one)
+assets/js/skills/          every skill, grouped by strand (see its README to add one)
 assets/js/progress.js      mastery, streaks, times tables facts and planning a session
 assets/js/visuals.js       number lines, place value charts and column sums, drawn as SVG
 assets/js/feedback.js      sound, buzz and read-aloud
@@ -199,8 +198,8 @@ scripts/check-layout.mjs   plays every screen and skill at four widths and repor
 | v0.2.0 | The maths engine: generated questions, the number pad, help with every answer, progress, five pilot skills |
 | v0.3.0 | Place value for Years 3 to 6: 25 skills, ordering questions, negative numbers, Roman numerals |
 | v0.4.0 | Addition and subtraction for Years 3 to 6: 18 skills, column subtraction, word problems |
-| **v0.5.0** | Multiplication and division for Years 3 and 4, the Times tables screen and check practice (this release) |
-| v0.6.0 | Multiplication and division for Years 5 and 6: factors, primes, long multiplication and division |
+| v0.5.0 | Multiplication and division for Years 3 and 4, the Times tables screen and check practice |
+| **v0.6.0** | Multiplication and division for Years 5 and 6: factors, primes, long multiplication and division (this release) |
 | v0.7.0 onwards | Fractions, decimals and percentages, measurement, shape and angles, statistics, ratio and algebra, problem solving |
 | v1.0.0 | Every strand for Years 3 to 6, an accessibility audit, banner and launch |
 
