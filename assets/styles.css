@@ -85,6 +85,7 @@ p { margin: 0; }
 .bar { display: flex; align-items: center; gap: 12px; min-height: 44px; }
 .bar.spread { justify-content: space-between; }
 .brand { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+.brand-link { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; border-radius: 12px; }
 .logo { width: 36px; height: 36px; stroke-width: 3.2; }
 .intro { display: flex; flex-direction: column; gap: 8px; }
 .intro p, .lead { color: var(--muted); font-size: 17px; }
@@ -122,6 +123,12 @@ p { margin: 0; }
 .face .icon { width: 64%; height: 64%; stroke-width: 1.6; }
 .face.small { width: 34px; height: 34px; background: var(--tint); color: var(--on); }
 .face.big { width: 76px; height: 76px; }
+.face.initial { background: var(--tint); color: var(--on); }
+.letter-face { font-size: 0.5em; font-weight: 800; line-height: 1; }
+.face.big .letter-face { font-size: 34px; }
+.face.small .letter-face { font-size: 16px; }
+.player .face.initial { box-shadow: 0 0 0 4px #FFFAF3; }
+.optional { font-weight: 500; color: var(--muted); }
 .face.plain { background: var(--brand-soft); color: var(--brand); }
 .face.plain .icon { stroke-width: 2.2; width: 44%; height: 44%; }
 
@@ -164,12 +171,17 @@ p { margin: 0; }
 .bar-right { display: flex; align-items: center; gap: 8px; }
 .streak-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--card); border: 1.5px solid var(--line); border-radius: 999px; padding: 7px 12px; font-size: 14px; font-weight: 700; }
 .streak-chip .icon { width: 18px; height: 18px; color: #FF7A1A; stroke-width: 2; }
-.who-chip { border: 0; background: var(--card); border: 1.5px solid var(--line); border-radius: 999px; padding: 4px 16px 4px 4px; display: inline-flex; align-items: center; gap: 10px; font-weight: 700; min-height: 44px; }
+.who-chip { border: 0; background: var(--card); border: 1.5px solid var(--line); border-radius: 999px; padding: 4px 16px 4px 4px; display: inline-flex; align-items: center; gap: 10px; font-weight: 700; min-height: 44px; min-width: 0; max-width: 100%; }
+.who-chip span:last-child { overflow-wrap: anywhere; line-height: 1.2; text-align: left; }
+@media (max-width: 420px) { .streak-chip .streak-word { display: none; } } /* the chip's label still says "days" to screen readers */
+.bar.spread { min-width: 0; }
+.bar-right { flex: none; }
 .practice-card {
-  position: relative; overflow: hidden; border-radius: 28px; background: var(--brand); color: #FFFFFF;
+  position: relative; border-radius: 28px; color: #FFFFFF;
+  /* The yellow circle peeking in at the bottom right, drawn as a background so nothing spills outside the card */
+  background: radial-gradient(circle 75px at calc(100% - 31px) calc(100% - 21px), #FFC21A 74px, transparent 75px), var(--brand);
   padding: 22px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 7px 0 var(--brand-deep);
 }
-.practice-card::before { content: ""; position: absolute; right: -44px; bottom: -54px; width: 150px; height: 150px; border-radius: 50%; background: #FFC21A; }
 .practice-card > * { position: relative; max-width: 86%; }
 .practice-card h1 { color: #FFFFFF; font-size: 30px; }
 .practice-card .date { font-size: 14px; font-weight: 600; opacity: .9; }
@@ -354,7 +366,7 @@ button.strand:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix
 .site-foot a { color: #FFFFFF; text-underline-offset: 3px; }
 .site-foot a:hover { color: #FFC21A; }
 .foot-col { display: flex; flex-direction: column; gap: 4px; }
-.foot-brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+.foot-brand { color: #FFFFFF; text-decoration: none; display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; margin-bottom: 4px; }
 .foot-brand .logo { width: 28px; height: 28px; }
 .foot-head { font-weight: 700; }
 
