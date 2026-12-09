@@ -15,6 +15,7 @@
        why,                    one short line shown when the answer is right
        hint,                   a nudge shown after a first wrong answer
        steps,                  the worked method, one step per line
+       money?,                 true when the answer is in pounds: a £ is shown beside the answer
        mistakes,               [{ answer, key, says, label }]: wrong answers that come from a known slip.
                                says is for the child, label is for the grown-up corner, key groups them.
      }
@@ -66,7 +67,7 @@ export function makeQuestion(skill, seed) {
 
 /** Turn what was typed into a number: accepts "4300", "4,300", " 4 300 ", "0.5", ".5", "-3" and "−3". */
 export function readNumber(typed) {
-  const clean = String(typed ?? "").replace(/[\s,]/g, "").replace("−", "-");
+  const clean = String(typed ?? "").replace(/[\s,£]/g, "").replace("−", "-");
   if (!/^-?(\d+\.?\d*|\.\d+)$/.test(clean)) return null;
   return Number(clean);
 }

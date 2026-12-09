@@ -31,6 +31,7 @@ test("typed answers are read kindly: commas, spaces and minus signs are fine", (
   assert.equal(readNumber("4,300"), 4300);
   assert.equal(readNumber(" 4 300 "), 4300);
   assert.equal(readNumber(".5"), 0.5);
+  assert.equal(readNumber("£155"), 155);
   assert.equal(readNumber("−3"), -3);
   assert.equal(readNumber("4..3"), null);
   assert.equal(readNumber("abc"), null);

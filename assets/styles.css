@@ -244,7 +244,9 @@ button.strand:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix
 .seq span { min-width: 56px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--tint) 14%, var(--card)); border: 2px solid color-mix(in srgb, var(--tint) 35%, var(--line)); text-align: center; font-size: 22px; font-weight: 700; }
 .seq .seq-gap { border-style: dashed; border-color: var(--brand); background: var(--card); color: var(--brand); }
 [data-theme="dark"] .seq .seq-gap { color: #B3AAFF; border-color: #B3AAFF; }
-.cols { display: grid; grid-template-columns: repeat(var(--n), 44px); justify-content: center; row-gap: 2px; font-size: 32px; font-weight: 700; text-align: center; }
+.cols { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 44px)); justify-content: center; row-gap: 2px; text-align: center; font-weight: 700;
+  /* Digits shrink on narrow screens so a 6-digit sum still fits in its columns */
+  font-size: clamp(20px, calc((100vw - 96px) / var(--n) * 0.72), 32px); }
 .cols span { line-height: 1.3; }
 .cols-rule { grid-column: 1 / -1; height: 3px; background: var(--ink); border-radius: 2px; margin: 4px 0; }
 .cols-blank { height: 40px; border: 2px dashed var(--line); border-radius: 8px; margin: 2px 3px; }
@@ -254,6 +256,8 @@ button.strand:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix
   min-height: 64px; border-radius: 20px; border: 3px solid var(--brand); background: var(--card); text-align: center;
   font-size: 32px; font-weight: 700; letter-spacing: 1px; width: 100%; caret-color: var(--brand);
 }
+.answer-wrap { position: relative; }
+.answer-wrap .unit { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); font-size: 28px; font-weight: 700; color: var(--muted); pointer-events: none; }
 .answer-box::placeholder { color: var(--line); }
 .answer-box:focus { outline: none; box-shadow: 0 0 0 4px var(--brand-soft); }
 .answer-box.is-right { border-color: var(--green); }

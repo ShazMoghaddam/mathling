@@ -1,5 +1,31 @@
 # Changelog
 
+## v0.4.0 (2026-12-09)
+
+**Addition and subtraction, complete for Years 3 to 6: 18 skills**, each quoting its statement from the DfE
+programmes of study word for word, with ready-to-progress codes (3AS–1, 3AS–2, 3AS–3, 6AS/MD–2) where they clearly
+apply. With place value, that's 43 skills, and Today's practice now has real work for every year group.
+
+- **Year 3:** adding and taking away ones, tens and hundreds in your head; pairs that make 100; column addition and
+  subtraction with exchanging; estimating and checking with the inverse; missing number problems.
+- **Year 4:** column methods with 4 digits, including subtracting across a 0 (4,003 − 1,267); estimating and the
+  inverse; two-step word problems.
+- **Year 5:** column methods past 4 digits; mental methods with larger numbers, like adding 2,999 as "add 3,000, take
+  away 1"; rounding to check; three-step word problems.
+- **Year 6:** mental calculations with large numbers; using a calculation you know to find a related one; multi-step
+  problems; estimating to a sensible degree of accuracy.
+- **Column subtraction is worked the way schools teach it**, column by column, including passing an exchange across a
+  0: "exchange 1 thousand for 10 hundreds, then 1 hundred for 10 tens".
+- **Word problems** in everyday settings (a library, a bakery, a train, a football club, saving up for a bike) with a
+  varied mix of first names. They use the child's name rather than "he" or "she". Money answers show a £ sign.
+- **New slips spotted and explained**, including taking the smaller digit from the larger, exchanging without taking
+  1 from the next column, making each digit up to 10 for pairs to 100 (37 + 73), stopping after the first step of a
+  word problem, and rounding the answer instead of each number when estimating.
+- **Fixed:** the Year 3 column addition statement now quotes the programme of study exactly ("up to 3 digits").
+- Column sums shrink to fit on the smallest phones. The layout check now passes for every skill at every width, and
+  can check one strand at a time (`ONLY=-as- npm run check-layout`).
+- 83 tests, with every skill checked over 3,000 questions against a second, separate working-out.
+
 ## v0.3.1 (2026-12-09)
 
 **Fixes from the first play-test: Back works, nothing gets cut off, and pictures are optional.**
