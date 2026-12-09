@@ -8,6 +8,7 @@ import { SKILLS, skillsFor } from "./skills/index.js";
 import { makeProgress, ringFill, status, commonMistake } from "./progress.js";
 import { startPractice, stopPractice } from "./practice.js";
 import { tablesScreen, stopTables } from "./tables.js";
+import { sayFractions } from "./engine.js";
 
 const REPO = "https://github.com/ShazMoghaddam/mathling";
 const SITE_BY = "https://shazmoghaddam.github.io/";
@@ -24,7 +25,7 @@ let readAloud = store.get("read-aloud", true);
 // Text goes into the page through esc(), so a player's name can never inject markup.
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const icon = (name, cls = "") => `<svg class="icon ${cls}" aria-hidden="true"><use href="#${name}"/></svg>`;
-const say = (text) => { announce.textContent = ""; setTimeout(() => { announce.textContent = text; }, 30); };
+const say = (text) => { announce.textContent = ""; setTimeout(() => { announce.textContent = sayFractions(text); }, 30); };
 const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const todayLong = () => new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 

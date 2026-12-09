@@ -3,12 +3,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { SKILLS } from "../assets/js/skills/index.js";
-import { makeQuestion, check, fmt } from "../assets/js/engine.js";
+import { makeQuestion, check, fmt, sameValue, fmtFrac } from "../assets/js/engine.js";
 import { STRANDS, YEARS } from "../assets/js/curriculum.js";
 import { picture } from "../assets/js/visuals.js";
 import { PROBLEMS, PROBLEMS_3 } from "../assets/js/skills/add-subtract.js";
 import { MD_PROBLEMS_Y3, MD_PROBLEMS_Y4 } from "../assets/js/skills/multiply-divide.js";
 import { DIVISION_CONTEXTS, RATE_PROBLEMS, FOUR_OP_PROBLEMS } from "../assets/js/skills/multiply-divide-y5-y6.js";
+import { Y3_PROBLEMS, MONEY_PROBLEMS } from "../assets/js/skills/fractions.js";
 
 const SEEDS = 3000;
 const num = (s) => Number(s.replace(/,/g, ""));
@@ -269,6 +270,83 @@ function fourOpProblem(q) {
   assert.fail(`no four-operations template matches: ${q.prompt}`);
 }
 
+
+/* ---------- Fractions and decimals, worked out from scratch ---------- */
+
+// Fractions as [top, bottom] pairs, so nothing here uses the app's own fraction code.
+const F = (n, d, w = 0) => ({ w, n, d });
+const readFrac = (t) => { const [n, d] = t.split("⁄").map(Number); return [n, d]; };
+const fracNum = (t) => { const [n, d] = readFrac(t); return n / d; };
+/** Adds and takes away fractions with the same bottom number, and whole numbers, left to right. */
+function fractionSum(expr, d) {
+  const tokens = expr.split(" ");
+  const tops = (t) => (t.includes("⁄") ? (assert.equal(readFrac(t)[1], d, `${expr}: same bottom numbers`), readFrac(t)[0]) : Number(t) * d);
+  let total = tops(tokens[0]);
+  for (let i = 1; i < tokens.length; i += 2) total += (tokens[i] === "+" ? 1 : -1) * tops(tokens[i + 1]);
+  return F(total, d);
+}
+function fractionArithmetic(q) {
+  const expr = q.prompt.match(/^What is (.+)\?$/)[1];
+  const d = readFrac(expr.match(/\d+⁄\d+/)[0])[1];
+  return fractionSum(expr, d);
+}
+function ofAnAmount(q) {
+  let m = q.prompt.match(/^What is (\d+)⁄(\d+) of ([\d,]+)\?$/);
+  if (m) {
+    const [n, d, t] = [Number(m[1]), Number(m[2]), num(m[3])];
+    assert.equal((t * n) % d, 0, `${q.prompt}: should come out whole`);
+    if (q.picture) assert.deepEqual([q.picture.groups, q.picture.groups * q.picture.each], [d, t], `${q.prompt}: the counters match`);
+    return (t * n) / d;
+  }
+  m = q.prompt.match(/^(\d+)⁄(\d+) of a number is (\d+)\. What is the number\?$/);
+  return (Number(m[3]) * Number(m[2])) / Number(m[1]);
+}
+const pictureFraction = (q) => F(q.picture.kind === "bars" ? q.picture.rows[0].shaded : q.picture.shaded, q.picture.kind === "bars" ? q.picture.rows[0].parts : q.picture.kind === "hundred" ? 100 : q.picture.parts);
+function missingInEquivalent(q) {
+  const [, a, b, x, y] = q.prompt.match(/^(\d+)⁄(\d+) = ([\d?]+)⁄([\d?]+)\. What is the missing number\?$/);
+  return x === "?" ? (Number(a) * Number(y)) / Number(b) : (Number(b) * Number(x)) / Number(a);
+}
+function biggestOrSmallest(q, value) {
+  const big = /biggest/.test(q.prompt);
+  const values = q.options.map((o) => value(o.value));
+  const target = big ? Math.max(...values) : Math.min(...values);
+  assert.equal(values.filter((v) => v === target).length, 1, `${q.prompt}: one clear answer`);
+  return q.options[values.indexOf(target)].value;
+}
+function y3FractionProblem(q) {
+  for (const t of Y3_PROBLEMS) {
+    // The first time a placeholder appears it captures; after that it must match the same text again.
+    const seen = new Set();
+    const pattern = t.text.replace(/[.?,]/g, (x) => "\\" + x).replace(/\{(\w+)\}/g, (_, k) => {
+      if (seen.has(k)) return `\\k<${k}>`;
+      seen.add(k);
+      return k.startsWith("name") ? `(?<${k}>\\w+)` : `(?<${k}>[\\d,]+)`;
+    });
+    const m = q.prompt.match(new RegExp(`^${pattern}$`));
+    if (!m) continue;
+    const g = Object.fromEntries(Object.entries(m.groups).filter(([k]) => !k.startsWith("name")).map(([k, v]) => [k, num(v)]));
+    if (t.id === "pizza") { assert.notEqual(m.groups.name, m.groups.name2, `${q.prompt}: two different children`); return F(g.a + g.b, g.d); }
+    if (t.id === "chocolate") return F(g.d - g.a, g.d);
+    if (t.id === "sweets") return (g.t * g.a) / g.d;
+    return g.t - g.t / g.d;
+  }
+  assert.fail(`no fraction problem template matches: ${q.prompt}`);
+}
+function moneyProblem(q) {
+  const pence = (v) => Math.round(Number(v.replace(/,/g, "")) * 100);
+  for (const t of MONEY_PROBLEMS) {
+    const pattern = t.text.replace(/[.?£,]/g, (x) => "\\" + x).replace(/\{([ab])\}/g, "(?<$1>[\\d,.]+)").replace(/\{n\}/, "(?<n>\\d+)")
+      .replace(/\{name\}/, "(?<name>\\w+)").replace(/\{name\}/g, "\\k<name>");
+    const m = q.prompt.match(new RegExp(`^${pattern}$`));
+    if (!m) continue;
+    if (t.money) for (const k of ["a", "b"]) if (m.groups[k]?.includes(".")) assert.match(m.groups[k], /\.\d\d$/, `${q.prompt}: money shows pence`);
+    const a = pence(m.groups.a), b = m.groups.b ? pence(m.groups.b) : 0;
+    if (t.id === "share") { assert.equal(a % Number(m.groups.n), 0, `${q.prompt}: shares exactly`); return a / Number(m.groups.n) / 100; }
+    return (t.id === "change" || t.id === "plank" ? a - b : a + b) / 100;
+  }
+  assert.fail(`no money or measure template matches: ${q.prompt}`);
+}
+
 // The second way of working out each answer, read only from what's on screen.
 const SECOND_WAY = {
   "y3-pv-counting": missingInSequence,
@@ -380,6 +458,89 @@ const SECOND_WAY = {
   "y6-md-common": factorsAndPrimes,
   "y6-md-order-ops": (q) => evaluate(q.prompt.match(/^What is (.+)\?$/)[1]),
   "y6-md-problems": fourOpProblem,
+  "y3-fr-tenths": (q) => {
+    const gap = q.prompt.match(/^Count (up|down) in tenths: (.+)\. What is the missing fraction\?$/);
+    if (gap) {
+      const items = gap[2].split(", ");
+      const i = items.indexOf("?");
+      const known = items.map((t, j) => (t === "?" ? null : [j, readFrac(t)[0]])).filter(Boolean);
+      const step = (known[known.length - 1][1] - known[0][1]) / (known[known.length - 1][0] - known[0][0]);
+      return F(known[0][1] + step * (i - known[0][0]), 10);
+    }
+    const tenthOf = q.prompt.match(/^What is (\d)⁄10 of (\d+)\?$/);
+    if (tenthOf) return (Number(tenthOf[1]) * Number(tenthOf[2])) / 10;
+    const count = q.prompt.match(/^Count (up|down) in tenths\. What comes after (.+)\?$/);
+    if (count) {
+      const tops = count[2].split(", ").map((t) => readFrac(t)[0]);
+      return F(tops[2] + (count[1] === "up" ? 1 : -1), 10);
+    }
+    const div = q.prompt.match(/^What is (\d) ÷ 10\?/);
+    if (div) return F(Number(div[1]), 10);
+    return pictureFraction(q);
+  },
+  "y3-fr-shaded": pictureFraction,
+  "y3-fr-of-amount": ofAnAmount,
+  "y3-fr-number-line": (q) => {
+    assert.deepEqual([q.picture.from, q.picture.to], [0, 1]);
+    const at = F(q.picture.marker, q.picture.divisions);
+    return /makes 1 whole/.test(q.prompt) ? F(at.d - at.n, at.d) : at;
+  },
+  "y3-fr-equivalent": (q) => {
+    const answer = missingInEquivalent(q);
+    const [top, bottom] = q.picture.rows;
+    assert.equal(top.shaded * bottom.parts, bottom.shaded * top.parts, `${q.prompt}: the bars show equal amounts`);
+    return answer;
+  },
+  "y3-fr-add-subtract": fractionArithmetic,
+  "y3-fr-compare": (q) => biggestOrSmallest(q, fracNum),
+  "y3-fr-problems": y3FractionProblem,
+  "y4-fr-equivalent": (q) => {
+    const which = q.prompt.match(/^Which fraction is equivalent to (\d+⁄\d+)\?$/);
+    if (which) return onlyOption(q, (v) => Math.abs(fracNum(v) - fracNum(which[1])) < 1e-12);
+    return missingInEquivalent(q);
+  },
+  "y4-fr-hundredths": (q) => {
+    const count = q.prompt.match(/^Count (up|down) in hundredths\. What comes after (.+)\?$/);
+    if (count) {
+      const h = count[2].split(", ").map((v) => Math.round(Number(v) * 100));
+      assert.deepEqual([h[1] - h[0], h[2] - h[1]], count[1] === "up" ? [1, 1] : [-1, -1], `${q.prompt}: steps of a hundredth`);
+      return (h[2] + h[2] - h[1]) / 100;
+    }
+    const div = q.prompt.match(/^What is (\d+)⁄10 ÷ 10\?$/);
+    if (div) return F(Number(div[1]), 100);
+    return pictureFraction(q);
+  },
+  "y4-fr-of-amount": ofAnAmount,
+  "y4-fr-add-subtract": fractionArithmetic,
+  "y4-fr-decimals": (q) => {
+    const toDec = q.prompt.match(/^Write (\d+)⁄(\d+) as a decimal\.$/);
+    if (toDec) return Number(toDec[1]) / Number(toDec[2]);
+    const v = q.prompt.match(/^Write ([\d.]+) as a fraction\.$/)[1];
+    const places = v.split(".")[1].length;
+    return F(Number(v.replace(".", "")), 10 ** places);
+  },
+  "y4-fr-quarters": (q) => {
+    const toDec = q.prompt.match(/^Write (\d+)⁄(\d+) as a decimal\.$/);
+    if (toDec) return Number(toDec[1]) / Number(toDec[2]);
+    const v = Number(q.prompt.match(/same as ([\d.]+)\?$/)[1]);
+    return onlyOption(q, (o) => Math.abs(fracNum(o) - v) < 1e-12);
+  },
+  "y4-fr-divide-10-100": (q) => {
+    const div = q.prompt.match(/^What is (\d+) ÷ (\d+)\?$/);
+    if (div) return Number(div[1]) / Number(div[2]);
+    const [, n, v, digit] = q.prompt.match(/^(\d+) ÷ 100 = ([\d.]+)\. What is the value of the (\d) in/);
+    assert.equal(Number(n) / 100, Number(v), `${q.prompt}: the division it gives must be right`);
+    const [ones, after] = v.split(".");
+    const place = after.indexOf(digit) === 0 ? "tenths" : after.indexOf(digit) === 1 ? "hundredths" : ones.includes(digit) ? "ones" : null;
+    return `${digit} ${place}`;
+  },
+  "y4-fr-rounding": (q) => {
+    const x = Number(q.prompt.match(/^Round ([\d.]+) to/)[1]);
+    const tenths = Math.round(x * 10) % 10;
+    return Math.floor(x) + (tenths >= 5 ? 1 : 0);
+  },
+  "y4-fr-compare-decimals": (q) => biggestOrSmallest(q, (v) => v),
+  "y4-fr-money-measure": moneyProblem,
 };
 
 test("every skill has a second way of checking its answers", () => {
@@ -405,8 +566,13 @@ for (const s of SKILLS) {
       const q = makeQuestion(s, seed);
       const where = `${s.id} seed ${seed}: ${q.prompt}`;
 
-      assert.deepEqual(q.answer, SECOND_WAY[s.id](q), `${where}: the answer doesn't match the second way`);
-      assert.ok(q.input === "order" ? q.answer.every(Number.isFinite) : q.input === "choice" ? q.answer !== undefined : Number.isFinite(q.answer), where);
+      const second = SECOND_WAY[s.id](q);
+      if (q.input === "fraction") assert.ok(sameValue(q.answer, second), `${where}: the answer doesn't match the second way`);
+      else if (typeof q.answer === "number") assert.ok(Math.abs(q.answer - second) < 1e-9, `${where}: the answer ${q.answer} doesn't match the second way (${second})`);
+      else assert.deepEqual(q.answer, second, `${where}: the answer doesn't match the second way`);
+      assert.ok(q.input === "order" ? q.answer.every(Number.isFinite) : q.input === "choice" ? q.answer !== undefined
+        : q.input === "fraction" ? [q.answer.w, q.answer.n, q.answer.d].every(Number.isInteger) && q.answer.d > 0 : Number.isFinite(q.answer), where);
+      if (q.input === "number" && !Number.isInteger(q.answer)) assert.ok(q.keys?.includes("."), `${where}: a decimal answer needs the decimal point key`);
       if (q.answer < 0) assert.ok(q.keys?.includes("−"), `${where}: a negative answer needs the minus key`);
       assert.deepEqual(makeQuestion(s, seed), q, `${where}: the same seed must give the same question`);
       prompts.add(q.prompt + JSON.stringify(q.picture ?? null) + JSON.stringify(q.options?.map((o) => o.label) ?? null));
@@ -419,6 +585,7 @@ for (const s of SKILLS) {
       }
       assert.ok(q.steps.length >= 2, `${where}: the worked method needs at least two steps`);
       if (q.input === "number") assert.ok(q.steps.join(" ").includes(fmt(q.answer)), `${where}: the worked method should reach the answer`);
+      if (q.input === "fraction") assert.ok(q.steps.join(" ").includes(fmtFrac(q.answer)), `${where}: the worked method should reach the answer`);
 
       // Answers and slips
       assert.ok(check(q, q.input === "number" ? fmt(q.answer) : q.answer).right, `${where}: the right answer isn't accepted`);
@@ -429,6 +596,10 @@ for (const s of SKILLS) {
         assert.ok(!c.right && c.says === m.says, `${where}: the slip ${m.answer} isn't recognised`);
       }
       assert.equal(new Set(q.mistakes.map((m) => JSON.stringify(m.answer))).size, q.mistakes.length, `${where}: two slips give the same answer`);
+      if (q.input === "fraction") for (const [i, m] of q.mistakes.entries()) {
+        assert.ok(!q.mistakes.slice(i + 1).some((x) => sameValue(x.answer, m.answer)), `${where}: two slips are worth the same`);
+        assert.ok(!sameValue(m.answer, q.answer), `${where}: a slip is worth the same as the answer`);
+      }
 
       if (q.input === "order") {
         assert.equal(q.options.length, q.answer.length, where);

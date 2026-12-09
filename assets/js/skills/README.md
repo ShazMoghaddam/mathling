@@ -27,16 +27,22 @@ export const Y4_NUMBER_LINE = {
 |---|---|
 | `prompt` | What the child reads. Short and plain, ending in `?` or `.` |
 | `speak` | Optional. How read-aloud should say it, if the prompt has a picture or symbols |
-| `input` | `"number"` for the number pad, `"choice"` for tap-to-pick, or `"order"` to tap numbers into order |
-| `answer` | The right number, the right option's `value`, or (for `"order"`) the values in the right order |
+| `input` | `"number"` for the number pad, `"fraction"` for the fraction boxes, `"choice"` for tap-to-pick, or `"order"` to tap numbers into order |
+| `answer` | The right number, the right option's `value`, the values in the right order (for `"order"`), or `frac(n, d, w)` from `engine.js` for a fraction: 1 3⁄4 is `frac(3, 4, 1)` |
+| `mixed` | For `"fraction"`: show a whole-number box too, so mixed numbers like 1 3⁄4 can be typed |
 | `options` | For `"choice"`: 3 or 4 `{ value, label }`, and every wrong one must also be in `mistakes`. For `"order"`: the tiles |
 | `ends` | For `"order"`: the labels at each end, like `["Smallest", "Largest"]` |
 | `keys` | Optional extra number pad keys: `["−"]` for negative answers, `["."]` for decimals |
-| `picture` | Optional. `{ kind: "number-line" \| "place-value" \| "columns" \| "sequence", ... }`, drawn by `visuals.js` |
+| `picture` | Optional. `{ kind, ... }` drawn by `visuals.js`: `number-line`, `place-value`, `columns`, `sequence`, `array`, `division` (bus stop), `bars` (fraction bars), `pie`, `set` (counters in groups) or `hundred` (a hundred square) |
 | `why` | One line shown when the answer is right. Says why, not just "well done" |
 | `hint` | A nudge after a first wrong answer. Never gives the answer away |
 | `steps` | The worked method, one step per line, using methods taught in primary schools in England |
 | `mistakes` | `[{ answer, key, says, label }]`: wrong answers that come from a known slip |
+
+Fraction answers are marked by value, so a child who types 2⁄4 for 1⁄2, or 7⁄4 for 1 3⁄4, is right. Fraction slips
+are matched by value too, so every slip must be worth something different from the answer and from the other slips.
+Write fractions in text with the fraction slash, `3⁄4` (or the `f(3, 4)` helper): the app draws them stacked and reads
+them aloud as "3 quarters".
 
 For each mistake, `says` is for the child ("You counted each step as 10"), `label` is for the grown-up corner
 ("Counts each step as 10 when it's worth 100") and `key` groups the same slip across questions.
