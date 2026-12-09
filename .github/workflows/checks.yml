@@ -1,0 +1,24 @@
+name: Checks
+
+# Runs on every pull request and every push to main, so a broken page, a missing offline file or a colour that's
+# hard to read can't be merged.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: The JavaScript has no syntax errors
+        run: for f in assets/js/*.js sw.js; do node --check "$f"; done
+      - name: Players, curriculum map, colour contrast and release checks
+        run: npm test
