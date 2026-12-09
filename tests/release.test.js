@@ -40,10 +40,15 @@ test("every script the app loads is kept for offline play", async () => {
 
 test("no em dashes or emojis in anything a player or reader sees", async () => {
   const files = ["index.html", "README.md", "CHANGELOG.md", "assets/js/app.js", "assets/js/curriculum.js", "assets/js/players.js",
-    "assets/js/practice.js", "assets/js/skills/place-value.js", "assets/js/skills/add-subtract.js"];
+    "assets/js/practice.js", "assets/js/skills/place-value.js", "assets/js/skills/add-subtract.js", "docs/skills.md"];
   for (const f of files) {
     const text = await read(f);
     assert.ok(!text.includes("—"), `${f} contains an em dash`);
     assert.ok(!/\p{Extended_Pictographic}/u.test(text), `${f} contains an emoji`);
   }
+});
+
+test("docs/skills.md lists every skill and is up to date", async () => {
+  const { skillsDoc } = await import("../scripts/skills-doc.js");
+  assert.equal(await read("docs/skills.md"), skillsDoc(), "run npm run skills-doc and commit docs/skills.md");
 });

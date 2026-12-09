@@ -3,17 +3,20 @@
 
 import { fmt } from "./engine.js";
 
-const PLACES = ["Thousands", "Hundreds", "Tens", "Ones"];
+const PLACES = ["Millions", "Hundred thousands", "Ten thousands", "Thousands", "Hundreds", "Tens", "Ones"];
+// Wide charts use the short headings children see in school: M, HTh, TTh, Th, H, T, O.
+const SHORT = ["M", "HTh", "TTh", "Th", "H", "T", "O"];
 
 export function picture(p) {
   if (!p) return "";
   if (p.kind === "number-line") return numberLine(p);
   if (p.kind === "place-value") return placeValue(p);
   if (p.kind === "columns") return columns(p);
+  if (p.kind === "sequence") return sequence(p);
   return "";
 }
 
-function numberLine({ from, to, divisions, marker = null, point = null }) {
+function numberLine({ from, to, divisions, marker = null, point = null, zero = false }) {
   const W = 330, L = 22, R = W - 22, Y = 52;
   const x = (i) => L + ((R - L) * i) / divisions;
   const ticks = Array.from({ length: divisions + 1 }, (_, i) => {
@@ -32,8 +35,15 @@ function numberLine({ from, to, divisions, marker = null, point = null }) {
     pointer = `<circle class="dot" cx="${px}" cy="${Y}" r="7"/><text class="point" x="${px}" y="26" text-anchor="middle">${fmt(point)}</text>`;
     label += ` A dot shows ${fmt(point)}.`;
   }
+  // Lines through 0 label 0 and every fifth mark, so negative numbers are easy to place.
+  let extra = "";
+  if (zero) {
+    const labelled = Array.from({ length: divisions + 1 }, (_, i) => i).filter((i) => i > 0 && i < divisions && (from + ((to - from) * i) / divisions) % 5 === 0);
+    extra = labelled.map((i) => `<text x="${x(i)}" y="86" text-anchor="middle" class="${from + ((to - from) * i) / divisions === 0 ? "zero" : "minor"}">${fmt(from + ((to - from) * i) / divisions)}</text>`).join("");
+    label = `A number line from ${fmt(from)} to ${fmt(to)} in steps of ${fmt((to - from) / divisions)}, with 0 in the middle.`;
+  }
   return `<figure class="pic"><svg viewBox="0 0 ${W} 96" role="img" aria-label="${label}">
-      ${pointer}
+      ${pointer}${extra}
       <line class="axis" x1="${L}" y1="${Y}" x2="${R}" y2="${Y}"/>
       <g class="ticks">${ticks}</g>
       <text x="${L}" y="86" text-anchor="middle">${fmt(from)}</text>
@@ -42,10 +52,11 @@ function numberLine({ from, to, divisions, marker = null, point = null }) {
 }
 
 function placeValue({ digits, highlight }) {
-  const cols = PLACES.slice(4 - digits.length);
+  const cols = PLACES.slice(PLACES.length - digits.length);
+  const heads = digits.length > 4 ? SHORT.slice(SHORT.length - digits.length) : cols;
   const label = `A place value chart: ${digits.map((d, i) => `${d} ${cols[i].toLowerCase()}`).join(", ")}.`;
-  return `<figure class="pic"><div class="pv" role="img" aria-label="${label}">
-      ${cols.map((c, i) => `<div class="pv-col ${i === highlight ? "on" : ""}"><span class="pv-head">${c}</span><span class="pv-digit">${digits[i]}</span></div>`).join("")}
+  return `<figure class="pic"><div class="pv ${digits.length > 4 ? "wide" : ""}" role="img" aria-label="${label}">
+      ${heads.map((c, i) => `<div class="pv-col ${i === highlight ? "on" : ""}"><span class="pv-head">${c}</span><span class="pv-digit">${digits[i]}</span></div>`).join("")}
     </div></figure>`;
 }
 
@@ -60,5 +71,12 @@ function columns({ top, bottom, op }) {
       ${cells(top)}${cells(bottom, op)}
       <span class="cols-rule"></span>
       <span></span>${Array.from({ length: size - 1 }, () => `<span class="cols-blank"></span>`).join("")}
+    </div></figure>`;
+}
+
+function sequence({ items }) {
+  const label = `A sequence: ${items.map((v) => (v === null ? "a missing number" : fmt(v))).join(", ")}.`;
+  return `<figure class="pic"><div class="seq" role="img" aria-label="${label}">
+      ${items.map((v) => (v === null ? `<span class="seq-gap">?</span>` : `<span>${fmt(v)}</span>`)).join("")}
     </div></figure>`;
 }
