@@ -1,5 +1,33 @@
 # Changelog
 
+## v0.12.0 (2026-12-09)
+
+**Shape and angles for Years 5 and 6: 15 skills**, each quoting its statement from the DfE programmes of study word
+for word, with the ready-to-progress code 5G–1 where it clearly applies. Shape and angles is now complete for Years 3
+to 6, and Mathling has 175 skills.
+
+- **Year 5:** 3-D shapes from drawings and descriptions; acute, obtuse and reflex angles, and estimating angles;
+  measuring with a protractor; angles on a straight line, around a point and in turns; missing sides and angles in
+  rectangles; regular and irregular polygons; reflections and translations on a grid.
+- **Year 6:** recognising angles of a given size, including reflex angles; nets of cubes and other 3-D shapes; missing
+  angles in triangles, isosceles triangles, quadrilaterals and regular polygons; classifying shapes by their
+  properties; radius, diameter and circumference; vertically opposite angles; coordinates in all four quadrants;
+  reflecting in the axes and translating.
+- **A protractor picture** with both scales, as on a real one. Angles are in steps of 5° and read exactly, and reading
+  the wrong scale is spotted and explained.
+- **The coordinate boxes get a minus key** for negative coordinates in Year 6.
+- **New pictures:** a protractor, angles on a line, around a point and crossing, polygons labelled with their angles
+  (triangles drawn true to their angles), cube nets and nets of other solids, circles with their parts, mirror lines
+  and shapes on coordinate grids, and grids in all four quadrants.
+- **Drawing is practised by choosing the right picture**, since the app can't check a drawing yet. The README's
+  "Decisions, and why" explains this, and the 5° protractor steps.
+- **New slips spotted and explained**, including reading the wrong protractor scale, using 360° for a straight line,
+  using 180° for a quadrilateral, forgetting to halve for an isosceles triangle, mixing up vertically opposite angles
+  and angles on a line, thinking equal sides alone make a shape regular, putting a reflected point on the mirror line,
+  dropping the minus sign, and reflecting in the wrong axis.
+- The tests check every cube net by rolling a cube over it, square by square.
+- 230 tests, with every new skill checked over 3,000 questions against a second, separate working-out.
+
 ## v0.11.0 (2026-12-09)
 
 **Shape and angles for Years 3 and 4: 14 skills**, each quoting its statement from the DfE programmes of study word

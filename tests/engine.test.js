@@ -142,4 +142,5 @@ test("coordinates are typed in two boxes and a swap is spotted", () => {
   assert.deepEqual(readCoord({ x: "−2", y: "4" }), coord(-2, 4));
   assert.equal(fmtCoord(coord(-2, 4)), "(−2, 4)");
   assert.equal(answerText({ input: "coord" }, coord(1, 7)), "(1, 7)");
+  assert.equal(answerText({ input: "number", unit: "°" }, 45), "45°", "degrees sit right next to the number");
 });

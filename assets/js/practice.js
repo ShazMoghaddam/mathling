@@ -122,7 +122,7 @@ function ask(ctx, session, progress) {
 
 /** How units are read out to screen readers. */
 const UNIT_WORDS = { mm: "millimetres", cm: "centimetres", m: "metres", km: "kilometres", g: "grams", kg: "kilograms",
-  ml: "millilitres", l: "litres", p: "pence", min: "minutes", "cm²": "square centimetres", "m²": "square metres" };
+  ml: "millilitres", l: "litres", p: "pence", min: "minutes", "°": "degrees", "cm²": "square centimetres", "m²": "square metres" };
 
 function numberPad(q) {
   const after = q.percent ? "%" : q.unit ?? "";
