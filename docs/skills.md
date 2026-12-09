@@ -7,7 +7,7 @@ a little more often in practice.
 
 This file is generated from the code by `npm run skills-doc`, and a test checks it's up to date.
 
-**72 skills so far.** Strands not listed for a year are still to come.
+**90 skills so far.** Strands not listed for a year are still to come.
 
 ## Year 3
 
@@ -44,6 +44,19 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | Missing numbers in multiplication and division | Solve problems, including missing number problems, involving multiplication and division, including positive integer scaling problems and correspondence problems in which n objects are connected to m objects. |  |
 | Sharing, grouping, scaling and outfit problems | Solve problems, including missing number problems, involving multiplication and division, including positive integer scaling problems and correspondence problems in which n objects are connected to m objects. | 3MD–1 |
 
+### Fractions
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| Tenths: count them and make them | Count up and down in tenths; recognise that tenths arise from dividing an object into 10 equal parts and in dividing one-digit numbers or quantities by 10. |  |
+| What fraction is shaded? | Recognise and use fractions as numbers: unit fractions and non-unit fractions with small denominators. | 3F–1 |
+| Fractions of a set of objects | Recognise, find and write fractions of a discrete set of objects: unit fractions and non-unit fractions with small denominators. | 3F–2 |
+| Fractions on a number line | Recognise and use fractions as numbers: unit fractions and non-unit fractions with small denominators. | 3F–3 |
+| Equivalent fractions with diagrams | Recognise and show, using diagrams, equivalent fractions with small denominators. |  |
+| Add and take away fractions within one whole | Add and subtract fractions with the same denominator within one whole. | 3F–4 |
+| Compare and order fractions | Compare and order unit fractions, and fractions with the same denominators. |  |
+| Fraction problems | Solve problems that involve all of the above. |  |
+
 ## Year 4
 
 ### Place value
@@ -78,6 +91,21 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | Factor pairs, and multiplying in any order | Recognise and use factor pairs and commutativity in mental calculations. | 4MD–2 |
 | Short multiplication: 2- and 3-digit numbers by 1 digit | Multiply two-digit and three-digit numbers by a one-digit number using formal written layout. |  |
 | Multiplying problems, using the distributive law | Solve problems involving multiplying and adding, including using the distributive law to multiply two digit numbers by one digit, integer scaling problems and harder correspondence problems such as n objects are connected to m objects. | 4MD–3 |
+
+### Fractions and decimals
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| Families of equivalent fractions | Recognise and show, using diagrams, families of common equivalent fractions. |  |
+| Hundredths: count them and make them | Count up and down in hundredths; recognise that hundredths arise when dividing an object by 100 and dividing tenths by 10. |  |
+| Fractions of amounts, forwards and backwards | Solve problems involving increasingly harder fractions to calculate quantities, and fractions to divide quantities, including non-unit fractions where the answer is a whole number. |  |
+| Add and take away fractions, past one whole | Add and subtract fractions with the same denominator. | 4F–3 |
+| Tenths and hundredths as decimals | Recognise and write decimal equivalents of any number of tenths or hundredths. |  |
+| A half, a quarter and three quarters as decimals | Recognise and write decimal equivalents to ¼, ½, ¾. |  |
+| Divide by 10 and 100 to make decimals | Find the effect of dividing a one- or two-digit number by 10 and 100, identifying the value of the digits in the answer as ones, tenths and hundredths. |  |
+| Round decimals to the nearest whole number | Round decimals with 1 decimal place to the nearest whole number. |  |
+| Compare decimals | Compare numbers with the same number of decimal places up to 2 decimal places. |  |
+| Money and measure problems with decimals | Solve simple measure and money problems involving fractions and decimals to 2 decimal places. |  |
 
 ## Year 5
 
