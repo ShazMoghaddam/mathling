@@ -47,7 +47,7 @@ function ask(ctx, session, progress) {
   const turn = { q, sk, tries: 0, firstMistake: null, wrongChoices: new Set() };
   const done = session.index / session.plan.length;
 
-  const answerArea = q.input === "number" ? numberPad(q) : choices(q);
+  const answerArea = q.input === "number" ? numberPad(q) : q.input === "order" ? orderPad(q) : choices(q);
   ctx.app.innerHTML = `
     <div class="page practice">
       <div class="wrap">
@@ -57,7 +57,7 @@ function ask(ctx, session, progress) {
           ${ctx.settings.readAloud && canSpeak() ? `<button class="icon-btn soft" data-speak aria-label="Read the question aloud">${icon("i-sound")}</button>` : `<span class="icon-gap"></span>`}
         </div>
         <article class="question" style="--tint:${strand.colour};--on:${strand.on}">
-          <div class="stripe"><span>Year ${sk.year} · ${esc(strand.label)}</span><span>${q.input === "number" ? "Type the answer" : "Pick one"}</span></div>
+          <div class="stripe"><span>Year ${sk.year} · ${esc(strand.label)}</span><span>${{ number: "Type the answer", choice: "Pick one", order: "Put in order" }[q.input]}</span></div>
           <div class="ask">
             <h1 id="q-text" tabindex="-1">${esc(q.prompt)}</h1>
             ${picture(q.picture)}
@@ -82,6 +82,7 @@ function ask(ctx, session, progress) {
     app.querySelectorAll("[data-key]").forEach((b) => b.addEventListener("click", () => {
       const k = b.dataset.key;
       if (k === "del") input.value = input.value.slice(0, -1);
+      else if (k === "−") input.value = input.value.startsWith("−") ? input.value.slice(1) : "−" + input.value; // the minus key switches the sign
       else if (input.value.replace(/[^\d]/g, "").length < 9) input.value += k;
       input.dispatchEvent(new Event("input"));
     }));
@@ -89,6 +90,9 @@ function ask(ctx, session, progress) {
     form.addEventListener("submit", (e) => { e.preventDefault(); if (input.value) submit(input.value); });
     // On a computer the keyboard types straight in. On touch screens the number pad is used instead of the phone's keyboard.
     if (!matchMedia("(pointer: coarse)").matches) input.focus({ preventScroll: true });
+    setKeys(null);
+  } else if (q.input === "order") {
+    wireOrder(app, q, submit);
     setKeys(null);
   } else {
     app.querySelectorAll("[data-option]").forEach((b) => b.addEventListener("click", () => submit(q.options[+b.dataset.option].value, b)));
@@ -101,7 +105,8 @@ function ask(ctx, session, progress) {
 }
 
 function numberPad(q) {
-  const extra = q.keys?.includes(".") ? `<button type="button" class="key" data-key=".">.</button>` : `<span class="key-gap"></span>`;
+  const extra = q.keys?.includes("−") ? `<button type="button" class="key soft" data-key="−" aria-label="Minus sign">−</button>`
+    : q.keys?.includes(".") ? `<button type="button" class="key" data-key=".">.</button>` : `<span class="key-gap"></span>`;
   const digit = (d) => `<button type="button" class="key" data-key="${d}">${d}</button>`;
   return `
     <form class="pad" novalidate>
@@ -113,6 +118,39 @@ function numberPad(q) {
       </div>
       <button type="submit" class="piece primary check" data-check disabled>Check</button>
     </form>`;
+}
+
+/** Ordering: tap the numbers in order. Tap a placed number to send it back. */
+function orderPad(q) {
+  // Long numbers stack top to bottom so they never get squeezed; short ones sit in a row.
+  const long = q.options.some((o) => o.label.length > 6);
+  const [first, last] = (q.ends ?? ["First", "Last"]).map(esc);
+  return `
+    <div class="order-pad ${long ? "long" : ""}">
+      ${long ? `<span class="order-end">${first}</span>` : `<div class="order-ends" aria-hidden="true"><span>${first}</span><span>${last}</span></div>`}
+      <ol class="slots" aria-label="Your order, ${first.toLowerCase()} first">${q.options.map(() => `<li class="slot"></li>`).join("")}</ol>
+      ${long ? `<span class="order-end">${last}</span>` : ""}
+      <div class="pool" role="group" aria-label="Numbers to put in order">
+        ${q.options.map((o, i) => `<button type="button" class="tile" data-tile="${i}">${esc(o.label)}</button>`).join("")}
+      </div>
+      <button type="button" class="piece primary check" data-check disabled>Check</button>
+    </div>`;
+}
+
+function wireOrder(app, q, submit) {
+  const placed = [];
+  const slots = [...app.querySelectorAll(".slot")];
+  const draw = () => {
+    slots.forEach((slot, i) => {
+      const o = placed[i];
+      slot.innerHTML = o === undefined ? "" : `<button type="button" class="tile placed" data-placed="${i}" aria-label="${esc(q.options[o].label)}, position ${i + 1}. Tap to take it back.">${esc(q.options[o].label)}</button>`;
+    });
+    app.querySelectorAll("[data-tile]").forEach((b) => { b.hidden = placed.includes(+b.dataset.tile); });
+    app.querySelector("[data-check]").disabled = placed.length < q.options.length;
+    app.querySelectorAll("[data-placed]").forEach((b) => b.addEventListener("click", () => { placed.splice(+b.dataset.placed, 1); draw(); }));
+  };
+  app.querySelectorAll("[data-tile]").forEach((b) => b.addEventListener("click", () => { placed.push(+b.dataset.tile); draw(); }));
+  app.querySelector("[data-check]").addEventListener("click", () => submit(placed.map((i) => q.options[i].value)));
 }
 
 function choices(q) {
@@ -128,7 +166,8 @@ function answer(ctx, session, progress, turn, given, button) {
   turn.tries++;
   const app = ctx.app;
   const reveal = app.querySelector("#reveal");
-  const shown = q.input === "number" ? fmt(Number(String(given).replace(/[\s,]/g, "").replace("−", "-"))) : q.options.find((o) => o.value === given)?.label;
+  const shown = q.input === "number" ? fmt(Number(String(given).replace(/[\s,]/g, "").replace("−", "-")))
+    : q.input === "order" ? given.map(fmt).join(", ") : q.options.find((o) => o.value === given)?.label;
 
   if (result.right) {
     play("right", ctx.settings.sound);
@@ -183,7 +222,7 @@ function worked(ctx, session, progress, turn, says = null) {
   session.shown++;
   finishTurn(session, progress, turn, false);
   session.plan = addSimilar(session.plan, session.index, sk.id, Math.floor(Math.random() * 2 ** 31));
-  const answerLabel = q.input === "number" ? fmt(q.answer) : q.options.find((o) => o.value === q.answer).label;
+  const answerLabel = q.input === "number" ? fmt(q.answer) : q.input === "order" ? q.answer.map(fmt).join(", ") : q.options.find((o) => o.value === q.answer).label;
   sheet(ctx, `
     <div class="sheet-head">
       <span class="bulb">${icon("s-problem-solving")}</span>
@@ -204,7 +243,8 @@ function finishTurn(session, progress, turn, firstTry) {
 }
 
 function lock(app, q, given, right) {
-  app.querySelectorAll("[data-key], [data-check], [data-option]").forEach((b) => { b.disabled = true; });
+  app.querySelectorAll("[data-key], [data-check], [data-option], [data-tile], [data-placed]").forEach((b) => { b.disabled = true; });
+  if (q.input === "order") app.querySelector(".order-pad")?.classList.add("answered", right ? "is-right" : "shown");
   const input = app.querySelector("#answer");
   if (input) {
     input.readOnly = true;
