@@ -3,10 +3,12 @@
 
 import { PLACE_VALUE } from "./place-value.js";
 import { ADD_SUBTRACT } from "./add-subtract.js";
+import { MULTIPLY_DIVIDE } from "./multiply-divide.js";
 
 export const SKILLS = [
   ...PLACE_VALUE,
   ...ADD_SUBTRACT,
+  ...MULTIPLY_DIVIDE,
 ];
 
 export const skill = (id) => SKILLS.find((s) => s.id === id) ?? null;
