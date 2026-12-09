@@ -13,6 +13,7 @@ export function picture(p) {
   if (p.kind === "place-value") return placeValue(p);
   if (p.kind === "columns") return columns(p);
   if (p.kind === "sequence") return sequence(p);
+  if (p.kind === "array") return array(p);
   return "";
 }
 
@@ -76,7 +77,7 @@ function columns({ top, bottom, op }) {
     const s = String(n).padStart(size - 1, " ");
     return [lead, ...s].map((c) => `<span>${c.trim() ? c : ""}</span>`).join("");
   };
-  const label = `${top} ${op === "+" ? "plus" : "minus"} ${bottom}, written in columns.`;
+  const label = `${top} ${{ "+": "plus", "−": "minus", "×": "times" }[op]} ${bottom}, written in columns.`;
   return `<figure class="pic"><div class="cols" role="img" aria-label="${label}" style="--n:${size}">
       ${cells(top)}${cells(bottom, op)}
       <span class="cols-rule"></span>
@@ -89,4 +90,12 @@ function sequence({ items }) {
   return `<figure class="pic"><div class="seq" role="img" aria-label="${label}">
       ${items.map((v) => (v === null ? `<span class="seq-gap">?</span>` : `<span>${fmt(v)}</span>`)).join("")}
     </div></figure>`;
+}
+
+/** An array: dots in rows and columns, the picture schools use for multiplication. */
+function array({ rows, cols }) {
+  const gap = 22, r = 7, W = cols * gap + 8, H = rows * gap + 8;
+  const dots = [];
+  for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) dots.push(`<circle cx="${15 + j * gap}" cy="${15 + i * gap}" r="${r}"/>`);
+  return `<figure class="pic array"><svg viewBox="0 0 ${W + 14} ${H + 14}" role="img" aria-label="An array of dots: ${rows} rows of ${cols}." style="max-width:${(W + 14) * 1.2}px">${dots.join("")}</svg></figure>`;
 }

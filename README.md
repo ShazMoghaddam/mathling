@@ -16,8 +16,9 @@ go, then walks through the method.
 It runs in any browser on a phone, tablet, laptop or desktop. No app to install, no account, no adverts, and nothing
 leaves the device.
 
-> **Mathling is being built in stages.** v0.4.0 has place value and addition and subtraction complete for Years 3 to
-> 6: 43 skills. The other strands arrive one by one. See the [roadmap](#roadmap) and [everything covered so far](docs/skills.md).
+> **Mathling is being built in stages.** v0.5.0 has place value and addition and subtraction for Years 3 to 6, and
+> multiplication and division for Years 3 and 4 with a Times tables screen: 54 skills. The other strands arrive one by
+> one. See the [roadmap](#roadmap) and [everything covered so far](docs/skills.md).
 
 ## How it helps children learn
 
@@ -83,6 +84,21 @@ A maths app is only useful if every answer is right, so the checking is built in
 - **Methods match what primary schools in England teach**, such as column methods, number lines and bar models.
 
 Every skill is tested over 3,000 generated questions on every pull request. Spotted something wrong? [Open a maths check](https://github.com/ShazMoghaddam/mathling/issues/new?template=maths-check.yml).
+
+## Times tables
+
+A card on the home screen opens the Times tables screen.
+
+- **Quick rounds.** Pick a table from 2 to 12, or mixed, for 12 questions. A right answer moves straight on to keep
+  the rhythm. A wrong one shows the fact and how to work it out, and the fact comes back at the end of the round.
+  Year 3 mixed rounds use the 2, 3, 4, 5, 8 and 10 times tables, as in the programme of study.
+- **Facts to practise.** Every answer is tracked, with 7 × 8 and 8 × 7 counted as one fact. A fact is known once
+  it's right twice in a row, and shaky if one of its last three answers was wrong. Shaky facts get their own round,
+  and show in the grown-up corner.
+- **Check practice (Year 4 and up, optional).** Set up like the Year 4 multiplication tables check: 25 different
+  multiplication facts from the 2 to 12 times tables, 6 seconds each, with more of the 6, 7, 8, 9 and 12 times
+  tables. There's no right or wrong until the end, time running out just shows the answer calmly, and the timer can
+  be switched off. It's never part of Today's practice, because speed is never the main point in Mathling.
 
 ## How progress works
 
@@ -159,9 +175,10 @@ index.html                 the page, with its icons and avatars
 assets/styles.css          the Bright day design, light and dark
 assets/js/app.js           the screens: players, home, skill map, grown-up corner
 assets/js/practice.js      a practice session: questions, number pad, help, summary
+assets/js/tables.js        the Times tables screen: quick rounds, facts to practise, check practice
 assets/js/engine.js        makes questions from skills and checks answers
 assets/js/skills/          every skill, one file per strand (see its README to add one)
-assets/js/progress.js      mastery, streaks and planning a session
+assets/js/progress.js      mastery, streaks, times tables facts and planning a session
 assets/js/visuals.js       number lines, place value charts and column sums, drawn as SVG
 assets/js/feedback.js      sound, buzz and read-aloud
 assets/js/players.js       adding, editing and removing players
@@ -181,8 +198,10 @@ scripts/check-layout.mjs   plays every screen and skill at four widths and repor
 | v0.1.0 | The foundation: players, skill map, grown-up corner, offline play, design |
 | v0.2.0 | The maths engine: generated questions, the number pad, help with every answer, progress, five pilot skills |
 | v0.3.0 | Place value for Years 3 to 6: 25 skills, ordering questions, negative numbers, Roman numerals |
-| **v0.4.0** | Addition and subtraction for Years 3 to 6: 18 skills, column subtraction, word problems (this release) |
-| v0.5.0 onwards | Multiplication and division with times tables, fractions, decimals and percentages, measurement, shape and angles, statistics, ratio and algebra, problem solving |
+| v0.4.0 | Addition and subtraction for Years 3 to 6: 18 skills, column subtraction, word problems |
+| **v0.5.0** | Multiplication and division for Years 3 and 4, the Times tables screen and check practice (this release) |
+| v0.6.0 | Multiplication and division for Years 5 and 6: factors, primes, long multiplication and division |
+| v0.7.0 onwards | Fractions, decimals and percentages, measurement, shape and angles, statistics, ratio and algebra, problem solving |
 | v1.0.0 | Every strand for Years 3 to 6, an accessibility audit, banner and launch |
 
 ## Licence

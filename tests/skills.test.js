@@ -7,6 +7,7 @@ import { makeQuestion, check, fmt } from "../assets/js/engine.js";
 import { STRANDS, YEARS } from "../assets/js/curriculum.js";
 import { picture } from "../assets/js/visuals.js";
 import { PROBLEMS, PROBLEMS_3 } from "../assets/js/skills/add-subtract.js";
+import { MD_PROBLEMS_Y3, MD_PROBLEMS_Y4 } from "../assets/js/skills/multiply-divide.js";
 
 const SEEDS = 3000;
 const num = (s) => Number(s.replace(/,/g, ""));
@@ -112,6 +113,42 @@ function wordProblem(q) {
   assert.fail(`no word problem template matches: ${q.prompt}`);
 }
 
+/** Reads a calculation from the prompt, with "?" for one missing number, and works it out from scratch. */
+function arithmetic(q) {
+  const ops = { "+": (a, b) => a + b, "−": (a, b) => a - b, "×": (a, b) => a * b, "÷": (a, b) => a / b };
+  const missing = q.prompt.match(/^([\d?]+) ([×÷]) ([\d?]+) = (\d+)\./);
+  if (missing) {
+    const [, x, op, y, z] = missing;
+    const Z = Number(z);
+    if (op === "×") return x === "?" ? Z / Number(y) : Z / Number(x);
+    return x === "?" ? Z * Number(y) : Number(x) / Z;
+  }
+  const terms = q.prompt.match(/^What is (.+)\?$/)[1].split(" ");
+  let total = num(terms[0]);
+  for (let i = 1; i < terms.length; i += 2) total = ops[terms[i]](total, num(terms[i + 1]));
+  assert.ok(Number.isInteger(total), `${q.prompt}: should have a whole-number answer`);
+  return total;
+}
+/** "Use 4 × 3 = 12 to work out 40 × 3." Checks the fact it gives, then works out the new calculation. */
+function usingAFact(q) {
+  const [, a, b, c, x, op, y] = q.prompt.match(/^Use (\d+) × (\d+) = (\d+) to work out ([\d,]+) ([×÷]) ([\d,]+)\.$/);
+  assert.equal(Number(a) * Number(b), Number(c), `${q.prompt}: the fact it gives must be true`);
+  return op === "×" ? num(x) * num(y) : num(x) / num(y);
+}
+function mdWordProblem(q) {
+  for (const t of [...MD_PROBLEMS_Y3, ...MD_PROBLEMS_Y4]) {
+    const pattern = t.text.replace(/[.?()]/g, (c) => "\\" + c)
+      .replace(/\{([abcp])\}/g, "(?<$1>[\\d,]+)").replace(/\{name\}/, "(?<name>\\w+)").replace(/\{name\}/g, "\\k<name>")
+      .replace(/\{name2\}/, "(?<name2>\\w+)").replace(/\{name2\}/g, "\\k<name2>");
+    const m = q.prompt.match(new RegExp(`^${pattern}$`));
+    if (!m) continue;
+    const g = Object.fromEntries(Object.entries(m.groups).map(([k, v]) => [k, /^[\d,]+$/.test(v) ? num(v) : v]));
+    if (t.solve === "p / b") { assert.equal(g.p % g.b, 0, `${q.prompt}: shares equally with nothing left over`); return g.p / g.b; }
+    return t.solve.split(" * ").reduce((acc, k) => acc * g[k], 1);
+  }
+  assert.fail(`no multiplication word problem template matches: ${q.prompt}`);
+}
+
 // The second way of working out each answer, read only from what's on screen.
 const SECOND_WAY = {
   "y3-pv-counting": missingInSequence,
@@ -180,6 +217,28 @@ const SECOND_WAY = {
   },
   "y6-as-multi-step": wordProblem,
   "y6-as-estimate": estimateOrInverse,
+  "y3-md-tables": arithmetic,
+  "y3-md-tens": usingAFact,
+  "y3-md-two-digit": arithmetic,
+  "y3-md-missing": arithmetic,
+  "y3-md-problems": mdWordProblem,
+  "y4-md-tables": arithmetic,
+  "y4-md-mental": arithmetic,
+  "y4-md-scaled": usingAFact,
+  "y4-md-factor-pairs": (q) => {
+    const turned = q.prompt.match(/^(\d+) × (\d+) = (\d+)\. What is (\d+) × (\d+)\?$/);
+    if (turned) return Number(turned[4]) * Number(turned[5]);
+    const n = Number(q.prompt.match(/factor pair of (\d+)\?/)[1]);
+    const right = q.options.filter((o) => { const [x, y] = o.label.split(" × ").map(Number); return x * y === n; });
+    assert.equal(right.length, 1, `${q.prompt}: exactly one option multiplies to ${n}`);
+    return right[0].value;
+  },
+  "y4-md-short-mult": (q) => {
+    const answer = arithmetic(q);
+    assert.equal(q.picture.top * q.picture.bottom, answer, `${q.prompt}: the column picture shows the same calculation`);
+    return answer;
+  },
+  "y4-md-problems": mdWordProblem,
 };
 
 test("every skill has a second way of checking its answers", () => {
