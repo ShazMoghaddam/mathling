@@ -7,7 +7,7 @@ a little more often in practice.
 
 This file is generated from the code by `npm run skills-doc`, and a test checks it's up to date.
 
-**90 skills so far.** Strands not listed for a year are still to come.
+**114 skills so far.** Strands not listed for a year are still to come.
 
 ## Year 3
 
@@ -145,6 +145,23 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | What the = sign means | Solve problems involving addition, subtraction, multiplication and division and a combination of these, including understanding the meaning of the equals sign. |  |
 | Rates and scaling: find one, then multiply | Solve problems involving multiplication and division, including scaling by simple fractions and problems involving simple rates. |  |
 
+### Fractions, decimals, %
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| Compare fractions with related bottom numbers | Compare and order fractions whose denominators are all multiples of the same number. |  |
+| Equivalent fractions, including tenths and hundredths | Identify, name and write equivalent fractions of a given fraction, represented visually, including tenths and hundredths. | 5F–2 |
+| Mixed numbers and improper fractions | Recognise mixed numbers and improper fractions and convert from one form to the other and write mathematical statements > 1 as a mixed number. |  |
+| Add and take away fractions with related bottom numbers | Add and subtract fractions with the same denominator, and denominators that are multiples of the same number. |  |
+| Multiply fractions and mixed numbers by whole numbers | Multiply proper fractions and mixed numbers by whole numbers, supported by materials and diagrams. |  |
+| Decimals as fractions | Read and write decimal numbers as fractions. |  |
+| Thousandths | Recognise and use thousandths and relate them to tenths, hundredths and decimal equivalents. |  |
+| Round decimals to a whole number or 1 decimal place | Round decimals with 2 decimal places to the nearest whole number and to 1 decimal place. |  |
+| Order decimals with up to 3 decimal places | Read, write, order and compare numbers with up to 3 decimal places. |  |
+| Problems with up to 3 decimal places | Solve problems involving number up to 3 decimal places. |  |
+| Per cent: parts per hundred | Recognise the per cent symbol (%) and understand that per cent relates to 'number of parts per hundred', and write percentages as a fraction with denominator 100, and as a decimal. |  |
+| Percentages of halves, quarters, fifths and more | Solve problems which require knowing percentage and decimal equivalents of ½, ¼, ⅕, ⅖, ⅘ and those fractions with a denominator of a multiple of 10 or 25. | 5F–3 |
+
 ## Year 6
 
 ### Place value
@@ -176,6 +193,23 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | Common factors, common multiples and primes | Identify common factors, common multiples and prime numbers. |  |
 | Order of operations: brackets, then × and ÷, then + and − | Use their knowledge of the order of operations to carry out calculations involving the four operations. |  |
 | Problems using all four operations | Solve problems involving addition, subtraction, multiplication and division. |  |
+
+### Fractions, decimals, %
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| Simplify fractions | Use common factors to simplify fractions; use common multiples to express fractions in the same denomination. | 6F–1 |
+| Find a common denominator | Use common factors to simplify fractions; use common multiples to express fractions in the same denomination. | 6F–2 |
+| Compare and order fractions, including ones bigger than 1 | Compare and order fractions, including fractions > 1. | 6F–3 |
+| Add and take away any fractions and mixed numbers | Add and subtract fractions with different denominators and mixed numbers, using the concept of equivalent fractions. |  |
+| Multiply two fractions | Multiply simple pairs of proper fractions, writing the answer in its simplest form. |  |
+| Divide a fraction by a whole number | Divide proper fractions by whole numbers. |  |
+| Fractions as division, and as decimals | Associate a fraction with division and calculate decimal fraction equivalents for a simple fraction. |  |
+| Decimals to 3 places, × and ÷ by 10, 100 and 1,000 | Identify the value of each digit in numbers given to 3 decimal places and multiply and divide numbers by 10, 100 and 1,000 giving answers up to 3 decimal places. |  |
+| Multiply decimals by whole numbers | Multiply one-digit numbers with up to 2 decimal places by whole numbers. |  |
+| Division with decimal answers | Use written division methods in cases where the answer has up to 2 decimal places. |  |
+| Round to the accuracy asked for | Solve problems which require answers to be rounded to specified degrees of accuracy. |  |
+| Fractions, decimals and percentages | Recall and use equivalences between simple fractions, decimals and percentages, including in different contexts. |  |
 
 ---
 

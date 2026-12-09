@@ -277,6 +277,7 @@ button.strand:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix
 }
 .answer-wrap { position: relative; }
 .answer-wrap .unit { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); font-size: 28px; font-weight: 700; color: var(--muted); pointer-events: none; }
+.answer-wrap .unit.after { left: auto; right: 20px; }
 .answer-box::placeholder { color: var(--line); }
 .answer-box:focus { outline: none; box-shadow: 0 0 0 4px var(--brand-soft); }
 .answer-box.is-right { border-color: var(--green); }
@@ -462,3 +463,21 @@ button.strand:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix
 .fr .on { fill: var(--tint, var(--brand)); }
 .fr.set .grp { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 5 4; }
 .fr.set circle { fill: var(--tint, var(--brand)); stroke: var(--ink); stroke-width: 1.5; }
+
+/* Nearly there: the right amount, written another way than the question asked */
+.reveal.nearly { border: 2px solid color-mix(in srgb, var(--brand) 45%, transparent); background: var(--brand-soft); }
+.reveal.nearly h2 { color: var(--ink); }
+.nearly-slot:empty { display: none; }
+.nearly-slot .reveal { margin: 0; padding: 14px 16px; gap: 4px; }
+.nearly-slot .reveal p { margin: 0; }
+
+/* Very narrow phones: a smaller ring gives long strand names ("Fractions, decimals, %") room to wrap between words */
+@media (max-width: 360px) {
+  .strand { grid-template-columns: 32px 1fr; padding: 10px; column-gap: 8px; }
+  .strand .ring, .strand .strand-icon { width: 32px; height: 32px; }
+  .strand-name { font-size: 14px; }
+}
+
+/* A stacked fraction never breaks inside its numbers */
+.frac { flex-shrink: 0; }
+.frac > span { white-space: nowrap; }
