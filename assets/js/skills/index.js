@@ -8,6 +8,7 @@ import { MULTIPLY_DIVIDE_Y5_Y6 } from "./multiply-divide-y5-y6.js";
 import { FRACTIONS } from "./fractions.js";
 import { FRACTIONS_Y5_Y6 } from "./fractions-y5-y6.js";
 import { MEASUREMENT } from "./measurement.js";
+import { MEASUREMENT_Y5_Y6 } from "./measurement-y5-y6.js";
 
 export const SKILLS = [
   ...PLACE_VALUE,
@@ -17,6 +18,7 @@ export const SKILLS = [
   ...FRACTIONS,
   ...FRACTIONS_Y5_Y6,
   ...MEASUREMENT,
+  ...MEASUREMENT_Y5_Y6,
 ];
 
 export const skill = (id) => SKILLS.find((s) => s.id === id) ?? null;
