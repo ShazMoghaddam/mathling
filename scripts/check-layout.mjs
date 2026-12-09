@@ -38,7 +38,7 @@ function audit() {
     if (!r.width || !r.height) continue;
     if (r.left < -1 || r.right > vw + 1) found.push(`off the screen: ${name(el)}`);
     const clips = ["hidden", "clip", "auto", "scroll"].includes(cs.overflowX);
-    if (clips && el.scrollWidth > el.clientWidth + 1 && !el.matches(".progress, .progress *, .sheet")) found.push(`cut off inside its box: ${name(el)}`);
+    if (clips && el.scrollWidth > el.clientWidth + 1 && !el.matches(".progress, .progress *, .sheet, .sr-only")) found.push(`cut off inside its box: ${name(el)}`);
     if (el.matches("button, .tile, .option, .key, .chip, .seq span, .pv-digit, .pv-head, .answer-box, .strand-name, .player-name, .frac") && el.scrollWidth > el.clientWidth + 1) {
       found.push(`text wider than its button or box: ${name(el)}`);
     }
@@ -172,6 +172,9 @@ for (const [width, height] of SIZES) {
         } else if (q.input === "number" || q.input === "time") {
           const text = q.input === "time" ? `${q.clock === "24" ? String(value.h).padStart(2, "0") : value.h % 12 || 12}:${String(value.m).padStart(2, "0")}` : String(value).replace("-", "−");
           await page.fill("#answer", text); await page.dispatchEvent("#answer", "input"); await page.click("[data-check]");
+        } else if (q.input === "coord") {
+          await page.fill("#coord-x", String(value.x).replace("-", "−")); await page.fill("#coord-y", String(value.y).replace("-", "−"));
+          await page.dispatchEvent("#coord-x", "input"); await page.click("[data-check]");
         } else if (q.input === "fraction") {
           if (await page.$("#frac-w")) await page.fill("#frac-w", value.w ? String(value.w) : "");
           await page.fill("#frac-n", value.n || !value.w ? String(value.n) : ""); await page.fill("#frac-d", value.n || !value.w ? String(value.d) : "");
@@ -179,7 +182,7 @@ for (const [width, height] of SIZES) {
         } else await page.click(`[data-option="${q.options.findIndex((o) => o.value === value)}"]`);
       };
       if (i % 2 === 0) {
-        const wrong = q.mistakes[0]?.answer ?? (q.input === "number" ? q.answer + 1 : q.input === "time" ? { h: q.answer.h, m: (q.answer.m + 7) % 60 } : null);
+        const wrong = q.mistakes[0]?.answer ?? (q.input === "number" ? q.answer + 1 : q.input === "time" ? { h: q.answer.h, m: (q.answer.m + 7) % 60 } : q.input === "coord" ? { x: q.answer.x + 1, y: q.answer.y } : null);
         if (wrong !== null) {
           await answer(wrong);
           await check(page, `${where} (not yet)`);

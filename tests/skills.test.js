@@ -13,6 +13,7 @@ import { Y3_PROBLEMS, MONEY_PROBLEMS } from "../assets/js/skills/fractions.js";
 import { Y5_DECIMAL_PROBLEMS, Y6_DIVISION_PROBLEMS } from "../assets/js/skills/fractions-y5-y6.js";
 import { MEASURE_PROBLEMS, CONVERT_PROBLEMS } from "../assets/js/skills/measurement.js";
 import { IMPERIAL, MEASURE_PROBLEMS_Y5, MULTI_STEP_Y6, RECIPES } from "../assets/js/skills/measurement-y5-y6.js";
+import { SHAPES } from "../assets/js/shapes.js";
 
 const SEEDS = 3000;
 const num = (s) => Number(s.replace(/,/g, ""));
@@ -406,6 +407,36 @@ function gridPerimeter(cells) {
   return cells.reduce((sum, [c, r]) => sum + [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dc, dr]) => !has.has(`${c + dc},${r + dr}`)).length, 0);
 }
 
+
+/* ---------- Shape and angles, worked out from scratch ---------- */
+
+// Plain geometry on the corner lists, written separately from shapes.js.
+const sides = (pts) => pts.map((p, i) => { const q = pts[(i + 1) % pts.length]; return Math.hypot(q[0] - p[0], q[1] - p[1]); });
+// A square corner: the two sides meet at 90 degrees, and the corner points outwards (not a 270 degree reflex corner).
+const squareCorners = (pts) => {
+  const area = pts.reduce((t, p, i) => t + p[0] * pts[(i + 1) % pts.length][1] - pts[(i + 1) % pts.length][0] * p[1], 0);
+  return pts.filter((p, i) => {
+    const a = pts[(i + pts.length - 1) % pts.length], b = pts[(i + 1) % pts.length];
+    const square = Math.abs((a[0] - p[0]) * (b[0] - p[0]) + (a[1] - p[1]) * (b[1] - p[1])) < 1e-9;
+    const turn = (p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0]);
+    return square && Math.sign(turn) === Math.sign(area);
+  }).length;
+};
+const equalSides = (pts) => { const l = sides(pts); return Math.max(...l.map((x) => l.filter((y) => Math.abs(x - y) < 1e-9).length)); };
+function mirrorLines(pts) {
+  const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+  let count = 0;
+  for (let t = 0; t < 180; t += 0.5) {
+    const a = (t * Math.PI) / 180, c = Math.cos(2 * a), s2 = Math.sin(2 * a);
+    const ok = pts.every(([x, y]) => { const dx = x - cx, dy = y - cy; const rx = cx + dx * c + dy * s2, ry = cy + dx * s2 - dy * c; return pts.some(([qx, qy]) => Math.hypot(qx - rx, qy - ry) < 1e-6); });
+    if (ok) count++;
+  }
+  return count;
+}
+const SOLID_COUNTS = { cube: [6, 12, 8], cuboid: [6, 12, 8], "square-based pyramid": [5, 8, 5], "triangular prism": [5, 9, 6], "triangular-based pyramid": [4, 6, 4] };
+const SIDE_NAMES = { 3: "triangle", 4: "quadrilateral", 5: "pentagon", 6: "hexagon", 8: "octagon" };
+const optionWhere = (q, test) => { const hits = q.options.filter((o) => test(o.pic ?? o.value)); assert.equal(hits.length, 1, `${q.prompt}: exactly one option should be right`); return hits[0].value; };
+
 // The second way of working out each answer, read only from what's on screen.
 const SECOND_WAY = {
   "y3-pv-counting": missingInSequence,
@@ -720,6 +751,20 @@ const SECOND_WAY = {
   },
   "y3-me-clock": (q) => {
     if (q.picture) return T(q.picture.h, q.picture.m);
+    const said = q.prompt.match(/^Which clock shows (.+)\?$/);
+    if (said) {
+      const words = said[1];
+      let h, m;
+      const n = (w) => Number(w);
+      let x;
+      if ((x = words.match(/^(\d+) o'clock$/))) [h, m] = [n(x[1]), 0];
+      else if ((x = words.match(/^quarter past (\d+)$/))) [h, m] = [n(x[1]), 15];
+      else if ((x = words.match(/^half past (\d+)$/))) [h, m] = [n(x[1]), 30];
+      else if ((x = words.match(/^quarter to (\d+)$/))) [h, m] = [n(x[1]) - 1 || 12, 45];
+      else if ((x = words.match(/^(\d+) minutes? past (\d+)$/))) [h, m] = [n(x[2]), n(x[1])];
+      else if ((x = words.match(/^(\d+) minutes? to (\d+)$/))) [h, m] = [n(x[2]) - 1 || 12, 60 - n(x[1])];
+      return optionWhere(q, (pic) => pic.h % 12 === h % 12 && pic.m === m);
+    }
     const [, t, ampm] = q.prompt.match(/^What is ([\d:]+) (am|pm) on a 24-hour clock\?$/);
     const { h, m } = readClock(t);
     return T(ampm === "pm" ? h + 12 : h, m);
@@ -882,6 +927,86 @@ const SECOND_WAY = {
     const [, v, l, w] = q.prompt.match(/volume of (\d+) \w+³\. Its length is (\d+) \w+ and its width is (\d+)/).map(Number);
     return v / (l * w);
   },
+  "y3-ge-2d-shapes": (q) => {
+    if (q.picture) return SIDE_NAMES[SHAPES[q.picture.name].length];
+    let m = q.prompt.match(/^How many (sides|vertices) .*does an? (\w+) have\?$/);
+    if (m) return Number(Object.entries(SIDE_NAMES).find(([, v]) => v === m[2])[0]);
+    m = q.prompt.match(/with (\d+) straight sides/);
+    return SIDE_NAMES[m[1]];
+  },
+  "y3-ge-3d-shapes": (q) => {
+    const m = q.prompt.match(/^How many (faces|edges|vertices)/);
+    if (m) return SOLID_COUNTS[q.picture.name][["faces", "edges", "vertices"].indexOf(m[1])];
+    return q.picture.name;
+  },
+  "y3-ge-angles-in-shapes": (q) => squareCorners(SHAPES[q.picture.name]),
+  "y3-ge-turns": (q) => {
+    const m = q.prompt.match(/^You face (\w+) and turn (clockwise|anticlockwise) through (\d) right angles?\./);
+    if (m) { const order = ["north", "east", "south", "west"]; const step = m[2] === "clockwise" ? 1 : 3; return order[(order.indexOf(m[1]) + step * Number(m[3])) % 4]; }
+    return { "a quarter turn": 1, "a half turn": 2, "a three-quarter turn": 3, "a full turn": 4 }[q.prompt.match(/make (.+)\?$/)[1]];
+  },
+  "y3-ge-right-angles": (q) => {
+    if (q.picture) { const d = q.picture.deg; return d < 90 ? "Less than a right angle" : d === 90 ? "A right angle" : "Greater than a right angle"; }
+    return optionWhere(q, (pic) => pic.deg === 90);
+  },
+  "y3-ge-lines": (q) => ({ horizontal: "Horizontal", vertical: "Vertical", slanted: "Neither", parallel: "Parallel", perpendicular: "Perpendicular", neither: "Neither" })[q.picture.show],
+  "y4-ge-triangles": (q) => ({ 3: "Equilateral", 2: "Isosceles", 1: "Scalene" })[equalSides(SHAPES[q.picture.name])],
+  "y4-ge-quadrilaterals": (q) => {
+    if (q.picture) return q.picture.name;
+    if (/regular polygon/.test(q.prompt)) return optionWhere(q, (pic) => {
+      const pts = SHAPES[pic.name];
+      const cosines = pts.map((p, i) => { const a = pts[(i + pts.length - 1) % pts.length], b = pts[(i + 1) % pts.length]; const u = [a[0] - p[0], a[1] - p[1]], v = [b[0] - p[0], b[1] - p[1]]; return (u[0] * v[0] + u[1] * v[1]) / (Math.hypot(...u) * Math.hypot(...v)); });
+      return equalSides(pts) === pts.length && cosines.every((c) => Math.abs(c - cosines[0]) < 1e-9);
+    });
+    const facts = { "4 equal sides and 4 right angles": "square", "2 pairs of equal sides and 4 right angles": "rectangle", "4 equal sides but no right angles": "rhombus",
+      "2 pairs of parallel sides but no right angles": "parallelogram", "just 1 pair of parallel sides": "trapezium", "2 pairs of equal sides next to each other": "kite" };
+    return facts[q.prompt.match(/with (.+)\. What am I\?$/)[1]];
+  },
+  "y4-ge-angles": (q) => {
+    if (q.picture) { const d = q.picture.deg; return d < 90 ? "Acute" : d === 90 ? "Right angle" : "Obtuse"; }
+    const degs = q.options.map((o) => o.pic.deg);
+    const target = /biggest/.test(q.prompt) ? Math.max(...degs) : Math.min(...degs);
+    return optionWhere(q, (pic) => pic.deg === target);
+  },
+  "y4-ge-symmetry": (q) => {
+    if (q.picture) return mirrorLines(SHAPES[q.picture.name]);
+    return optionWhere(q, (pic) => {
+      // Reflect the turned shape in the drawn line, both turned the same way.
+      const a = (pic.rotate * Math.PI) / 180;
+      const pts = SHAPES[pic.name].map(([x, y]) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]);
+      const cx = pts.reduce((t, p) => t + p[0], 0) / pts.length, cy = pts.reduce((t, p) => t + p[1], 0) / pts.length;
+      const b = (pic.line * Math.PI) / 180, c = Math.cos(2 * b), s2 = Math.sin(2 * b);
+      return pts.every(([x, y]) => { const dx = x - cx, dy = y - cy; const rx = cx + dx * c + dy * s2, ry = cy + dx * s2 - dy * c; return pts.some(([qx, qy]) => Math.hypot(qx - rx, qy - ry) < 1e-6); });
+    });
+  },
+  "y4-ge-complete-symmetry": (q) => {
+    const { cols, rows, cells, mirror } = q.picture;
+    const want = new Set([...cells, ...cells.map(([c, r]) => (mirror === "v" ? [cols - 1 - c, r] : [c, rows - 1 - r]))].map((p) => p.join(",")));
+    return optionWhere(q, (pic) => pic.cells.length === want.size && pic.cells.every((p) => want.has(p.join(","))));
+  },
+  "y4-ge-coordinates": (q) => {
+    const pts = q.picture.points;
+    const which = q.prompt.match(/^What are the coordinates of point (\w)\?$/);
+    if (which) { const p = pts.find((x) => x.label === which[1]); return { x: p.x, y: p.y }; }
+    const [, x, y] = q.prompt.match(/at \((\d+), (\d+)\)\?$/).map(Number);
+    return pts.find((p) => p.x === x && p.y === y).label;
+  },
+  "y4-ge-translation": (q) => {
+    const m = q.prompt.match(/^Point A is at \((\d+), (\d+)\)\. It moves (.+)\. What are its new coordinates\?$/);
+    if (m) {
+      let [x, y] = [Number(m[1]), Number(m[2])];
+      for (const [, n, d] of m[3].matchAll(/(\d+) (right|left|up|down)/g)) ({ right: () => (x += Number(n)), left: () => (x -= Number(n)), up: () => (y += Number(n)), down: () => (y -= Number(n)) })[d]();
+      return { x, y };
+    }
+    const [a, b] = q.picture.points;
+    const dir = q.prompt.match(/squares (\w+) does/)[1];
+    return dir === "right" || dir === "left" ? Math.abs(b.x - a.x) : Math.abs(b.y - a.y);
+  },
+  "y4-ge-plot": (q) => {
+    const pts = q.picture.points;
+    const lonely = (vals) => vals.find((v) => vals.filter((w) => w === v).length === 1);
+    return { x: lonely(pts.map((p) => p.x)), y: lonely(pts.map((p) => p.y)) };
+  },
   "y6-fr-fdp": (q) => {
     if (q.input === "order") {
       const value = (label) => (label.endsWith("%") ? Number(label.slice(0, -1)) / 100 : label.includes("⁄") ? fracNum(label) : Number(label));
@@ -923,6 +1048,7 @@ for (const s of SKILLS) {
       else assert.deepEqual(q.answer, second, `${where}: the answer doesn't match the second way`);
       assert.ok(q.input === "order" ? q.answer.every(Number.isFinite) : q.input === "choice" ? q.answer !== undefined
         : q.input === "fraction" ? [q.answer.w, q.answer.n, q.answer.d].every(Number.isInteger) && q.answer.d > 0
+        : q.input === "coord" ? Number.isInteger(q.answer.x) && Number.isInteger(q.answer.y)
         : q.input === "time" ? Number.isInteger(q.answer.h) && q.answer.h >= 0 && q.answer.h < 24 && Number.isInteger(q.answer.m) && q.answer.m >= 0 && q.answer.m < 60
         : Number.isFinite(q.answer), where);
       if (q.input === "number" && !Number.isInteger(q.answer)) assert.ok(q.keys?.includes("."), `${where}: a decimal answer needs the decimal point key`);
@@ -939,6 +1065,7 @@ for (const s of SKILLS) {
       assert.ok(q.steps.length >= 2, `${where}: the worked method needs at least two steps`);
       if (q.input === "number") assert.ok(q.steps.join(" ").includes(fmt(q.answer)), `${where}: the worked method should reach the answer`);
       if (q.input === "fraction") assert.ok(q.steps.join(" ").includes(fmtFrac(q.answer)), `${where}: the worked method should reach the answer`);
+      if (q.input === "coord") assert.ok(q.steps.join(" ").includes(`(${q.answer.x}, ${q.answer.y})`), `${where}: the worked method should reach the answer`);
       if (q.input === "time") assert.ok(q.steps.join(" ").includes(fmtTime(q.answer, q.clock === "24" ? "24" : "12")), `${where}: the worked method should reach the answer`);
       if (q.money && q.input === "number" && !Number.isInteger(q.answer)) assert.ok(q.steps.join(" ").includes(fmtMoney(q.answer)), `${where}: money in the method shows pence`);
 

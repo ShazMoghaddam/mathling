@@ -16,9 +16,9 @@ go, then walks through the method.
 It runs in any browser on a phone, tablet, laptop or desktop. No app to install, no account, no adverts, and nothing
 leaves the device.
 
-> **Mathling is being built in stages.** v0.10.0 has place value, addition and subtraction, multiplication and
-> division, fractions, decimals and percentages, and measurement for Years 3 to 6, with a Times tables screen: 146
-> skills. The other strands arrive one by one. See the [roadmap](#roadmap) and [everything covered so far](docs/skills.md).
+> **Mathling is being built in stages.** v0.11.0 has place value, addition and subtraction, multiplication and
+> division, fractions, decimals and percentages, and measurement for Years 3 to 6, shape and angles for Years 3 and 4,
+> and a Times tables screen: 160 skills. The other strands arrive one by one. See the [roadmap](#roadmap) and [everything covered so far](docs/skills.md).
 
 ## How it helps children learn
 
@@ -128,6 +128,9 @@ contributors know it's deliberate.
 | **Reading a clock face, 3:45 and 15:45 are both right.** | A clock face doesn't show morning or afternoon. When a question asks for a 24-hour time, writing the morning time instead is a real slip, and is explained as one. |
 | **Multiple choice only where the question is a real choice**, such as which unit to use or am or pm. | When a child has to work something out, a typed answer shows what they actually did. Comparisons offer "They're the same" too, so there's no 50:50 guess. |
 | **Imperial conversions give the rule to use**, such as "Use 1 inch ≈ 2.5 cm". | The real equivalents are only approximate. Giving the rule makes every answer exact and keeps the focus on the method, which is what the curriculum asks for. |
+| **Coordinates are typed into two boxes**, ( x , y ), rather than tapped on the grid. | It's how coordinates are written, it works with a keyboard and screen readers, and it's easy on small phones. It also lets the app spot the classic slip of swapping x and y. |
+| **Some answers are pictures**, such as "Which clock shows quarter past 3?" or "Which completes the pattern?". | Some ideas can only be shown, not said. Each picture is described for screen readers, without giving the answer away. |
+| **Shapes are often turned**, and right angles, lines of symmetry and names still have to be spotted. | Children often think a square turned on its corner is a different shape, or that a right angle must point up. The curriculum asks for shapes "in different orientations". |
 | **Remainders depend on the question.** 31 children in minibuses of 8 needs 4 minibuses, not 3 r 7. | That's what the curriculum asks for ("interpret remainders appropriately for the context"), and it's where children most often go wrong. |
 | **Order of operations is said in plain words**: brackets first, then × and ÷, then + and −. | Mnemonics like BODMAS and BIDMAS can suggest division always comes before multiplication, or addition before subtraction. Plain words avoid that. |
 | **Halfway rounds up** (2.5 rounds to 3). | It's the rule taught in primary schools in England. |
@@ -233,8 +236,10 @@ scripts/check-layout.mjs   plays every screen and skill at four widths and repor
 | v0.7.0 | Fractions and decimals for Years 3 and 4: 18 skills, the fraction boxes, fraction bars and a hundred square |
 | v0.8.0 | Fractions, decimals and percentages for Years 5 and 6: 24 skills, "nearly there" for answers in another form |
 | v0.9.0 | Measurement for Years 3 and 4: 16 skills, clocks, rulers, jugs, perimeter and area |
-| **v0.10.0** | Measurement for Years 5 and 6: 16 skills, timetables, imperial units, area and volume (this release) |
-| v0.11.0 onwards | Shape and angles, statistics, ratio and algebra, problem solving |
+| v0.10.0 | Measurement for Years 5 and 6: 16 skills, timetables, imperial units, area and volume |
+| **v0.11.0** | Shape and angles for Years 3 and 4: 14 skills, picture answers and coordinates (this release) |
+| v0.12.0 | Shape and angles for Years 5 and 6 |
+| v0.13.0 onwards | Statistics, ratio and algebra, problem solving |
 | v1.0.0 | Every strand for Years 3 to 6, an accessibility audit, banner and launch |
 
 ## Licence

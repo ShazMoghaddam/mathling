@@ -9,7 +9,9 @@
 import { fmt, fmtMoney, time, fmtTime } from "../engine.js";
 import { NAMES } from "./add-subtract.js";
 import { round, tidy, twoNames } from "./fractions.js";
+import { pictureOptions } from "./geometry.js";
 
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const pounds = (pence) => `£${fmtMoney(pence / 100)}`;
 /** Money as a child would write it: 85p, or £2.45 from 100p up. */
 const money = (pence) => (pence < 100 ? `${pence}p` : pounds(pence));
@@ -222,7 +224,36 @@ function moneyY3({ int, pick }) {
 }
 
 /** Reading an analogue clock, sometimes with Roman numerals, and 24-hour times. */
-function clockY3({ int, pick }) {
+function clockY3({ int, pick, shuffle }) {
+  if (pick([true, false, false, false])) {
+    // Which clock shows quarter past 3? Little clock faces as the options.
+    const h = int(1, 12), m = pick([0, 15, 30, 45, int(1, 11) * 5]);
+    const t = time(h, m);
+    const nextH = (h % 12) + 1;
+    const candidates = [
+      m && m / 5 !== h ? { t: time((m / 5) % 12 || 12, (h * 5) % 60), key: "swapped-hands", mistake: "Mixes up the hour hand and the minute hand", says: "The short hand shows the hour and the long hand the minutes. They're swapped here." } : null,
+      m >= 30 ? { t: time(nextH, m), key: "hour-rounded-up", mistake: "Reads the next hour when the hour hand is close to it", says: `Here the short hand has gone past ${nextH}, so it's after ${nextH} o'clock.` } : { t: time(h, (m + 30) % 60), key: "half-hour", mistake: "Mixes up the minute hand at 6 and at 12", says: "The long hand is in the wrong place for those minutes." },
+      { t: time(h, (60 - m) % 60), key: "past-to", mistake: "Mixes up past and to", says: m === 0 || m === 30 ? "The long hand is in the wrong place." : `${m < 30 ? "Past" : "To"} means the long hand is on the ${m < 30 ? "right" : "left"} side of the clock.` },
+      { t: time(nextH, m), key: "hour-one-out", mistake: "Reads the hour hand one hour out", says: `The short hand shows ${nextH}, not ${h}.` },
+    ].filter((c) => c && !(c.t.h % 12 === t.h % 12 && c.t.m === t.m))
+      .filter((c, i, all) => all.findIndex((x) => x.t.h % 12 === c.t.h % 12 && x.t.m === c.t.m) === i).slice(0, 3);
+    while (candidates.length < 3) {
+      const r = time(int(1, 12), int(0, 11) * 5);
+      if (!(r.h % 12 === t.h % 12 && r.m === t.m) && !candidates.some((c) => c.t.h % 12 === r.h % 12 && c.t.m === r.m)) candidates.push({ t: r, key: "clock-reading", mistake: "Reads an analogue clock wrongly", says: "Check the short hand for the hour and the long hand for the minutes." });
+    }
+    const pic = (x) => ({ kind: "clock", h: x.h, m: x.m });
+    const { options, answer, mistakes } = pictureOptions(shuffle, { pic: pic(t) }, candidates.map((c) => ({ ...c, pic: pic(c.t) })));
+    return {
+      prompt: `Which clock shows ${sayTime(t)}?`,
+      input: "choice",
+      answer,
+      options,
+      why: `${cap(sayTime(t))} is ${fmtTime(t)}: the long hand on ${m === 0 ? "12" : m / 5} and the short hand ${m === 0 ? "on" : "just past"} ${m >= 30 && m ? `halfway or more towards ${nextH}` : h}. That's Picture ${answer}.`,
+      hint: "The long hand shows the minutes: each number is 5 minutes. The short hand shows the hour, and moves on as the minutes pass.",
+      steps: [`${cap(sayTime(t))} is ${fmtTime(t)}.`, `The long hand points to ${m === 0 ? "12" : m / 5}${m ? ` (${m} minutes)` : ""}.`, `The short hand is ${m === 0 ? `on ${h}` : `between ${h} and ${nextH}`}. That's Picture ${answer}.`],
+      mistakes,
+    };
+  }
   if (pick([true, false, false])) {
     // 12-hour to 24-hour: 3 pm is 15:00.
     const h = int(1, 11), m = pick([0, 0, 15, 30, 45, int(1, 11) * 5]);

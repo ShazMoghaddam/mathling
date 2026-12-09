@@ -1,5 +1,32 @@
 # Changelog
 
+## v0.11.0 (2026-12-09)
+
+**Shape and angles for Years 3 and 4: 14 skills**, each quoting its statement from the DfE programmes of study word
+for word, with ready-to-progress codes (3G–1, 3G–2, 4G–1, 4G–2, 4G–3) where they clearly apply. The Shape and angles
+strand opens for Years 3 and 4, and Mathling has 160 skills.
+
+- **Year 3:** naming 2-D shapes; naming 3-D shapes and counting faces, edges and vertices (including ones at the back,
+  shown dashed); right angles in shapes, even when turned; turns as right angles, with a compass; angles less than,
+  equal to or greater than a right angle; horizontal, vertical, parallel and perpendicular lines.
+- **Year 4:** equilateral, isosceles and scalene triangles; quadrilaterals and regular polygons; acute and obtuse
+  angles, and ordering angles; lines of symmetry; completing a symmetrical pattern; coordinates; translations; plotting
+  the missing corner of a rectangle or square.
+- **Picture answers.** Some questions now have pictures as options: "Which clock shows quarter past 3?", "Which angle
+  is the biggest?", "Which completes the pattern?". Year 3 time gets the clock-face questions promised earlier.
+- **Coordinates are typed into two boxes**, ( x , y ), with "across first, then up" as a reminder. Swapping x and y
+  is spotted and explained.
+- **New pictures:** 2-D shapes that can be turned, with right-angle marks, equal-side ticks and mirror lines; 3-D
+  shapes with hidden edges dashed; angles; a compass; pairs of lines; symmetry patterns; a coordinate grid.
+- **Clocks are described for screen readers** by where the hands point, so the picture options are fair for everyone.
+- **One shapes library** (`shapes.js`) is shared by the pictures and the skills, so the right angles, equal sides and
+  lines of symmetry a skill reasons about are exactly what's drawn.
+- **New slips spotted and explained**, including missing right angles when a shape is turned, thinking a rectangle's
+  diagonals are lines of symmetry, sliding a pattern instead of reflecting it, mixing up clockwise and anticlockwise,
+  judging an angle by the length of its arms, swapping x and y, and moving the wrong way in a translation.
+- "3-D" and "2-D" no longer break across lines.
+- 215 tests, with every new skill checked over 3,000 questions against a second, separate working-out.
+
 ## v0.10.0 (2026-12-09)
 
 **Measurement for Years 5 and 6: 16 skills**, each quoting its statement from the DfE programmes of study word for
