@@ -7,7 +7,7 @@ a little more often in practice.
 
 This file is generated from the code by `npm run skills-doc`, and a test checks it's up to date.
 
-**26 skills so far.** Strands not listed for a year are still to come.
+**43 skills so far.** Strands not listed for a year are still to come.
 
 ## Year 3
 
@@ -27,7 +27,12 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 
 | Skill | Programme of study statement | Ready to progress |
 |---|---|:-:|
-| Add two 3-digit numbers in columns | Add and subtract numbers with up to three digits, using formal written methods of columnar addition and subtraction. |  |
+| Add and take away ones, tens and hundreds in your head | Add and subtract numbers mentally, including: a three-digit number and 1s; a three-digit number and 10s; a three-digit number and 100s. |  |
+| Pairs of numbers that make 100 | Add and subtract numbers mentally, including: a three-digit number and 1s; a three-digit number and 10s; a three-digit number and 100s. | 3AS–1 |
+| Add numbers with up to 3 digits in columns | Add and subtract numbers with up to 3 digits, using formal written methods of columnar addition and subtraction. | 3AS–2 |
+| Subtract numbers with up to 3 digits in columns | Add and subtract numbers with up to 3 digits, using formal written methods of columnar addition and subtraction. | 3AS–2 |
+| Estimate answers and check them with the inverse | Estimate the answer to a calculation and use inverse operations to check answers. | 3AS–3 |
+| Missing number problems | Solve problems, including missing number problems, using number facts, place value, and more complex addition and subtraction. | 3AS–3 |
 
 ## Year 4
 
@@ -44,6 +49,15 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | Round to the nearest 10, 100 or 1,000 | Round any number to the nearest 10, 100 or 1,000. | 4NPV–3 |
 | Read Roman numerals to 100 | Read Roman numerals to 100 (I to C) and know that over time, the numeral system changed to include the concept of 0 and place value. |  |
 
+### Add and subtract
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| Add numbers with up to 4 digits in columns | Add and subtract numbers with up to 4 digits using the formal written methods of columnar addition and subtraction where appropriate. |  |
+| Subtract numbers with up to 4 digits in columns, including across a 0 | Add and subtract numbers with up to 4 digits using the formal written methods of columnar addition and subtraction where appropriate. |  |
+| Estimate and use the inverse to check | Estimate and use inverse operations to check answers to a calculation. |  |
+| Two-step word problems | Solve addition and subtraction two-step problems in contexts, deciding which operations and methods to use and why. |  |
+
 ## Year 5
 
 ### Place value
@@ -57,6 +71,15 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | Round to the nearest 10, 100, 1,000, 10,000 and 100,000 | Round any number up to 1,000,000 to the nearest 10, 100, 1,000, 10,000 and 100,000. |  |
 | Read Roman numerals to 1,000, including years | Read Roman numerals to 1,000 (M) and recognise years written in Roman numerals. |  |
 
+### Add and subtract
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| Add and subtract numbers with more than 4 digits in columns | Add and subtract whole numbers with more than 4 digits, including using formal written methods (columnar addition and subtraction). |  |
+| Add and subtract larger numbers in your head | Add and subtract numbers mentally with increasingly large numbers. |  |
+| Use rounding to check answers | Use rounding to check answers to calculations and determine, in the context of a problem, levels of accuracy. |  |
+| Multi-step word problems | Solve addition and subtraction multi-step problems in contexts, deciding which operations and methods to use and why. |  |
+
 ## Year 6
 
 ### Place value
@@ -67,6 +90,15 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | Order and compare numbers to 10,000,000 | Read, write, order and compare numbers up to 10,000,000 and determine the value of each digit. |  |
 | Round any whole number to a required degree of accuracy | Round any whole number to a required degree of accuracy. | 6NPV–3 |
 | Find the difference across 0 | Use negative numbers in context, and calculate intervals across 0. |  |
+
+### Add and subtract
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| Mental calculations with large numbers | Perform mental calculations, including with mixed operations and large numbers. |  |
+| Use a calculation you know to find a related one | Perform mental calculations, including with mixed operations and large numbers. | 6AS/MD–2 |
+| Multi-step word problems with large numbers | Solve addition and subtraction multi-step problems in contexts, deciding which operations and methods to use and why. |  |
+| Estimate to check, to a sensible degree of accuracy | Use estimation to check answers to calculations and determine, in the context of a problem, an appropriate degree of accuracy. |  |
 
 ---
 
