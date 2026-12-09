@@ -19,12 +19,14 @@ Thanks for helping. Mathling is used by children, so accuracy, kindness and simp
 - **No emojis and no em dashes.** Icons are line art in `index.html`.
 - **No dependencies, no tracking, nothing leaves the device.**
 - **Accessible:** contrast of at least 4.5:1, buttons at least 44 px, everything works with a keyboard.
+- **Nothing cut off:** run the layout check after changing anything on screen.
 
 ## Running it
 
 ```bash
 python3 -m http.server 8000   # then open http://localhost:8000
 npm test                      # Node 22 or later
+npm run check-layout          # needs Playwright; see the README
 ```
 
 ## Pull requests

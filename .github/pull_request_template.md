@@ -8,6 +8,7 @@
 - [ ] Any new maths is worked out by code and checked a second way by the tests
 - [ ] Explanations use a method taught in primary schools in England
 - [ ] Looked at it on a phone and a desktop, in the light and dark looks
+- [ ] `npm run check-layout` finds no problems (if anything on screen changed)
 - [ ] No emojis, no em dashes
 - [ ] CHANGELOG.md updated, and the version bumped in sw.js and package.json if this is a release
 
