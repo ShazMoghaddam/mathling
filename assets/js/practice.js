@@ -1,0 +1,289 @@
+/* A practice session: the question screen, the number pad, help when an answer isn't right yet, and the summary.
+
+   The flow for each question:
+     right first time   -> a short line on why, with "How?" to open the full working
+     wrong first time   -> "Not yet": what went wrong, a hint, and another go (or "Show me how")
+     right on the retry -> well done, and the why line
+     wrong again        -> the worked method step by step, then the answer; a similar question comes back later */
+
+import { makeQuestion, check, fmt } from "./engine.js";
+import { skill as findSkill } from "./skills/index.js";
+import { STRANDS } from "./curriculum.js";
+import { makeProgress, planSession, addSimilar } from "./progress.js";
+import { picture } from "./visuals.js";
+import { play, speak, canSpeak, stopSpeaking } from "./feedback.js";
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const icon = (name, cls = "") => `<svg class="icon ${cls}" aria-hidden="true"><use href="#${name}"/></svg>`;
+const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
+const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+
+let keyHandler = null;
+const setKeys = (fn) => { if (keyHandler) document.removeEventListener("keydown", keyHandler); keyHandler = fn; if (fn) document.addEventListener("keydown", fn); };
+
+/**
+ * Start a session.
+ * ctx: { app, store, player, skills, title, settings: { sound, readAloud }, say, onExit }
+ */
+export function startPractice(ctx) {
+  const progress = makeProgress(ctx.store, ctx.player.id);
+  const session = {
+    plan: planSession({ skills: ctx.skills, progress: progress.load() }),
+    index: 0,
+    firstTime: 0,
+    fixed: 0,
+    shown: 0,
+    mastered: [],
+  };
+  if (!session.plan.length) return ctx.onExit();
+  ask(ctx, session, progress);
+}
+
+function ask(ctx, session, progress) {
+  const item = session.plan[session.index];
+  const sk = findSkill(item.skillId);
+  const q = makeQuestion(sk, item.seed);
+  const strand = STRANDS.find((s) => s.id === sk.strand);
+  const turn = { q, sk, tries: 0, firstMistake: null, wrongChoices: new Set() };
+  const done = session.index / session.plan.length;
+
+  const answerArea = q.input === "number" ? numberPad(q) : choices(q);
+  ctx.app.innerHTML = `
+    <div class="page practice">
+      <div class="wrap">
+        <div class="bar">
+          <button class="icon-btn" data-quit aria-label="Stop and go home">${icon("i-close")}</button>
+          <div class="progress" role="progressbar" aria-label="Practice" aria-valuemin="0" aria-valuemax="${session.plan.length}" aria-valuenow="${session.index}" aria-valuetext="Question ${session.index + 1} of ${session.plan.length}"><span style="width:${Math.max(4, done * 100)}%"></span></div>
+          ${ctx.settings.readAloud && canSpeak() ? `<button class="icon-btn soft" data-speak aria-label="Read the question aloud">${icon("i-sound")}</button>` : `<span class="icon-gap"></span>`}
+        </div>
+        <article class="question" style="--tint:${strand.colour};--on:${strand.on}">
+          <div class="stripe"><span>Year ${sk.year} · ${esc(strand.label)}</span><span>${q.input === "number" ? "Type the answer" : "Pick one"}</span></div>
+          <div class="ask">
+            <h1 id="q-text" tabindex="-1">${esc(q.prompt)}</h1>
+            ${picture(q.picture)}
+          </div>
+        </article>
+        ${answerArea}
+        <div id="reveal" aria-live="polite"></div>
+      </div>
+    </div>`;
+  window.scrollTo(0, 0);
+
+  const app = ctx.app;
+  app.querySelector("[data-quit]").addEventListener("click", () => { stopSpeaking(); setKeys(null); ctx.onExit(); });
+  app.querySelector("[data-speak]")?.addEventListener("click", () => speak(q.speak ?? q.prompt));
+  app.querySelector("#q-text").focus({ preventScroll: true });
+
+  const submit = (given, button) => answer(ctx, session, progress, turn, given, button);
+
+  if (q.input === "number") {
+    const input = app.querySelector("#answer");
+    const form = app.querySelector("form.pad");
+    app.querySelectorAll("[data-key]").forEach((b) => b.addEventListener("click", () => {
+      const k = b.dataset.key;
+      if (k === "del") input.value = input.value.slice(0, -1);
+      else if (input.value.replace(/[^\d]/g, "").length < 9) input.value += k;
+      input.dispatchEvent(new Event("input"));
+    }));
+    input.addEventListener("input", () => { input.value = input.value.replace(/[^\d.,\-−]/g, ""); app.querySelector("[data-check]").disabled = !input.value; });
+    form.addEventListener("submit", (e) => { e.preventDefault(); if (input.value) submit(input.value); });
+    // On a computer the keyboard types straight in. On touch screens the number pad is used instead of the phone's keyboard.
+    if (!matchMedia("(pointer: coarse)").matches) input.focus({ preventScroll: true });
+    setKeys(null);
+  } else {
+    app.querySelectorAll("[data-option]").forEach((b) => b.addEventListener("click", () => submit(q.options[+b.dataset.option].value, b)));
+    setKeys((e) => {
+      const n = Number(e.key) - 1;
+      const b = app.querySelectorAll("[data-option]")[n];
+      if (b && !b.disabled && !e.metaKey && !e.ctrlKey) submit(q.options[+b.dataset.option].value, b);
+    });
+  }
+}
+
+function numberPad(q) {
+  const extra = q.keys?.includes(".") ? `<button type="button" class="key" data-key=".">.</button>` : `<span class="key-gap"></span>`;
+  const digit = (d) => `<button type="button" class="key" data-key="${d}">${d}</button>`;
+  return `
+    <form class="pad" novalidate>
+      <input id="answer" class="answer-box" inputmode="none" autocomplete="off" aria-label="Your answer" placeholder="?">
+      <div class="keys">
+        ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(digit).join("")}
+        ${extra}${digit(0)}
+        <button type="button" class="key soft" data-key="del" aria-label="Delete">${icon("i-del")}</button>
+      </div>
+      <button type="submit" class="piece primary check" data-check disabled>Check</button>
+    </form>`;
+}
+
+function choices(q) {
+  return `<div class="options ${q.options.length === 4 ? "four" : ""}" role="group" aria-labelledby="q-text">
+      ${q.options.map((o, i) => `<button class="option" data-option="${i}" aria-keyshortcuts="${i + 1}"><span class="letter" aria-hidden="true">${"ABCD"[i]}</span><span>${esc(o.label)}</span></button>`).join("")}
+    </div>`;
+}
+
+function answer(ctx, session, progress, turn, given, button) {
+  const { q } = turn;
+  const result = check(q, given);
+  if (result.empty) return;
+  turn.tries++;
+  const app = ctx.app;
+  const reveal = app.querySelector("#reveal");
+  const shown = q.input === "number" ? fmt(Number(String(given).replace(/[\s,]/g, "").replace("−", "-"))) : q.options.find((o) => o.value === given)?.label;
+
+  if (result.right) {
+    play("right", ctx.settings.sound);
+    lock(app, q, given, true);
+    if (turn.tries === 1) session.firstTime++; else session.fixed++;
+    finishTurn(session, progress, turn, turn.tries === 1);
+    reveal.innerHTML = `
+      <section class="reveal good" aria-labelledby="verdict">
+        <h2 id="verdict">${icon("i-check")}${turn.tries === 1 ? pickOne(["Right!", "Spot on.", "That's it.", "Nicely done."]) : "Got it on your second go."}</h2>
+        <p>${esc(q.why)}</p>
+        <details><summary>How?</summary><ol class="steps">${q.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol></details>
+        <button class="piece primary" data-next>${session.index + 1 >= session.plan.length ? "Finish" : "Next question"}</button>
+      </section>`;
+    ctx.say(`Right. ${q.why}`);
+    return nextButton(ctx, session, progress);
+  }
+
+  play("notyet", ctx.settings.sound);
+  if (turn.tries === 1) {
+    turn.firstMistake = result.key ? { key: result.key, label: result.label } : null;
+    if (q.input === "choice" && button) { button.disabled = true; button.classList.add("tried"); turn.wrongChoices.add(given); }
+    sheet(ctx, `
+      <div class="sheet-head">
+        <span class="bulb">${icon("s-problem-solving")}</span>
+        <div><h2 id="sheet-title">Not yet. Let's look again.</h2><p class="muted">You answered ${esc(shown)}</p></div>
+      </div>
+      <p>${esc(result.says ?? "Have another look at the question.")}</p>
+      <p class="hint-line"><strong>Hint:</strong> ${esc(q.hint)}</p>
+      <div class="actions two">
+        <button class="piece primary" data-retry>Try again</button>
+        <button class="piece quiet" data-show>Show me how</button>
+      </div>`, {
+      retry: () => {
+        closeSheet(app);
+        const input = app.querySelector("#answer");
+        if (input) { input.value = ""; input.dispatchEvent(new Event("input")); if (!matchMedia("(pointer: coarse)").matches) input.focus(); }
+      },
+      show: () => worked(ctx, session, progress, turn),
+    });
+    ctx.say(`Not yet. ${result.says ?? ""} Hint: ${q.hint}`);
+    return;
+  }
+  if (!turn.firstMistake && result.key) turn.firstMistake = { key: result.key, label: result.label };
+  worked(ctx, session, progress, turn, result.says);
+}
+
+/** The worked method, shown after a second try or when the child asks. A similar question is added for later. */
+function worked(ctx, session, progress, turn, says = null) {
+  const { q, sk } = turn;
+  const app = ctx.app;
+  lock(app, q, null, false);
+  session.shown++;
+  finishTurn(session, progress, turn, false);
+  session.plan = addSimilar(session.plan, session.index, sk.id, Math.floor(Math.random() * 2 ** 31));
+  const answerLabel = q.input === "number" ? fmt(q.answer) : q.options.find((o) => o.value === q.answer).label;
+  sheet(ctx, `
+    <div class="sheet-head">
+      <span class="bulb">${icon("s-problem-solving")}</span>
+      <div><h2 id="sheet-title">Here's how to work it out</h2>${says ? `<p class="muted">${esc(says)}</p>` : ""}</div>
+    </div>
+    <ol class="steps numbered">${q.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
+    <p class="answer-line">The answer is <strong>${esc(answerLabel)}</strong>.</p>
+    <p class="muted small">A question like this will come back later, so you can try the method yourself.</p>
+    <button class="piece primary" data-next>${session.index + 1 >= session.plan.length ? "Finish" : "Next question"}</button>`, {});
+  ctx.say(`Here's how to work it out. ${q.steps.join(" ")} The answer is ${answerLabel}.`);
+  nextButton(ctx, session, progress);
+}
+
+function finishTurn(session, progress, turn, firstTry) {
+  const before = progress.status(turn.sk.id);
+  const after = progress.record(turn.sk.id, { firstTry, mistake: turn.firstMistake, day: todayKey() });
+  if (after === "mastered" && before !== "mastered") session.mastered.push(turn.sk.title);
+}
+
+function lock(app, q, given, right) {
+  app.querySelectorAll("[data-key], [data-check], [data-option]").forEach((b) => { b.disabled = true; });
+  const input = app.querySelector("#answer");
+  if (input) {
+    input.readOnly = true;
+    if (right) { input.classList.add("is-right"); input.value = fmt(q.answer); }
+    // The pad has done its job: fold it away so the explanation sits right under the answer.
+    app.querySelector(".pad")?.classList.add("answered");
+  }
+  if (q.input === "choice") {
+    app.querySelectorAll("[data-option]").forEach((b) => {
+      const o = q.options[+b.dataset.option];
+      if (o.value === q.answer) b.classList.add("is-right");
+      else if (!b.classList.contains("tried")) b.classList.add("faded");
+    });
+  }
+}
+
+function nextButton(ctx, session, progress) {
+  const next = ctx.app.querySelector("[data-next]:last-of-type") ?? ctx.app.querySelector("[data-next]");
+  const go = () => {
+    stopSpeaking();
+    closeSheet(ctx.app);
+    session.index++;
+    if (session.index >= session.plan.length) return summary(ctx, session, progress);
+    ask(ctx, session, progress);
+  };
+  ctx.app.querySelectorAll("[data-next]").forEach((b) => b.addEventListener("click", go));
+  next.focus({ preventScroll: true });
+  setKeys((e) => { if (e.key === "Enter" && document.activeElement?.dataset?.next === undefined) { e.preventDefault(); go(); } });
+  if (!ctx.app.querySelector(".sheet")) document.getElementById("reveal")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+}
+
+/** The help panel that slides up from the bottom. Focus moves into it and Escape closes it on the first try. */
+function sheet(ctx, html, actions) {
+  closeSheet(ctx.app);
+  const el = document.createElement("div");
+  el.className = "sheet-layer";
+  el.innerHTML = `<section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><span class="grip" aria-hidden="true"></span>${html}</section>`;
+  ctx.app.appendChild(el);
+  if (actions.retry) el.querySelector("[data-retry]").addEventListener("click", actions.retry);
+  if (actions.show) el.querySelector("[data-show]").addEventListener("click", actions.show);
+  (el.querySelector("[data-retry], [data-next]") ?? el.querySelector("button"))?.focus({ preventScroll: true });
+  if (actions.retry) setKeys((e) => { if (e.key === "Escape") actions.retry(); });
+}
+
+function closeSheet(app) { app.querySelector(".sheet-layer")?.remove(); }
+
+function summary(ctx, session, progress) {
+  setKeys(null);
+  play("done", ctx.settings.sound);
+  const days = progress.finishSession(todayKey());
+  const total = session.plan.length;
+  const lines = [
+    `<li><strong>${session.firstTime}</strong> right first time</li>`,
+    session.fixed ? `<li><strong>${session.fixed}</strong> fixed on a second go</li>` : "",
+    session.shown ? `<li><strong>${session.shown}</strong> worked through together</li>` : "",
+  ].join("");
+  const headline = session.firstTime === total ? "Every one right first time."
+    : session.fixed + session.shown > 0 ? `You worked through ${session.fixed + session.shown} tricky ${session.fixed + session.shown === 1 ? "one" : "ones"}. That's how maths sticks.`
+    : "Good practice.";
+  ctx.app.innerHTML = `
+    <div class="page">
+      <div class="wrap narrow">
+        <section class="done-card">
+          <p class="muted">${esc(ctx.title)}</p>
+          <h1 tabindex="-1">Practice done</h1>
+          <p class="lead">${esc(headline)}</p>
+          <ul class="tally" role="list">${lines}</ul>
+          ${session.mastered.length ? `<div class="mastered">${icon("i-check")}<span>New skill mastered: ${session.mastered.map(esc).join(", ")}</span></div>` : ""}
+          <p class="streak-line">${icon("i-flame")}${days} day${days === 1 ? "" : "s"} in a row</p>
+        </section>
+        <div class="actions two">
+          <button class="piece quiet" data-home>Home</button>
+          <button class="piece primary" data-again>Practise more</button>
+        </div>
+      </div>
+    </div>`;
+  window.scrollTo(0, 0);
+  ctx.app.querySelector("h1").focus();
+  ctx.say(`Practice done. ${session.firstTime} right first time. ${days} days in a row.`);
+  ctx.app.querySelector("[data-home]").addEventListener("click", ctx.onExit);
+  ctx.app.querySelector("[data-again]").addEventListener("click", () => startPractice(ctx));
+}

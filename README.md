@@ -16,8 +16,8 @@ go, then walks through the method.
 It runs in any browser on a phone, tablet, laptop or desktop. No app to install, no account, no adverts, and nothing
 leaves the device.
 
-> **Mathling is being built in stages.** v0.1.0 is the foundation: players, the skill map, the grown-up corner, offline
-> play and the design. Practice questions arrive with the maths engine in the next release. See the [roadmap](#roadmap).
+> **Mathling is being built in stages.** v0.2.0 has the maths engine and five pilot skills, so Today's practice works
+> from Year 3 to Year 6. Full strands arrive one by one from v0.3.0. See the [roadmap](#roadmap).
 
 ## How it helps children learn
 
@@ -72,13 +72,24 @@ NCETM.
 A maths app is only useful if every answer is right, so the checking is built in rather than added on.
 
 - **Every question is made by code**, not typed by hand, so an answer can't be mistyped.
-- **The tests work every answer out again a second, separate way**, across thousands of generated questions, before
-  anything can be merged.
+- **The tests work every answer out again a second, separate way**, reading only what's on screen, across 3,000
+  questions per skill, before anything can be merged.
+- **Every slip is checked too**: a wrong answer the app explains can never accidentally be the right one.
 - **Every wrong option comes from a real mistake**, such as forgetting to exchange or reading a scale in the wrong
   steps, and each one has its own explanation.
 - **Methods match what primary schools in England teach**, such as column methods, number lines and bar models.
 
-These checks arrive with the maths engine in v0.2.0. Spotted something wrong? [Open a maths check](https://github.com/ShazMoghaddam/mathling/issues/new?template=maths-check.yml).
+Every skill is tested over 3,000 generated questions on every pull request. Spotted something wrong? [Open a maths check](https://github.com/ShazMoghaddam/mathling/issues/new?template=maths-check.yml).
+
+## How progress works
+
+- **Today's practice** is 8 questions, about five minutes. Skills that need more practice come up most, then ones
+  being learnt and new ones, and mastered ones now and then so they stay fresh.
+- **A skill is mastered** when 4 of its last 5 first tries are right, practised on at least two different days.
+- **Worth more practice** means 2 of the last 4 first tries weren't right. Those skills come up more, and the grown-up
+  corner shows them with the slip that keeps coming up.
+- **The streak** counts days in a row with a finished session. Missing a day starts it again, but never touches
+  progress.
 
 ## Privacy
 
@@ -91,15 +102,17 @@ These checks arrive with the maths engine in v0.2.0. Spotted something wrong? [O
 ## The grown-up corner
 
 Open it from the lock button and answer a quick times-tables question, like 7 × 8. That's a speed bump to keep younger
-children out, not a password: there's nothing secret behind it. Inside you can add, edit and remove players, change a
-year group, and switch the read-aloud button, sound and the dark look on or off.
+children out, not a password: there's nothing secret behind it. Inside you can see each child's progress, add, edit and remove
+players, change a year group, and switch the read-aloud button, sound and the dark look on or off.
 
 ## Accessibility
 
 - Lexend, a typeface designed to make reading easier, so the words never get in the way of the maths
 - Every colour pairing passes WCAG AA contrast, and the tests check it
-- Large buttons (at least 44 px), full keyboard support and visible focus rings
-- A read-aloud button for each question (with the maths engine)
+- Large buttons (at least 44 px), full keyboard support (type answers, press 1 to 4 to pick, Enter for next) and
+  visible focus rings
+- Every picture has a text description for screen readers, and feedback is announced as it appears
+- A read-aloud button for each question, in a British English voice where the device has one
 - Works on any screen size, and respects the device's reduced-motion setting
 - Works offline once it has loaded, and can be added to a home screen like an app
 
@@ -125,23 +138,29 @@ npm test
 index.html                 the page, with its icons and avatars
 assets/styles.css          the Bright day design, light and dark
 assets/js/app.js           the screens: players, home, skill map, grown-up corner
+assets/js/practice.js      a practice session: questions, number pad, help, summary
+assets/js/engine.js        makes questions from skills and checks answers
+assets/js/skills/          every skill, one file per strand (see its README to add one)
+assets/js/progress.js      mastery, streaks and planning a session
+assets/js/visuals.js       number lines, place value charts and column sums, drawn as SVG
+assets/js/feedback.js      sound, buzz and read-aloud
 assets/js/players.js       adding, editing and removing players
 assets/js/curriculum.js    the strands for each year, mapped to the programmes of study
 assets/js/store.js         saving to this browser only
 sw.js                      keeps a copy of the app for offline play
 manifest.webmanifest       lets phones add Mathling to the home screen
-tests/                     players, curriculum map, colour contrast and release checks
+tests/                     every skill over 3,000 questions, the engine, progress, players, curriculum, contrast
 ```
 
 ## Roadmap
 
 | Version | What arrives |
 |---|---|
-| **v0.1.0** | The foundation: players, skill map, grown-up corner, offline play, design (this release) |
-| v0.2.0 | The maths engine: generated questions, the number pad, feedback with hints, retries and worked methods |
+| v0.1.0 | The foundation: players, skill map, grown-up corner, offline play, design |
+| **v0.2.0** | The maths engine: generated questions, the number pad, feedback with hints, retries and worked methods, progress, five pilot skills (this release) |
 | v0.3.0 | Place value, and addition and subtraction, for Years 3 to 6, then play-tested before the rest |
 | v0.4.0 onwards | Multiplication and division with times tables, fractions, decimals and percentages, measurement, shape and angles, statistics, ratio and algebra, problem solving |
-| v1.0.0 | Today's practice, progress in the grown-up corner, an accessibility audit, banner and launch |
+| v1.0.0 | Every strand for Years 3 to 6, an accessibility audit, banner and launch |
 
 ## Licence
 

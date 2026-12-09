@@ -3,7 +3,7 @@
    Everything else (styles, scripts, fonts, icons): use the copy at once and refresh it in the background.
    VERSION must match the latest version in CHANGELOG.md, and every file in SHELL must exist (the tests check both).
    Changing VERSION is what tells phones a new version exists. */
-const VERSION = "mathling-v0.1.0";
+const VERSION = "mathling-v0.2.0";
 const SHELL = [
   "./",
   "index.html",
@@ -13,6 +13,14 @@ const SHELL = [
   "assets/js/store.js",
   "assets/js/players.js",
   "assets/js/curriculum.js",
+  "assets/js/engine.js",
+  "assets/js/progress.js",
+  "assets/js/practice.js",
+  "assets/js/visuals.js",
+  "assets/js/feedback.js",
+  "assets/js/skills/index.js",
+  "assets/js/skills/place-value.js",
+  "assets/js/skills/add-subtract.js",
   "assets/fonts/lexend-latin-wght-normal.woff2",
   "assets/fonts/lexend-latin-ext-wght-normal.woff2",
   "assets/icons/favicon.svg",

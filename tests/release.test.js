@@ -24,13 +24,23 @@ test("every file the service worker keeps for offline play exists", async () => 
 
 test("every script the app loads is kept for offline play", async () => {
   const sw = await read("sw.js");
-  const app = await read("assets/js/app.js");
-  const imports = [...app.matchAll(/from "\.\/([\w-]+\.js)"/g)].map((m) => `assets/js/${m[1]}`);
-  for (const file of imports) assert.ok(sw.includes(`"${file}"`), `${file} is missing from SHELL in sw.js`);
+  // Follow every import from app.js, so a new module can't be forgotten.
+  const seen = new Set();
+  const visit = async (file) => {
+    if (seen.has(file)) return;
+    seen.add(file);
+    const text = await read(file);
+    const dir = file.slice(0, file.lastIndexOf("/") + 1);
+    for (const m of text.matchAll(/from "(\.{1,2}\/[\w/.-]+\.js)"/g)) await visit(new URL(m[1], new URL(dir, "file:///")).pathname.slice(1));
+  };
+  await visit("assets/js/app.js");
+  assert.ok(seen.size > 5);
+  for (const file of seen) assert.ok(sw.includes(`"${file}"`), `${file} is missing from SHELL in sw.js`);
 });
 
 test("no em dashes or emojis in anything a player or reader sees", async () => {
-  const files = ["index.html", "assets/js/app.js", "assets/js/curriculum.js", "assets/js/players.js", "README.md", "CHANGELOG.md"];
+  const files = ["index.html", "README.md", "CHANGELOG.md", "assets/js/app.js", "assets/js/curriculum.js", "assets/js/players.js",
+    "assets/js/practice.js", "assets/js/skills/place-value.js", "assets/js/skills/add-subtract.js"];
   for (const f of files) {
     const text = await read(f);
     assert.ok(!text.includes("—"), `${f} contains an em dash`);
