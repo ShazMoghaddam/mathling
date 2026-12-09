@@ -301,7 +301,7 @@ export function shortMultiplication(n, m) {
     const product = d * m + carry;
     const name = COLUMN[i];
     const part = `${d} × ${m}${carry ? ` + ${carry} exchanged` : ""} = ${product}`;
-    if (product >= 10 && i < ds.length - 1) steps.push(`${cap(name)}: ${part}. Write ${product % 10} and exchange ${Math.floor(product / 10)} ${COLUMN[i + 1]} into the next column.`);
+    if (product >= 10 && i < ds.length - 1) steps.push(`${cap(name)}: ${part}. Write ${product % 10} and exchange ${Math.floor(product / 10)} ${Math.floor(product / 10) === 1 ? ONE[COLUMN[i + 1]] : COLUMN[i + 1]} into the next column.`);
     else steps.push(`${cap(name)}: ${part}. Write ${product}.`);
     carry = Math.floor(product / 10);
     noCarry.push((d * m) % 10);

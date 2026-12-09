@@ -8,6 +8,7 @@ import { STRANDS, YEARS } from "../assets/js/curriculum.js";
 import { picture } from "../assets/js/visuals.js";
 import { PROBLEMS, PROBLEMS_3 } from "../assets/js/skills/add-subtract.js";
 import { MD_PROBLEMS_Y3, MD_PROBLEMS_Y4 } from "../assets/js/skills/multiply-divide.js";
+import { DIVISION_CONTEXTS, RATE_PROBLEMS, FOUR_OP_PROBLEMS } from "../assets/js/skills/multiply-divide-y5-y6.js";
 
 const SEEDS = 3000;
 const num = (s) => Number(s.replace(/,/g, ""));
@@ -149,6 +150,125 @@ function mdWordProblem(q) {
   assert.fail(`no multiplication word problem template matches: ${q.prompt}`);
 }
 
+
+/* ---------- Years 5 and 6 multiplication and division, worked out from scratch ---------- */
+
+const factorList = (n) => Array.from({ length: n }, (_, i) => i + 1).filter((f) => n % f === 0);
+const primeCheck = (n) => factorList(n).length === 2;
+const dec = (s) => Number(s.replace(/,/g, ""));
+const tidyNum = (x) => Math.round(x * 1e9) / 1e9;
+/** The one option that passes a test. Fails unless exactly one does. */
+function onlyOption(q, passes) {
+  const right = q.options.filter((o) => passes(o.value));
+  assert.equal(right.length, 1, `${q.prompt}: exactly one option should be right`);
+  return right[0].value;
+}
+function factorsAndPrimes(q) {
+  let m;
+  if ((m = q.prompt.match(/^How many factors does (\d+) have\?$/))) return factorList(Number(m[1])).length;
+  if ((m = q.prompt.match(/^Which of these is a multiple of (\d+)\?$/))) return onlyOption(q, (v) => v % Number(m[1]) === 0);
+  if ((m = q.prompt.match(/^Which of these is a common factor of (\d+) and (\d+)\?$/))) return onlyOption(q, (v) => Number(m[1]) % v === 0 && Number(m[2]) % v === 0);
+  if ((m = q.prompt.match(/^Which of these is a common multiple of (\d+) and (\d+)\?$/))) return onlyOption(q, (v) => v % Number(m[1]) === 0 && v % Number(m[2]) === 0);
+  if (/^Which of these (numbers )?is (a )?prime( number)?\?$/.test(q.prompt)) return onlyOption(q, primeCheck);
+  if ((m = q.prompt.match(/^What are the prime factors of (\d+)\?$/))) {
+    const n = Number(m[1]);
+    return onlyOption(q, (v) => {
+      const list = v.split(", ").map(Number);
+      return list.every(primeCheck) && list.every((p) => n % p === 0) && factorList(n).filter(primeCheck).length === list.length;
+    });
+  }
+  if (/^Which of these is a square number\?$/.test(q.prompt)) return onlyOption(q, (v) => Number.isInteger(Math.sqrt(v)));
+  if ((m = q.prompt.match(/^What is (\d+)([²³])\?$/))) return Number(m[1]) ** (m[2] === "²" ? 2 : 3);
+  assert.fail(`no reading for: ${q.prompt}`);
+}
+function decimalArithmetic(q) {
+  const m = q.prompt.match(/^What is ([\d,.]+) ([×÷]) ([\d,]+)\?$/);
+  return tidyNum(m[2] === "×" ? dec(m[1]) * dec(m[3]) : dec(m[1]) / dec(m[3]));
+}
+function mentalFacts(q) {
+  const fact = q.prompt.match(/^Use (\d+) × (\d+) = (\d+) to work out ([\d.]+) × (\d+)\.$/);
+  if (fact) {
+    assert.equal(Number(fact[1]) * Number(fact[2]), Number(fact[3]), `${q.prompt}: the fact it gives must be true`);
+    // Count in tenths so there's no decimal arithmetic at all.
+    return (Math.round(Number(fact[4]) * 10) * Number(fact[5])) / 10;
+  }
+  return arithmetic(q);
+}
+function writtenMultiplication(q) {
+  const answer = arithmetic(q);
+  assert.equal(q.picture.top * q.picture.bottom, answer, `${q.prompt}: the column picture shows the same calculation`);
+  return answer;
+}
+/** Division by repeated subtraction, nothing like the short division the app teaches. */
+function divideBySubtracting(n, d) {
+  let q = 0, r = n;
+  for (let chunk = 1000; chunk >= 1; chunk /= 10) while (r >= d * chunk) { r -= d * chunk; q += chunk; }
+  return { q, r };
+}
+function divisionAnswer(q) {
+  const plain = q.prompt.match(/^What is ([\d,]+) ÷ (\d+)\?$/);
+  if (plain) {
+    const { q: quotient, r } = divideBySubtracting(num(plain[1]), Number(plain[2]));
+    assert.equal(r, 0, `${q.prompt}: a plain division should come out exactly`);
+    assert.deepEqual([q.picture.dividend, q.picture.divisor], [num(plain[1]), Number(plain[2])], `${q.prompt}: the picture matches`);
+    return quotient;
+  }
+  for (const c of DIVISION_CONTEXTS) {
+    const pattern = c.text.replace(/[.?£]/g, (x) => "\\" + x).replace(/\{n\}/g, "(?<n>[\\d,]+)").replace(/\{d\}/g, "(?<d>\\d+)")
+      .replace(/\{name\}/, "(?<name>\\w+)").replace(/\{name\}/g, "\\k<name>");
+    const m = q.prompt.match(new RegExp(`^${pattern}$`));
+    if (!m) continue;
+    const { q: quotient, r } = divideBySubtracting(num(m.groups.n), Number(m.groups.d));
+    assert.ok(r > 0, `${q.prompt}: a question about remainders needs a remainder`);
+    return { up: quotient + 1, down: quotient, remainder: r }[c.use];
+  }
+  assert.fail(`no division template matches: ${q.prompt}`);
+}
+function remainderFraction(q) {
+  const [, n, d] = q.prompt.match(/^What is (\d+) ÷ (\d+), with the remainder/).map(Number);
+  const { q: quotient, r } = divideBySubtracting(n, d);
+  return onlyOption(q, (v) => {
+    const m = v.match(/^(\d+) (\d+)⁄(\d+)$/);
+    return !!m && Number(m[1]) === quotient && Number(m[2]) === r && Number(m[3]) === d;
+  });
+}
+/** Order of operations, done the long way: brackets, then × and ÷ left to right, then + and − left to right. */
+function evaluate(expr) {
+  let e = expr.replace(/\(([^()]+)\)/g, (_, inner) => String(evaluate(inner)));
+  const tokens = e.split(" ");
+  const stack = [Number(tokens[0])];
+  const ops = [];
+  for (let i = 1; i < tokens.length; i += 2) {
+    const op = tokens[i], v = Number(tokens[i + 1]);
+    if (op === "×") stack.push(stack.pop() * v);
+    else if (op === "÷") stack.push(stack.pop() / v);
+    else { ops.push(op); stack.push(v); }
+  }
+  return ops.reduce((acc, op, i) => (op === "+" ? acc + stack[i + 1] : acc - stack[i + 1]), stack[0]);
+}
+function rateProblem(q) {
+  for (const t of RATE_PROBLEMS) {
+    const pattern = t.text.replace(/[.?,]/g, (x) => "\\" + x).replace(/\{([abp])\}/g, "(?<$1>[\\d,]+)")
+      .replace(/\{name\}/, "(?<name>\\w+)").replace(/\{name\}/g, "\\k<name>");
+    const m = q.prompt.match(new RegExp(`^${pattern}$`));
+    if (!m) continue;
+    return (num(m.groups.p) * num(m.groups.b)) / num(m.groups.a);
+  }
+  assert.fail(`no rate template matches: ${q.prompt}`);
+}
+const FOUR_OP_SOLVE = { cinema: (v) => v.a * v.c + v.b * v.d, change: (v) => v.e - v.a * v.c, seats: (v) => v.a * v.c - v.d, share: (v) => v.e / v.c - v.b };
+function fourOpProblem(q) {
+  for (const t of FOUR_OP_PROBLEMS) {
+    const pattern = t.text.replace(/[.?£]/g, (x) => "\\" + x).replace(/\{([a-e])\}/g, "(?<$1>[\\d,]+)")
+      .replace(/\{name\}/, "(?<name>\\w+)").replace(/\{name\}/g, "\\k<name>");
+    const m = q.prompt.match(new RegExp(`^${pattern}$`));
+    if (!m) continue;
+    const v = Object.fromEntries(Object.entries(m.groups).filter(([k]) => k !== "name").map(([k, x]) => [k, num(x)]));
+    return FOUR_OP_SOLVE[t.id](v);
+  }
+  assert.fail(`no four-operations template matches: ${q.prompt}`);
+}
+
 // The second way of working out each answer, read only from what's on screen.
 const SECOND_WAY = {
   "y3-pv-counting": missingInSequence,
@@ -239,6 +359,27 @@ const SECOND_WAY = {
     return answer;
   },
   "y4-md-problems": mdWordProblem,
+  "y5-md-factors": factorsAndPrimes,
+  "y5-md-primes": factorsAndPrimes,
+  "y5-md-prime-factors": factorsAndPrimes,
+  "y5-md-squares-cubes": factorsAndPrimes,
+  "y5-md-powers-of-ten": decimalArithmetic,
+  "y5-md-mental": mentalFacts,
+  "y5-md-short-mult": writtenMultiplication,
+  "y5-md-long-mult": writtenMultiplication,
+  "y5-md-short-div": divisionAnswer,
+  "y5-md-equals": (q) => {
+    const [, a, rhs] = q.prompt.match(/^(\d+) × \? = (.+)\. What is the missing number\?$/);
+    return evaluate(rhs) / Number(a);
+  },
+  "y5-md-rates": rateProblem,
+  "y6-md-long-mult": writtenMultiplication,
+  "y6-md-long-div": divisionAnswer,
+  "y6-md-remainder-fractions": remainderFraction,
+  "y6-md-short-div": divisionAnswer,
+  "y6-md-common": factorsAndPrimes,
+  "y6-md-order-ops": (q) => evaluate(q.prompt.match(/^What is (.+)\?$/)[1]),
+  "y6-md-problems": fourOpProblem,
 };
 
 test("every skill has a second way of checking its answers", () => {
