@@ -21,6 +21,13 @@ const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${Stri
 let keyHandler = null;
 const setKeys = (fn) => { if (keyHandler) document.removeEventListener("keydown", keyHandler); keyHandler = fn; if (fn) document.addEventListener("keydown", fn); };
 
+/** Stop whatever a session is doing (speech, key handlers, the help panel), for when the player leaves it. */
+export function stopPractice() {
+  stopSpeaking();
+  setKeys(null);
+  document.querySelector(".sheet-layer")?.remove();
+}
+
 /**
  * Start a session.
  * ctx: { app, store, player, skills, title, settings: { sound, readAloud }, say, onExit }
@@ -70,7 +77,7 @@ function ask(ctx, session, progress) {
   window.scrollTo(0, 0);
 
   const app = ctx.app;
-  app.querySelector("[data-quit]").addEventListener("click", () => { stopSpeaking(); setKeys(null); ctx.onExit(); });
+  app.querySelector("[data-quit]").addEventListener("click", () => { stopPractice(); ctx.onExit(); });
   app.querySelector("[data-speak]")?.addEventListener("click", () => speak(q.speak ?? q.prompt));
   app.querySelector("#q-text").focus({ preventScroll: true });
 
@@ -154,7 +161,9 @@ function wireOrder(app, q, submit) {
 }
 
 function choices(q) {
-  return `<div class="options ${q.options.length === 4 ? "four" : ""}" role="group" aria-labelledby="q-text">
+  // Long options (like 6,000,000 or a number in words) get a full row each, so they're never squeezed.
+  const long = q.options.some((o) => o.label.length > 6);
+  return `<div class="options ${q.options.length === 4 && !long ? "four" : ""}" role="group" aria-labelledby="q-text">
       ${q.options.map((o, i) => `<button class="option" data-option="${i}" aria-keyshortcuts="${i + 1}"><span class="letter" aria-hidden="true">${"ABCD"[i]}</span><span>${esc(o.label)}</span></button>`).join("")}
     </div>`;
 }
@@ -324,6 +333,6 @@ function summary(ctx, session, progress) {
   window.scrollTo(0, 0);
   ctx.app.querySelector("h1").focus();
   ctx.say(`Practice done. ${session.firstTime} right first time. ${days} days in a row.`);
-  ctx.app.querySelector("[data-home]").addEventListener("click", ctx.onExit);
+  ctx.app.querySelector("[data-home]").addEventListener("click", () => { stopPractice(); ctx.onExit(); });
   ctx.app.querySelector("[data-again]").addEventListener("click", () => startPractice(ctx));
 }

@@ -6,7 +6,7 @@ import { makePlayers, AVATARS, avatar, MAX_NAME } from "./players.js";
 import { YEARS, STRANDS, strandsFor, CURRICULUM_SOURCES } from "./curriculum.js";
 import { SKILLS, skillsFor } from "./skills/index.js";
 import { makeProgress, ringFill, status, commonMistake } from "./progress.js";
-import { startPractice } from "./practice.js";
+import { startPractice, stopPractice } from "./practice.js";
 
 const REPO = "https://github.com/ShazMoghaddam/mathling";
 const SITE_BY = "https://shazmoghaddam.github.io/";
@@ -28,24 +28,73 @@ const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${Stri
 const todayLong = () => new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
 function face(p, size = "") {
-  const a = avatar(p.avatar);
-  return `<span class="face ${size}" style="--tint:${a.colour};--on:${a.on}">${icon("a-" + a.id)}</span>`;
+  const a = avatar(p);
+  const inside = a.id ? icon("a-" + a.id) : `<span class="letter-face" aria-hidden="true">${esc(a.letter)}</span>`;
+  return `<span class="face ${size} ${a.id ? "" : "initial"}" style="--tint:${a.colour};--on:${a.on}">${inside}</span>`;
 }
 
 function render(html, focus = true) {
   app.innerHTML = html;
   window.scrollTo(0, 0);
   if (focus) (app.querySelector("h1") ?? app).focus?.({ preventScroll: true });
-  app.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go, b.dataset.id)));
+  app.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); go(b.dataset.go, b.dataset.id); }));
+}
+
+/* ---------- Moving between screens ----------
+   Every screen has its own address (#/home, #/players, #/grown-ups and so on), so the browser's Back and Forward
+   buttons, and a phone's back gesture, move between screens instead of leaving Mathling. */
+
+let depth = history.state?.depth ?? 0;  // how many Mathling screens are behind this one
+let route = "";
+let unlocked = false;                   // the grown-up corner stays open only while you're in it
+let flash = "";                         // a message to show on the next grown-up corner screen
+let pending = null;                     // the practice session waiting to start
+
+const startScreen = () => (players.current() ? "home" : "players");
+const currentRoute = () => decodeURIComponent(location.hash.replace(/^#\/?/, "")) || startScreen();
+
+function navigate(to, { replace = false } = {}) {
+  depth = replace ? depth : depth + 1;
+  history[replace ? "replaceState" : "pushState"]({ depth }, "", `#/${to}`);
+  show(to);
+}
+
+/** Go back one screen, or to `fallback` if Mathling was opened on this screen. */
+function back(fallback) {
+  if (depth > 0) history.back();
+  else navigate(fallback, { replace: true });
+}
+
+window.addEventListener("popstate", (e) => { depth = e.state?.depth ?? 0; show(currentRoute()); });
+
+function show(to) {
+  if (route === "practice" && to !== "practice") { stopPractice(); pending = null; }
+  if (!to.startsWith("grown-ups")) unlocked = false;
+  route = to;
+  const [screen, action, id] = to.split("/");
+  if (screen === "players") return whoIsPlaying();
+  if (screen === "add") return playerForm();
+  if (screen === "home") return home();
+  if (screen === "practice") return pending ? startPractice(pending) : navigate(startScreen(), { replace: true });
+  if (screen === "grown-ups") {
+    if (!unlocked) return gate();
+    if (action === "add") return playerForm();
+    if (action === "edit") return playerForm(players.get(id));
+    if (action === "remove") return confirmRemove(players.get(id));
+    const message = flash; flash = "";
+    return grownUps(message);
+  }
+  return navigate(startScreen(), { replace: true });
 }
 
 function go(where, id) {
-  if (where === "who") return whoIsPlaying();
-  if (where === "add") return playerForm();
-  if (where === "home") return home();
-  if (where === "gate") return gate();
-  if (where === "grown-ups") return grownUps();
-  if (where === "edit") return playerForm(players.get(id), "grown-ups");
+  if (where.startsWith("back:")) return back(where.slice(5));
+  if (where === "start") return navigate(startScreen());
+  if (where === "who") return navigate("players");
+  if (where === "add") return navigate(route.startsWith("grown-ups") ? "grown-ups/add" : "add");
+  if (where === "home") return navigate("home");
+  if (where === "gate" || where === "grown-ups") return navigate("grown-ups");
+  if (where === "edit") return navigate(`grown-ups/edit/${id}`);
 }
 
 function applyTheme() {
@@ -59,7 +108,7 @@ function siteFoot() {
   return `
     <footer class="site-foot">
       <div class="foot-col">
-        <span class="foot-brand">${icon("i-logo", "logo")}Mathling</span>
+        <a class="foot-brand" href="#/${startScreen()}" data-go="start">${icon("i-logo", "logo")}Mathling</a>
         <span>Made by <a href="${SITE_BY}" target="_blank" rel="noopener">Shaz Moghaddam</a> in London</span>
         <span>Free, no accounts, no adverts</span>
       </div>
@@ -81,7 +130,7 @@ function siteFoot() {
 function whoIsPlaying() {
   const list = players.all();
   const cards = list.map((p) => {
-    const a = avatar(p.avatar);
+    const a = avatar(p);
     return `<button class="player" data-pick="${esc(p.id)}" style="--tint:${a.colour};--on:${a.on}">
         ${face(p, "big")}<span class="player-name">${esc(p.name)}</span><span class="player-meta">Year ${p.year}</span>
       </button>`;
@@ -92,7 +141,7 @@ function whoIsPlaying() {
   render(`
     <div class="page">
       <div class="wrap">
-        <header class="brand">${icon("i-logo", "logo")}<span>Mathling</span></header>
+        <header class="brand"><a href="#/${startScreen()}" data-go="start" class="brand-link" aria-label="Mathling home">${icon("i-logo", "logo")}<span>Mathling</span></a></header>
         <section class="intro">
           <h1 tabindex="-1">${list.length ? "Who's playing?" : "Hello! Let's get you set up."}</h1>
           <p>${list.length ? "Tap your picture to carry on where you left off." : "Add a player for each child. Everyone gets their own progress."}</p>
@@ -103,19 +152,20 @@ function whoIsPlaying() {
       </div>
       ${siteFoot()}
     </div>`);
-  app.querySelectorAll("[data-pick]").forEach((b) => b.addEventListener("click", () => { players.choose(b.dataset.pick); home(); }));
+  app.querySelectorAll("[data-pick]").forEach((b) => b.addEventListener("click", () => { players.choose(b.dataset.pick); navigate("home"); }));
 }
 
 /* ---------- Add or edit a player ---------- */
 
-function playerForm(existing = null, back = existing ? "grown-ups" : "who") {
+function playerForm(existing = null) {
+  const inCorner = route.startsWith("grown-ups");
   const state = { name: existing?.name ?? "", year: existing?.year ?? null, avatarId: existing?.avatar ?? null };
   const title = existing ? `Edit ${existing.name}` : "Add a player";
 
   render(`
     <div class="page">
       <div class="wrap">
-        <div class="bar"><button class="icon-btn" data-go="${back}" aria-label="Back">${icon("i-back")}</button></div>
+        <div class="bar"><button class="icon-btn" data-go="back:${inCorner ? "grown-ups" : "players"}" aria-label="Back">${icon("i-back")}</button></div>
         <h1 tabindex="-1">${esc(title)}</h1>
         <form class="form" novalidate>
           <div class="field">
@@ -128,7 +178,8 @@ function playerForm(existing = null, back = existing ? "grown-ups" : "who") {
             <div class="chips">${YEARS.map((y) => `<button type="button" class="chip" data-year="${y}" aria-pressed="${state.year === y}">Year ${y}</button>`).join("")}</div>
           </fieldset>
           <fieldset class="field">
-            <legend>Pick a picture</legend>
+            <legend>Pick a picture <span class="optional">(optional)</span></legend>
+            <p class="hint">Or skip it, and we'll use the first letter of the name. Tap a picture again to unpick it.</p>
             <div class="avatars">${AVATARS.map((a) => `<button type="button" class="avatar-pick" data-avatar="${a.id}" aria-pressed="${state.avatarId === a.id}" aria-label="${a.name}" style="--tint:${a.colour};--on:${a.on}"><span class="face">${icon("a-" + a.id)}</span></button>`).join("")}</div>
           </fieldset>
           <p class="problem" role="alert" id="problem"></p>
@@ -141,7 +192,10 @@ function playerForm(existing = null, back = existing ? "grown-ups" : "who") {
   const problem = app.querySelector("#problem");
   const press = (sel, attr, value) => app.querySelectorAll(sel).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset[attr] === String(value))));
   app.querySelectorAll("[data-year]").forEach((b) => b.addEventListener("click", () => { state.year = +b.dataset.year; press("[data-year]", "year", state.year); }));
-  app.querySelectorAll("[data-avatar]").forEach((b) => b.addEventListener("click", () => { state.avatarId = b.dataset.avatar; press("[data-avatar]", "avatar", state.avatarId); }));
+  app.querySelectorAll("[data-avatar]").forEach((b) => b.addEventListener("click", () => {
+    state.avatarId = state.avatarId === b.dataset.avatar ? null : b.dataset.avatar; // tap again to unpick
+    press("[data-avatar]", "avatar", state.avatarId);
+  }));
   if (!existing) app.querySelector("#name").focus();
 
   form.addEventListener("submit", (e) => {
@@ -149,9 +203,9 @@ function playerForm(existing = null, back = existing ? "grown-ups" : "who") {
     state.name = app.querySelector("#name").value;
     const result = existing ? players.update(existing.id, state) : players.add(state);
     if (result.problem) { problem.textContent = result.problem; return; }
-    if (existing) return grownUps(`Saved ${result.player.name}.`);
+    if (inCorner) { flash = existing ? `Saved ${result.player.name}.` : `Added ${result.player.name}.`; return back("grown-ups"); }
     players.choose(result.player.id);
-    home();
+    navigate("home", { replace: true }); // Back from home then goes to the players screen, not the form
     say(`Welcome, ${result.player.name}.`);
   });
 }
@@ -169,17 +223,18 @@ function practicePool(p) {
 }
 
 function practise(p, skills, title) {
-  startPractice({
+  pending = {
     app, store, player: p, skills, title,
     settings: { sound, readAloud },
     say,
-    onExit: home,
-  });
+    onExit: () => back("home"),
+  };
+  navigate("practice");
 }
 
 function home() {
   const p = players.current();
-  if (!p) return whoIsPlaying();
+  if (!p) return navigate("players", { replace: true });
   const strands = strandsFor(p.year);
   const progress = makeProgress(store, p.id);
   const saved = progress.load();
@@ -207,7 +262,7 @@ function home() {
         <div class="bar spread">
           <button class="who-chip" data-go="who" aria-label="Switch player. Playing as ${esc(p.name)}">${face(p, "small")}<span>${esc(p.name)}</span></button>
           <div class="bar-right">
-            ${days ? `<span class="streak-chip" aria-label="${days} day practice streak">${icon("i-flame")}${days} day${days === 1 ? "" : "s"}</span>` : ""}
+            ${days ? `<span class="streak-chip" aria-label="${days} day practice streak">${icon("i-flame")}${days}<span class="streak-word">&nbsp;day${days === 1 ? "" : "s"}</span></span>` : ""}
             <button class="icon-btn" data-go="gate" aria-label="Grown-up corner">${icon("i-lock")}</button>
           </div>
         </div>
@@ -241,11 +296,10 @@ function home() {
 // A quick times-tables sum keeps younger children out. It's a speed bump, not a lock: nothing here is secret.
 function gate(error = "") {
   const a = 6 + Math.floor(Math.random() * 4), b = 6 + Math.floor(Math.random() * 4);
-  const back = players.current() ? "home" : "who";
   render(`
     <div class="page">
       <div class="wrap narrow">
-        <div class="bar"><button class="icon-btn" data-go="${back}" aria-label="Back">${icon("i-back")}</button></div>
+        <div class="bar"><button class="icon-btn" data-go="back:${startScreen()}" aria-label="Back">${icon("i-back")}</button></div>
         <h1 tabindex="-1">Grown-ups only</h1>
         <p class="lead">To open the grown-up corner, answer this:</p>
         <form class="form" novalidate>
@@ -262,7 +316,7 @@ function gate(error = "") {
   app.querySelector("form").addEventListener("submit", (e) => {
     e.preventDefault();
     const typed = app.querySelector("#sum").value.trim();
-    if (typed === String(a * b)) grownUps();
+    if (typed === String(a * b)) { unlocked = true; show(route); }
     else gate("Not quite. Here's a different one.");
   });
 }
@@ -285,7 +339,7 @@ function grownUps(message = "") {
   render(`
     <div class="page grown">
       <div class="wrap">
-        <div class="bar"><button class="icon-btn" data-go="${players.current() ? "home" : "who"}" aria-label="Back to Mathling">${icon("i-back")}</button></div>
+        <div class="bar"><button class="icon-btn" data-go="back:${startScreen()}" aria-label="Back to Mathling">${icon("i-back")}</button></div>
         <h1 tabindex="-1">Grown-up corner</h1>
         <p class="lead">For parents and teachers. ${message ? `<strong>${esc(message)}</strong>` : ""}</p>
 
@@ -322,7 +376,7 @@ function grownUps(message = "") {
     if (b.dataset.toggle === "read-aloud") { readAloud = on; store.set("read-aloud", on); }
     if (b.dataset.toggle === "theme") { theme = on ? "dark" : "light"; store.set("theme", theme); applyTheme(); }
   }));
-  app.querySelectorAll("[data-remove]").forEach((b) => b.addEventListener("click", () => confirmRemove(players.get(b.dataset.remove))));
+  app.querySelectorAll("[data-remove]").forEach((b) => b.addEventListener("click", () => navigate(`grown-ups/remove/${b.dataset.remove}`)));
   if (message) say(message);
 }
 
@@ -351,26 +405,29 @@ function progressFor(p) {
 }
 
 function confirmRemove(p) {
-  if (!p) return grownUps();
+  if (!p) return back("grown-ups");
   render(`
     <div class="page">
       <div class="wrap narrow">
         <h1 tabindex="-1">Remove ${esc(p.name)}?</h1>
         <p class="lead">This deletes ${esc(p.name)}'s progress from this device. It can't be undone.</p>
         <div class="actions two">
-          <button class="piece quiet" data-go="grown-ups">Keep</button>
+          <button class="piece quiet" data-go="back:grown-ups">Keep</button>
           <button class="piece danger" data-confirm>Remove</button>
         </div>
       </div>
     </div>`);
-  app.querySelector("[data-confirm]").addEventListener("click", () => { players.remove(p.id); grownUps(`Removed ${p.name}.`); });
+  app.querySelector("[data-confirm]").addEventListener("click", () => { players.remove(p.id); flash = `Removed ${p.name}.`; back("grown-ups"); });
 }
 
 /* ---------- Start ---------- */
 
 function boot() {
   applyTheme();
-  if (players.current()) home(); else whoIsPlaying();
+  // Open on the screen in the address, or the right starting screen. A half-finished practice opens on home.
+  const start = currentRoute();
+  history.replaceState({ depth }, "", `#/${start}`);
+  show(start);
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     navigator.serviceWorker.register("sw.js").catch(() => { /* offline play just won't be available */ });
   }

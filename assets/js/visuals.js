@@ -16,8 +16,15 @@ export function picture(p) {
   return "";
 }
 
+/** Roughly how wide a label is in the SVG, for 14px Lexend: digits and minus signs about 9px, commas about 4px. */
+export const labelWidth = (text) => [...String(text)].reduce((w, c) => w + (c === "," || c === "." ? 4.5 : 9.2), 0);
+
 function numberLine({ from, to, divisions, marker = null, point = null, zero = false }) {
-  const W = 330, L = 22, R = W - 22, Y = 52;
+  // The ends are labelled under the end ticks, so leave room for the longer label to sit centred without
+  // running off the edge (697,750 needs far more room than 100).
+  const W = 330, Y = 52;
+  const edge = Math.max(22, Math.ceil(Math.max(labelWidth(fmt(from)), labelWidth(fmt(to))) / 2) + 6);
+  const L = edge, R = W - edge;
   const x = (i) => L + ((R - L) * i) / divisions;
   const ticks = Array.from({ length: divisions + 1 }, (_, i) => {
     const big = i === 0 || i === divisions;
@@ -32,7 +39,10 @@ function numberLine({ from, to, divisions, marker = null, point = null, zero = f
   }
   if (point !== null) {
     const px = L + ((R - L) * (point - from)) / (to - from);
-    pointer = `<circle class="dot" cx="${px}" cy="${Y}" r="7"/><text class="point" x="${px}" y="26" text-anchor="middle">${fmt(point)}</text>`;
+    // Keep the label over the dot, but never past either edge of the picture.
+    const half = labelWidth(fmt(point)) / 2 + 4;
+    const tx = Math.min(W - half, Math.max(half, px));
+    pointer = `<circle class="dot" cx="${px}" cy="${Y}" r="7"/><text class="point" x="${tx}" y="26" text-anchor="middle">${fmt(point)}</text>`;
     label += ` A dot shows ${fmt(point)}.`;
   }
   // Lines through 0 label 0 and every fifth mark, so negative numbers are easy to place.

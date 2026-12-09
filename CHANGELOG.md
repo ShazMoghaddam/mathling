@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.3.1 (2026-12-09)
+
+**Fixes from the first play-test: Back works, nothing gets cut off, and pictures are optional.**
+
+- **Back and Forward now move between Mathling's screens**, including a phone's back gesture, instead of leaving the
+  site. Every screen has its own address (`#/home`, `#/players`, `#/grown-ups` and so on). Going back out of a
+  practice session ends it, and the grown-up corner locks again as soon as you leave it.
+- **The Mathling logo goes home**, at the top of the players screen and in the footer.
+- **Nothing is cut off on any screen size.** Number line labels like 697,750 now fit inside the picture, long
+  answer options like 6,000,000 get a full row each, a long name wraps instead of pushing buttons off the screen, and
+  on narrow phones the streak chip shows just the flame and the number.
+- **A layout check for the whole app**, `scripts/check-layout.mjs`. It plays through every screen and every skill
+  at 320, 390, 768 and 1,280 px wide, in the light and dark looks, and reports any text that spills out of its box or
+  off a picture. It now finds no problems.
+- **The picture is optional** when adding a player. Skip it and the player gets the first letter of their name in a
+  coloured circle. Tap a picked picture again to unpick it.
+- **Four new pictures**: a star, a flower, a tree and a sun, so there are 12, filling three even rows.
+
 ## v0.3.0 (2026-12-09)
 
 **Place value, complete for Years 3 to 6: 25 skills**, each quoting its statement from the DfE programmes of study word

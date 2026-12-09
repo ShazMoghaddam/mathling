@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { makeStore } from "../assets/js/store.js";
-import { makePlayers, cleanName, problemWith, AVATARS, MAX_PLAYERS } from "../assets/js/players.js";
+import { makePlayers, cleanName, problemWith, avatar, AVATARS, MAX_PLAYERS } from "../assets/js/players.js";
 
 function memory() {
   const mem = new Map();
@@ -22,12 +22,13 @@ test("names are tidied and capped", () => {
   assert.equal(cleanName(undefined), "");
 });
 
-test("a player needs a name, a year from 3 to 6 and a picture", () => {
+test("a player needs a name and a year from 3 to 6; the picture is optional", () => {
   assert.match(problemWith({ name: "", year: 4, avatarId: "fox" }, []), /name/);
   assert.match(problemWith({ name: "Leo", year: 2, avatarId: "fox" }, []), /year/);
   assert.match(problemWith({ name: "Leo", year: null, avatarId: "fox" }, []), /year/);
   assert.match(problemWith({ name: "Leo", year: 4, avatarId: "unicorn" }, []), /picture/);
   assert.equal(problemWith({ name: "Leo", year: 4, avatarId: "fox" }, []), "");
+  assert.equal(problemWith({ name: "Leo", year: 4, avatarId: null }, []), "", "the picture is optional");
 });
 
 test("two players can't share a name, whatever the capitals", () => {
@@ -82,4 +83,19 @@ test("every avatar has a drawing in index.html", async () => {
   const { readFile } = await import("node:fs/promises");
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   for (const a of AVATARS) assert.ok(html.includes(`id="a-${a.id}"`), `missing drawing for ${a.id}`);
+});
+
+test("a player without a picture gets their first letter on a colour that stays the same", () => {
+  const { players } = fresh();
+  const { player } = players.add({ name: "zara", year: 3, avatarId: null });
+  assert.equal(player.avatar, null);
+  const a = avatar(player);
+  assert.equal(a.letter, "Z");
+  assert.deepEqual(avatar(player), a, "same name, same colour");
+  assert.equal(avatar({ name: "Ava", avatar: "owl" }).id, "owl");
+});
+
+test("there are 12 pictures to choose from, so the grid of 4 fills evenly", () => {
+  assert.equal(AVATARS.length, 12);
+  assert.equal(new Set(AVATARS.map((a) => a.id)).size, 12);
 });

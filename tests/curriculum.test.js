@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { YEARS, STRANDS, strandsFor, CURRICULUM_SOURCES } from "../assets/js/curriculum.js";
-import { AVATARS } from "../assets/js/players.js";
+import { AVATARS, LETTER_COLOURS } from "../assets/js/players.js";
 
 // WCAG 2 contrast ratio between two hex colours
 function luminance(hex) {
@@ -45,10 +45,10 @@ test("Years 3 to 5 have 8 strands and Year 6 has 9, so the skill map grid never 
   assert.deepEqual(YEARS.map((y) => strandsFor(y).length), [8, 8, 8, 9]);
 });
 
-test("text on every strand and avatar colour passes WCAG AA (4.5:1)", () => {
-  for (const s of [...STRANDS, ...AVATARS]) {
+test("text on every strand, picture and letter colour passes WCAG AA (4.5:1)", () => {
+  for (const s of [...STRANDS, ...AVATARS, ...LETTER_COLOURS]) {
     const ratio = contrast(s.colour, s.on);
-    assert.ok(ratio >= 4.5, `${s.id}: ${s.on} on ${s.colour} is only ${ratio.toFixed(2)}:1`);
+    assert.ok(ratio >= 4.5, `${s.id ?? s.colour}: ${s.on} on ${s.colour} is only ${ratio.toFixed(2)}:1`);
   }
 });
 
