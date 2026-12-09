@@ -3,7 +3,10 @@
 
 import { makeStore } from "./store.js";
 import { makePlayers, AVATARS, avatar, MAX_NAME } from "./players.js";
-import { YEARS, strandsFor, CURRICULUM_SOURCES } from "./curriculum.js";
+import { YEARS, STRANDS, strandsFor, CURRICULUM_SOURCES } from "./curriculum.js";
+import { SKILLS, skillsFor } from "./skills/index.js";
+import { makeProgress, ringFill, status, commonMistake } from "./progress.js";
+import { startPractice } from "./practice.js";
 
 const REPO = "https://github.com/ShazMoghaddam/mathling";
 const SITE_BY = "https://shazmoghaddam.github.io/";
@@ -21,6 +24,7 @@ let readAloud = store.get("read-aloud", true);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const icon = (name, cls = "") => `<svg class="icon ${cls}" aria-hidden="true"><use href="#${name}"/></svg>`;
 const say = (text) => { announce.textContent = ""; setTimeout(() => { announce.textContent = text; }, 30); };
+const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const todayLong = () => new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
 function face(p, size = "") {
@@ -154,34 +158,65 @@ function playerForm(existing = null, back = existing ? "grown-ups" : "who") {
 
 /* ---------- Home and skill map ---------- */
 
+/** The skills for Today's practice: this year's, plus earlier skills that need more practice.
+    A year with no skills yet reviews earlier years, so every player always has something to do. */
+function practicePool(p) {
+  const own = skillsFor({ year: p.year });
+  const progress = makeProgress(store, p.id).load();
+  const earlier = SKILLS.filter((s) => s.year < p.year);
+  if (!own.length) return earlier;
+  return [...own, ...earlier.filter((s) => status(progress.skills[s.id]) === "practise")];
+}
+
+function practise(p, skills, title) {
+  startPractice({
+    app, store, player: p, skills, title,
+    settings: { sound, readAloud },
+    say,
+    onExit: home,
+  });
+}
+
 function home() {
   const p = players.current();
   if (!p) return whoIsPlaying();
   const strands = strandsFor(p.year);
+  const progress = makeProgress(store, p.id);
+  const saved = progress.load();
+  const days = progress.streak(todayKey());
+  const pool = practicePool(p);
   // Year 6 has nine strands, so on phones the last tile spans both columns and the grid never has a gap.
   // On wide screens 8 strands sit in rows of 4 and 9 in rows of 3, for the same reason.
   const odd = strands.length % 2 === 1;
 
-  const tiles = strands.map((s, i) => `
-    <li class="strand ${odd && i === strands.length - 1 ? "wide" : ""}" style="--tint:${s.colour};--on:${s.on}">
-      <svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle class="fill" cx="20" cy="20" r="16" stroke-dasharray="0 101" transform="rotate(-90 20 20)"/></svg>
-      <span class="strand-icon">${icon("s-" + s.id)}</span>
-      <span class="strand-name">${esc(s.label)}</span>
-    </li>`).join("");
+  const tiles = strands.map((s, i) => {
+    const skills = skillsFor({ year: p.year, strand: s.id });
+    const fill = Math.round(ringFill(skills, saved) * 100);
+    const ring = `<svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/>${fill ? `<circle class="fill" cx="20" cy="20" r="16" pathLength="100" stroke-dasharray="${fill} 100" transform="rotate(-90 20 20)"/>` : ""}</svg>`;
+    const inner = `${ring}<span class="strand-icon">${icon("s-" + s.id)}</span><span class="strand-name">${esc(s.label)}</span>`;
+    const wide = odd && i === strands.length - 1 ? ` class="wide"` : "";
+    const style = `--tint:${s.colour};--on:${s.on}`;
+    return skills.length
+      ? `<li${wide}><button class="strand" style="${style}" data-strand="${s.id}" aria-label="${esc(s.label)}: ${fill}% mastered. Practise this strand.">${inner}</button></li>`
+      : `<li${wide}><div class="strand locked" style="${style}">${inner}<span class="soon">Soon</span></div></li>`;
+  }).join("");
 
   render(`
     <div class="page">
       <div class="wrap">
         <div class="bar spread">
           <button class="who-chip" data-go="who" aria-label="Switch player. Playing as ${esc(p.name)}">${face(p, "small")}<span>${esc(p.name)}</span></button>
-          <button class="icon-btn" data-go="gate" aria-label="Grown-up corner">${icon("i-lock")}</button>
+          <div class="bar-right">
+            ${days ? `<span class="streak-chip" aria-label="${days} day practice streak">${icon("i-flame")}${days} day${days === 1 ? "" : "s"}</span>` : ""}
+            <button class="icon-btn" data-go="gate" aria-label="Grown-up corner">${icon("i-lock")}</button>
+          </div>
         </div>
 
         <section class="practice-card" aria-labelledby="practice-title">
           <span class="date">${esc(todayLong())}</span>
           <h1 id="practice-title" tabindex="-1">Today's practice</h1>
-          <p>Short daily practice arrives in the next update: about five minutes, with help on every question.</p>
-          <span class="piece light" aria-disabled="true">Coming soon</span>
+          <p>8 questions, about five minutes, with help on every one.</p>
+          <button class="piece light" data-today>Start</button>
         </section>
 
         <div class="section-head">
@@ -189,10 +224,16 @@ function home() {
           <button class="link-btn" data-go="gate">Change year</button>
         </div>
         <ul class="strands count-${strands.length}" role="list">${tiles}</ul>
-        <p class="note small">Each strand opens as its practice arrives, and its ring fills as the skills stick.${p.year < 6 ? " Ratio and algebra join in Year 6." : ""}</p>
+        <p class="note small">Tap a strand to practise just that. Its ring fills as the skills stick. Strands marked Soon open in the next updates.</p>
       </div>
       ${siteFoot()}
     </div>`);
+
+  app.querySelector("[data-today]").addEventListener("click", () => practise(p, pool, "Today's practice"));
+  app.querySelectorAll("[data-strand]").forEach((b) => b.addEventListener("click", () => {
+    const s = strands.find((x) => x.id === b.dataset.strand);
+    practise(p, skillsFor({ year: p.year, strand: s.id }), `Year ${p.year} · ${s.label}`);
+  }));
 }
 
 /* ---------- Grown-up corner ---------- */
@@ -256,8 +297,7 @@ function grownUps(message = "") {
 
         <section class="panel">
           <h2>Progress</h2>
-          <p class="muted">Once practice arrives, this shows which skills each child has mastered, which need a bit more
-          practice, and the mistake that keeps coming up, so you know where to help.</p>
+          ${list.length ? list.map(progressFor).join("") : `<p class="muted">Add a player to see their progress here.</p>`}
         </section>
 
         <section class="panel">
@@ -284,6 +324,30 @@ function grownUps(message = "") {
   }));
   app.querySelectorAll("[data-remove]").forEach((b) => b.addEventListener("click", () => confirmRemove(players.get(b.dataset.remove))));
   if (message) say(message);
+}
+
+/** One player's progress: skills that need more practice (with the slip that keeps coming up), and what's going well. */
+function progressFor(p) {
+  const saved = makeProgress(store, p.id).load();
+  const days = makeProgress(store, p.id).streak(todayKey());
+  const seen = SKILLS.filter((s) => saved.skills[s.id]?.tries);
+  const strandOf = (s) => STRANDS.find((x) => x.id === s.strand)?.label ?? "";
+  const line = (s) => {
+    const slip = commonMistake(saved.skills[s.id]);
+    return `<li><strong>${esc(s.title)}</strong><span>Year ${s.year} · ${esc(strandOf(s))}${slip ? `. Often: ${esc(slip.toLowerCase())}` : ""}</span></li>`;
+  };
+  const needs = seen.filter((s) => status(saved.skills[s.id]) === "practise");
+  const good = seen.filter((s) => status(saved.skills[s.id]) === "mastered");
+  const learning = seen.filter((s) => status(saved.skills[s.id]) === "learning");
+  return `
+    <div class="kid">
+      <div class="kid-head">${face(p, "small")}<strong>${esc(p.name)}</strong><span class="muted">${saved.sessions} session${saved.sessions === 1 ? "" : "s"} · ${days} day streak</span></div>
+      ${seen.length ? `
+        ${needs.length ? `<h3 class="dot amber">Worth a little more practice</h3><ul class="skill-list" role="list">${needs.map(line).join("")}</ul>` : ""}
+        ${learning.length ? `<h3 class="dot blue">Learning</h3><ul class="skill-list" role="list">${learning.map(line).join("")}</ul>` : ""}
+        ${good.length ? `<h3 class="dot green">Going well</h3><ul class="skill-list" role="list">${good.map(line).join("")}</ul>` : ""}`
+      : `<p class="muted">No practice yet.</p>`}
+    </div>`;
 }
 
 function confirmRemove(p) {
