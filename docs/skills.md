@@ -7,7 +7,7 @@ a little more often in practice.
 
 This file is generated from the code by `npm run skills-doc`, and a test checks it's up to date.
 
-**114 skills so far.** Strands not listed for a year are still to come.
+**130 skills so far.** Strands not listed for a year are still to come.
 
 ## Year 3
 
@@ -56,6 +56,19 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | Add and take away fractions within one whole | Add and subtract fractions with the same denominator within one whole. | 3F–4 |
 | Compare and order fractions | Compare and order unit fractions, and fractions with the same denominators. |  |
 | Fraction problems | Solve problems that involve all of the above. |  |
+
+### Measurement
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| Measure with rulers, jugs and scales | Measure, compare, add and subtract: lengths (m/cm/mm); mass (kg/g); volume/capacity (l/ml). |  |
+| Compare, add and take away measures | Measure, compare, add and subtract: lengths (m/cm/mm); mass (kg/g); volume/capacity (l/ml). |  |
+| Perimeter of simple shapes | Measure the perimeter of simple 2-D shapes. |  |
+| Add money and give change | Add and subtract amounts of money to give change, using both £ and p in practical contexts. |  |
+| Tell the time, including Roman numerals and 24-hour clocks | Tell and write the time from an analogue clock, including using Roman numerals from I to XII, and 12-hour and 24-hour clocks. |  |
+| Time to the nearest minute, am and pm | Estimate and read time with increasing accuracy to the nearest minute; record and compare time in terms of seconds, minutes and hours; use vocabulary such as o'clock, a.m./p.m., morning, afternoon, noon and midnight. |  |
+| Seconds, minutes, days in a month and a year | Know the number of seconds in a minute and the number of days in each month, year and leap year. |  |
+| How long does it take? | Compare durations of events. |  |
 
 ## Year 4
 
@@ -106,6 +119,19 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | Round decimals to the nearest whole number | Round decimals with 1 decimal place to the nearest whole number. |  |
 | Compare decimals | Compare numbers with the same number of decimal places up to 2 decimal places. |  |
 | Money and measure problems with decimals | Solve simple measure and money problems involving fractions and decimals to 2 decimal places. |  |
+
+### Measurement
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| Convert between units | Convert between different units of measure. |  |
+| Problems with mixed units | Convert between different units of measure. |  |
+| Perimeter of rectangles and rectilinear shapes | Measure and calculate the perimeter of a rectilinear figure (including squares) in centimetres and metres. |  |
+| Area by counting squares | Find the area of rectilinear shapes by counting squares. |  |
+| Money in pounds and pence | Estimate, compare and calculate different measures, including money in pounds and pence. |  |
+| Estimate and compare measures | Estimate, compare and calculate different measures, including money in pounds and pence. |  |
+| Analogue, digital, 12-hour and 24-hour times | Read, write and convert time between analogue and digital 12- and 24-hour clocks. |  |
+| Hours, minutes, seconds, weeks and years | Solve problems involving converting from hours to minutes; minutes to seconds; years to months; weeks to days. |  |
 
 ## Year 5
 

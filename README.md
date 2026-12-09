@@ -16,9 +16,9 @@ go, then walks through the method.
 It runs in any browser on a phone, tablet, laptop or desktop. No app to install, no account, no adverts, and nothing
 leaves the device.
 
-> **Mathling is being built in stages.** v0.8.0 has place value, addition and subtraction, multiplication and division,
-> and fractions, decimals and percentages for Years 3 to 6, with a Times tables screen: 114 skills. The other strands
-> arrive one by one. See the [roadmap](#roadmap) and [everything covered so far](docs/skills.md).
+> **Mathling is being built in stages.** v0.9.0 has place value, addition and subtraction, multiplication and division,
+> and fractions, decimals and percentages for Years 3 to 6, a Times tables screen, and measurement for Years 3 and 4:
+> 130 skills. The other strands arrive one by one. See the [roadmap](#roadmap) and [everything covered so far](docs/skills.md).
 
 ## How it helps children learn
 
@@ -124,6 +124,9 @@ contributors know it's deliberate.
 | **Fractions are marked by value.** 2⁄4 is right for 1⁄2, and 7⁄4 is right for 1 3⁄4. | Equivalent fractions are the same number. Marking 2⁄4 wrong would teach children that they aren't, which is the opposite of the curriculum. |
 | **Except when the question asks for a form.** "Simplify 6⁄8" needs 3⁄4. | Then the form is the skill being tested. A correct amount in the wrong form is "Nearly there", not wrong, and doesn't use up a try: the child gets credit for the maths so far and a nudge to finish. Typing the question straight back gets its own hint. |
 | **Fractions are typed into a top box and a bottom box**, not picked from a list. | It's how children write fractions in school, it stops lucky guesses, and it lets the app spot slips like adding the bottom numbers. |
+| **Times are typed with a colon key**, like 3:45 or 15:45. | It's how times are written, it works for 12-hour and 24-hour clocks, and it lets the app spot slips like swapping the hands. Picking from four clock times would let a child guess right a quarter of the time. |
+| **Reading a clock face, 3:45 and 15:45 are both right.** | A clock face doesn't show morning or afternoon. When a question asks for a 24-hour time, writing the morning time instead is a real slip, and is explained as one. |
+| **Multiple choice only where the question is a real choice**, such as which unit to use or am or pm. | When a child has to work something out, a typed answer shows what they actually did. Comparisons offer "They're the same" too, so there's no 50:50 guess. |
 | **Remainders depend on the question.** 31 children in minibuses of 8 needs 4 minibuses, not 3 r 7. | That's what the curriculum asks for ("interpret remainders appropriately for the context"), and it's where children most often go wrong. |
 | **Order of operations is said in plain words**: brackets first, then × and ÷, then + and −. | Mnemonics like BODMAS and BIDMAS can suggest division always comes before multiplication, or addition before subtraction. Plain words avoid that. |
 | **Halfway rounds up** (2.5 rounds to 3). | It's the rule taught in primary schools in England. |
@@ -227,8 +230,10 @@ scripts/check-layout.mjs   plays every screen and skill at four widths and repor
 | v0.5.0 | Multiplication and division for Years 3 and 4, the Times tables screen and check practice |
 | v0.6.0 | Multiplication and division for Years 5 and 6: factors, primes, long multiplication and division |
 | v0.7.0 | Fractions and decimals for Years 3 and 4: 18 skills, the fraction boxes, fraction bars and a hundred square |
-| **v0.8.0** | Fractions, decimals and percentages for Years 5 and 6: 24 skills, "nearly there" for answers in another form (this release) |
-| v0.9.0 onwards | Measurement, shape and angles, statistics, ratio and algebra, problem solving |
+| v0.8.0 | Fractions, decimals and percentages for Years 5 and 6: 24 skills, "nearly there" for answers in another form |
+| **v0.9.0** | Measurement for Years 3 and 4: 16 skills, clocks, rulers, jugs, perimeter and area (this release) |
+| v0.10.0 | Measurement for Years 5 and 6 |
+| v0.11.0 onwards | Shape and angles, statistics, ratio and algebra, problem solving |
 | v1.0.0 | Every strand for Years 3 to 6, an accessibility audit, banner and launch |
 
 ## Licence

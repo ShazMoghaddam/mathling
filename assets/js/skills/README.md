@@ -27,16 +27,17 @@ export const Y4_NUMBER_LINE = {
 |---|---|
 | `prompt` | What the child reads. Short and plain, ending in `?` or `.` |
 | `speak` | Optional. How read-aloud should say it, if the prompt has a picture or symbols |
-| `input` | `"number"` for the number pad, `"fraction"` for the fraction boxes, `"choice"` for tap-to-pick, or `"order"` to tap numbers into order |
+| `input` | `"number"` for the number pad, `"time"` for a time typed with a colon key, `"fraction"` for the fraction boxes, `"choice"` for tap-to-pick, or `"order"` to tap numbers into order |
 | `answer` | The right number, the right option's `value`, the values in the right order (for `"order"`), or `frac(n, d, w)` from `engine.js` for a fraction: 1 3⁄4 is `frac(3, 4, 1)` |
 | `mixed` | For `"fraction"`: show a whole-number box too, so mixed numbers like 1 3⁄4 can be typed |
 | `form` | For `"fraction"`, only when the question asks for a way of writing the answer: `"simplest"`, `"mixed"` or `"improper"`. The right amount in another form is "nearly there" |
 | `start` | With `form`: the fraction the question starts from, so typing it straight back gets its own hint |
-| `money`, `percent` | Show £ before the answer box, or % after it |
+| `money`, `percent`, `unit` | Show £ before the answer box, or % or a unit such as `"cm"` or `"kg"` after it |
+| `clock` | For `"time"`: `"any"` when reading a clock face (3:45 and 15:45 are both right), `"12"` for a 12-hour answer, `"24"` for a 24-hour answer. The answer is `time(h, m)` from `engine.js`, with hours from 0 to 23 |
 | `options` | For `"choice"`: 3 or 4 `{ value, label }`, and every wrong one must also be in `mistakes`. For `"order"`: the tiles |
 | `ends` | For `"order"`: the labels at each end, like `["Smallest", "Largest"]` |
 | `keys` | Optional extra number pad keys: `["−"]` for negative answers, `["."]` for decimals |
-| `picture` | Optional. `{ kind, ... }` drawn by `visuals.js`: `number-line`, `place-value`, `columns`, `sequence`, `array`, `division` (bus stop), `bars` (fraction bars), `pie`, `set` (counters in groups) or `hundred` (a hundred square) |
+| `picture` | Optional. `{ kind, ... }` drawn by `visuals.js`: `number-line`, `place-value`, `columns`, `sequence`, `array`, `division` (bus stop), `bars` (fraction bars), `pie`, `set` (counters in groups), `hundred` (a hundred square), `clock`, `ruler`, `jug`, `polygon` (a shape with labelled sides) or `grid-shape` (squares on a grid) |
 | `why` | One line shown when the answer is right. Says why, not just "well done" |
 | `hint` | A nudge after a first wrong answer. Never gives the answer away |
 | `steps` | The worked method, one step per line, using methods taught in primary schools in England |

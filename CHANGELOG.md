@@ -1,5 +1,34 @@
 # Changelog
 
+## v0.9.0 (2026-12-09)
+
+**Measurement for Years 3 and 4: 16 skills**, each quoting its statement from the DfE programmes of study word for
+word. The DfE's ready-to-progress criteria don't cover measurement, so these skills have no codes. Mathling has 130
+skills, and the Measurement strand opens for Years 3 and 4.
+
+- **Year 3:** reading rulers, measuring jugs and scales; comparing, adding and taking away lengths, masses and
+  capacities; perimeter of simple shapes; adding money and giving change; telling the time, including Roman numerals
+  and 24-hour clocks; time to the nearest minute, and am and pm; seconds, minutes, and the days in each month and
+  year; how long things take.
+- **Year 4:** converting between units (km, m, cm, mm, kg, g, l, ml, hours, minutes); problems with mixed units;
+  perimeter of rectangles and rectilinear shapes; area by counting squares; money in pounds and pence; estimating and
+  comparing measures; analogue, digital, 12-hour and 24-hour times; converting hours, minutes, seconds, weeks, months
+  and years.
+- **Times are typed with a colon key**, like 3:45. Reading a clock face, 3:45 and 15:45 both count, because a clock
+  face doesn't show am or pm. A 24-hour answer must be the 24-hour time. Writing a 12-hour answer as a 24-hour time
+  is "Nearly there".
+- **Units beside the answer box**: cm, mm, kg, g, ml, cm² and more, like the £ and % already there.
+- **New pictures:** an analogue clock (with numbers or Roman numerals, and an hour hand that moves on as the minutes
+  pass), a ruler in cm and mm, a measuring jug, shapes with labelled sides, and shapes made of squares on a grid.
+- **Comparisons offer "They're the same"** as a third option, so there's no 50:50 guess.
+- **New slips spotted and explained**, including swapping the hour and minute hands, reading the next hour when the
+  hour hand is nearly there, reading the number the minute hand points to as the minutes, adding 10 instead of 12 for
+  pm, treating an hour as 100 minutes, adding only the labelled sides for perimeter, mixing up area and perimeter,
+  comparing 3 m with 324 cm by the numbers alone, and forgetting the pound used up when giving change.
+- On very narrow phones, each strand's ring now sits above its name, so long names like "Measurement" have room.
+- The README's "Decisions, and why" now covers how times are typed and marked.
+- 184 tests, with every new skill checked over 3,000 questions against a second, separate working-out.
+
 ## v0.8.0 (2026-12-09)
 
 **Fractions, decimals and percentages for Years 5 and 6: 24 skills**, each quoting its statement from the DfE

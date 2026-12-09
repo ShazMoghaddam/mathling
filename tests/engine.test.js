@@ -1,7 +1,7 @@
 // The engine: seeded randomness, reading typed numbers and checking answers. Run with: npm test
 import test from "node:test";
 import assert from "node:assert/strict";
-import { seeded, tools, fmt, readNumber, check, frac, fmtFrac, readFraction, sameValue, sayFractions, fmtMoney, answerText, fracWords } from "../assets/js/engine.js";
+import { seeded, tools, fmt, readNumber, check, frac, fmtFrac, readFraction, sameValue, sayFractions, fmtMoney, answerText, fracWords, time, fmtTime, readTime } from "../assets/js/engine.js";
 
 test("the same seed always gives the same numbers", () => {
   const a = seeded("y3:42"), b = seeded("y3:42"), c = seeded("y3:43");
@@ -108,4 +108,28 @@ test("fraction names are said the way children say them", () => {
   assert.equal(fracWords(3, 101), "3 over 101");
   assert.equal(answerText({ input: "number", percent: true }, 40), "40%");
   assert.equal(readNumber("40%"), 40);
+});
+
+test("times are read the way children write them, and marked for the clock they're on", () => {
+  assert.deepEqual(readTime("3:45"), time(3, 45));
+  assert.deepEqual(readTime("03:45"), time(3, 45));
+  assert.deepEqual(readTime("15.45"), time(15, 45));
+  assert.deepEqual(readTime("1545"), time(15, 45));
+  assert.equal(readTime("3:75"), null);
+  assert.equal(readTime("25:00"), null);
+  assert.equal(fmtTime(time(15, 5)), "3:05");
+  assert.equal(fmtTime(time(9, 5), "24"), "09:05");
+  assert.equal(fmtTime(time(0, 30)), "12:30");
+  const face = { input: "time", clock: "any", answer: time(3, 45), mistakes: [{ answer: time(9, 15), key: "swapped-hands", says: "x", label: "y" }] };
+  assert.equal(check(face, "3:45").right, true);
+  assert.equal(check(face, "15:45").right, true, "a clock face doesn't show am or pm");
+  assert.equal(check(face, "9:15").key, "swapped-hands");
+  assert.match(check(face, "345x").says ?? "", /colon/);
+  const h24 = { input: "time", clock: "24", answer: time(15, 45), mistakes: [] };
+  assert.equal(check(h24, "15:45").right, true);
+  assert.equal(check(h24, "3:45").key, "am-pm-24", "the morning time is a real slip on a 24-hour question");
+  const h12 = { input: "time", clock: "12", answer: time(4, 14), mistakes: [] };
+  assert.equal(check(h12, "4:14").right, true);
+  assert.ok(check(h12, "16:14").nearly, "the 24-hour time is right but in the wrong form");
+  assert.equal(answerText({ input: "number", unit: "cm" }, 45), "45 cm");
 });
