@@ -6,9 +6,10 @@
      {
        prompt,                 what the child reads
        speak?,                 how read-aloud should say it, when the prompt has symbols (e.g. "4,732")
-       input: "number" | "choice" | "order" | "fraction",
+       input: "number" | "choice" | "order" | "fraction" | "time",
        answer,                 a number for "number", the right option's value for "choice", the values in the
-                               right order for "order", and { w, n, d } for "fraction" (whole, top, bottom)
+                               right order for "order", { w, n, d } for "fraction" (whole, top, bottom), and
+                               { h, m } for "time" (hours 0 to 23, minutes)
        mixed?,                 for "fraction": show a box for a whole number, so 1 3⁄4 can be typed
        form?,                  for "fraction", when the question asks for a particular way of writing the answer:
                                "simplest", "mixed" or "improper". The right amount in another form is "nearly
@@ -16,6 +17,9 @@
        start?,                 for "fraction" with a form: the fraction the question starts from, so typing it
                                straight back gets its own hint
        percent?,               true when the answer is a percentage: a % is shown beside the answer
+       unit?,                  a unit shown beside the answer box, such as "cm" or "kg"
+       clock?,                 for "time" answers, typed with a colon key: "any" for a clock face, where 3:45 and
+                               15:45 are both right; "12" for a 12-hour time; "24" for a 24-hour time
        options?,               for "choice" and "order": [{ value, label }]
        keys?,                  extra number-pad keys, e.g. ["."] for decimals
        picture?,               { kind, ...data } drawn by visuals.js
@@ -125,11 +129,34 @@ export function readFraction(given) {
   return frac(n, d, w ?? 0);
 }
 
+/* ---------- Times ---------- */
+
+export const time = (h, m) => ({ h, m });
+/** A time as children write it: 3:45 on a 12-hour clock, 15:45 or 09:05 on a 24-hour clock. */
+export function fmtTime({ h, m }, clock = "12") {
+  const mm = String(m).padStart(2, "0");
+  if (clock === "24") return `${String(h).padStart(2, "0")}:${mm}`;
+  return `${h % 12 === 0 ? 12 : h % 12}:${mm}`;
+}
+/** A typed time: "3:45", "15:45", "03:45", "3.45" or "1545". Null if it isn't a real time. */
+export function readTime(typed) {
+  const t = String(typed ?? "").trim().replace(".", ":");
+  const m = t.match(/^(\d{1,2}):(\d{2})$/) ?? t.match(/^(\d{1,2})(\d{2})$/);
+  if (!m) return null;
+  const [h, mins] = [Number(m[1]), Number(m[2])];
+  if (h > 23 || mins > 59) return null;
+  return time(h, mins);
+}
+/** Two times match on a clock face when the minutes match and the hours match, ignoring am and pm. */
+const sameOnClock = (a, b) => a.m === b.m && a.h % 12 === b.h % 12;
+
 /** Money is always shown with pence: £1.50, never £1.5. */
 export const fmtMoney = (v) => (Number.isInteger(v) ? fmt(v) : fmt(Math.round(v * 100) / 100).replace(/\.(\d)$/, (_, d) => `.${d}0`));
 /** An answer as the child sees it: £1.50, 3⁄4 or 4,732. */
 export function answerText(q, value) {
   if (q.input === "fraction") return fmtFrac(value);
+  if (q.input === "time") return fmtTime(value, q.clock === "24" ? "24" : "12");
+  if (q.unit) return `${q.money ? "£" : ""}${q.money ? fmtMoney(value) : fmt(value)} ${q.unit}`;
   if (q.input === "order") return value.map(fmt).join(", ");
   if (q.input === "choice") return q.options.find((o) => o.value === value)?.label ?? String(value);
   return q.money ? `£${fmtMoney(value)}` : q.percent ? `${fmt(value)}%` : fmt(value);
@@ -160,6 +187,22 @@ function formMessage(q, value) {
 /** Check an answer. Returns { right, says, key, label }: for a wrong answer that matches a known slip, says is
     what to tell the child and key and label describe the slip for the grown-up corner. Otherwise they're null. */
 export function check(question, given) {
+  if (question.input === "time") {
+    const value = typeof given === "object" && given ? given : readTime(given);
+    if (!value) return { right: false, empty: !String(given ?? "").trim(), says: String(given ?? "").trim() ? "Write the time with a colon, like 3:45." : null, key: null, label: null };
+    const q = question;
+    const match = (a) => (q.clock === "24" ? a.h === value.h && a.m === value.m : sameOnClock(a, value));
+    if (match(q.answer)) {
+      // A 12-hour answer written as a 24-hour time is the right time in the wrong form.
+      if (q.clock === "12" && (value.h > 12 || value.h === 0)) return { right: false, nearly: true, says: "That's the right time written as a 24-hour time. Can you write it as a 12-hour time?", key: null, label: null };
+      return { right: true, says: null, key: null, label: null };
+    }
+    if (q.clock === "24" && sameOnClock(q.answer, value)) {
+      return { right: false, says: q.answer.h >= 12 ? "That's the right time, but in the morning. On a 24-hour clock, afternoon hours go on from 12." : "That's the right time, but in the afternoon. Morning hours on a 24-hour clock are 00 to 11.", key: "am-pm-24", label: "Forgets to change the hour for pm on a 24-hour clock" };
+    }
+    const known = q.mistakes.find((x) => match(x.answer));
+    return { right: false, says: known?.says ?? null, key: known?.key ?? null, label: known?.label ?? null };
+  }
   if (question.input === "fraction") {
     const value = given && typeof given === "object" && "d" in given && typeof given.d === "number" ? given : readFraction(given);
     if (!value) return { right: false, empty: true, says: null, key: null, label: null };

@@ -6,7 +6,7 @@
      right on the retry -> well done, and the why line
      wrong again        -> the worked method step by step, then the answer; a similar question comes back later */
 
-import { makeQuestion, check, fmt, answerText, fracWords, readFraction, fmtMoney } from "./engine.js";
+import { makeQuestion, check, fmt, answerText, fracWords, readFraction, fmtMoney, readTime } from "./engine.js";
 import { skill as findSkill } from "./skills/index.js";
 import { STRANDS } from "./curriculum.js";
 import { makeProgress, planSession, addSimilar } from "./progress.js";
@@ -57,7 +57,7 @@ function ask(ctx, session, progress) {
   const turn = { q, sk, tries: 0, firstMistake: null, wrongChoices: new Set() };
   const done = session.index / session.plan.length;
 
-  const answerArea = q.input === "number" ? numberPad(q) : q.input === "fraction" ? fractionPad(q) : q.input === "order" ? orderPad(q) : choices(q);
+  const answerArea = q.input === "number" || q.input === "time" ? numberPad(q) : q.input === "fraction" ? fractionPad(q) : q.input === "order" ? orderPad(q) : choices(q);
   ctx.app.innerHTML = `
     <div class="page practice">
       <div class="wrap">
@@ -67,7 +67,7 @@ function ask(ctx, session, progress) {
           ${ctx.settings.readAloud && canSpeak() ? `<button class="icon-btn soft" data-speak aria-label="Read the question aloud">${icon("i-sound")}</button>` : `<span class="icon-gap"></span>`}
         </div>
         <article class="question" style="--tint:${strand.colour};--on:${strand.on}">
-          <div class="stripe"><span>Year ${sk.year} · ${esc(strand.label)}</span><span>${{ number: "Type the answer", fraction: "Type the fraction", choice: "Pick one", order: "Put in order" }[q.input]}</span></div>
+          <div class="stripe"><span>Year ${sk.year} · ${esc(strand.label)}</span><span>${{ number: "Type the answer", time: "Type the time", fraction: "Type the fraction", choice: "Pick one", order: "Put in order" }[q.input]}</span></div>
           <div class="ask">
             <h1 id="q-text" tabindex="-1">${rich(q.prompt)}</h1>
             ${picture(q.picture)}
@@ -86,7 +86,7 @@ function ask(ctx, session, progress) {
 
   const submit = (given, button) => answer(ctx, session, progress, turn, given, button);
 
-  if (q.input === "number") {
+  if (q.input === "number" || q.input === "time") {
     const input = app.querySelector("#answer");
     const form = app.querySelector("form.pad");
     app.querySelectorAll("[data-key]").forEach((b) => b.addEventListener("click", () => {
@@ -96,7 +96,7 @@ function ask(ctx, session, progress) {
       else if (input.value.replace(/[^\d]/g, "").length < 9) input.value += k;
       input.dispatchEvent(new Event("input"));
     }));
-    input.addEventListener("input", () => { input.value = input.value.replace(/[^\d.,\-−]/g, ""); app.querySelector("[data-check]").disabled = !input.value; });
+    input.addEventListener("input", () => { input.value = input.value.replace(q.input === "time" ? /[^\d:.]/g : /[^\d.,\-−]/g, ""); app.querySelector("[data-check]").disabled = !input.value; });
     form.addEventListener("submit", (e) => { e.preventDefault(); if (input.value) submit(input.value); });
     // On a computer the keyboard types straight in. On touch screens the number pad is used instead of the phone's keyboard.
     if (!matchMedia("(pointer: coarse)").matches) input.focus({ preventScroll: true });
@@ -117,13 +117,19 @@ function ask(ctx, session, progress) {
   }
 }
 
+/** How units are read out to screen readers. */
+const UNIT_WORDS = { mm: "millimetres", cm: "centimetres", m: "metres", km: "kilometres", g: "grams", kg: "kilograms",
+  ml: "millilitres", l: "litres", p: "pence", min: "minutes", "cm²": "square centimetres", "m²": "square metres" };
+
 function numberPad(q) {
-  const extra = q.keys?.includes("−") ? `<button type="button" class="key soft" data-key="−" aria-label="Minus sign">−</button>`
+  const after = q.percent ? "%" : q.unit ?? "";
+  const extra = q.input === "time" ? `<button type="button" class="key soft" data-key=":" aria-label="Colon">:</button>`
+    : q.keys?.includes("−") ? `<button type="button" class="key soft" data-key="−" aria-label="Minus sign">−</button>`
     : q.keys?.includes(".") ? `<button type="button" class="key" data-key=".">.</button>` : `<span class="key-gap"></span>`;
   const digit = (d) => `<button type="button" class="key" data-key="${d}">${d}</button>`;
   return `
     <form class="pad" novalidate>
-      <div class="answer-wrap ${q.money ? "money" : ""} ${q.percent ? "percent" : ""}">${q.money ? `<span class="unit" aria-hidden="true">£</span>` : ""}<input id="answer" class="answer-box" inputmode="none" autocomplete="off" aria-label="Your answer${q.money ? ", in pounds" : q.percent ? ", as a percentage" : ""}" placeholder="?">${q.percent ? `<span class="unit after" aria-hidden="true">%</span>` : ""}</div>
+      <div class="answer-wrap ${q.money ? "money" : ""} ${after ? "has-after" : ""}">${q.money ? `<span class="unit" aria-hidden="true">£</span>` : ""}<input id="answer" class="answer-box" inputmode="none" autocomplete="off" aria-label="Your answer${q.money ? ", in pounds" : q.percent ? ", as a percentage" : q.unit ? `, in ${UNIT_WORDS[q.unit] ?? q.unit}` : q.input === "time" ? ", a time like 3:45" : ""}" placeholder="${q.input === "time" ? "?:??" : "?"}">${after ? `<span class="unit after" aria-hidden="true">${esc(after)}</span>` : ""}</div>
       <div class="keys">
         ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(digit).join("")}
         ${extra}${digit(0)}
@@ -245,7 +251,8 @@ function answer(ctx, session, progress, turn, given, button) {
   turn.tries++;
   const app = ctx.app;
   const reveal = app.querySelector("#reveal");
-  const shown = q.input === "number" ? answerText(q, Number(String(given).replace(/[\s,£]/g, "").replace("−", "-")))
+  const shown = q.input === "time" ? (readTime(given) ? answerText(q, readTime(given)) : String(given))
+    : q.input === "number" ? answerText(q, Number(String(given).replace(/[\s,£]/g, "").replace("−", "-")))
     : q.input === "fraction" ? answerText(q, readFraction(given)) : answerText(q, given);
 
   if (result.right) {
@@ -337,7 +344,7 @@ function lock(app, q, given, right) {
   const input = app.querySelector("#answer");
   if (input) {
     input.readOnly = true;
-    if (right) { input.classList.add("is-right"); input.value = q.money ? fmtMoney(q.answer) : fmt(q.answer); }
+    if (right) { input.classList.add("is-right"); input.value = q.input === "time" ? answerText(q, q.answer) : q.money ? fmtMoney(q.answer) : fmt(q.answer); }
     app.querySelector(".reveal.nearly")?.remove();
     // The pad has done its job: fold it away so the explanation sits right under the answer.
     app.querySelector(".pad")?.classList.add("answered");
