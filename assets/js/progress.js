@@ -6,7 +6,14 @@ const RECENT = 6;                      // how many recent first tries a skill re
 const MASTERED = { tries: 5, right: 4, days: 2 }; // 4 of the last 5 first tries right, across at least 2 days
 const MAX_EXTRA = 3;                   // similar questions added to a session after mistakes
 
-const empty = () => ({ skills: {}, days: [], sessions: 0 });
+const empty = () => ({ skills: {}, days: [], sessions: 0, facts: {} });
+
+/** Times tables facts are stored once for both orders: 7 × 8 and 8 × 7 are the same fact, "7×8". */
+export const factKey = (a, b) => `${Math.min(a, b)}×${Math.max(a, b)}`;
+
+/** A fact is known when its last two answers were right, and shaky when one of its last three was wrong. */
+export const factKnown = (f) => !!f && f.recent.length >= 1 && f.recent.slice(-2).every(Boolean);
+export const factShaky = (f) => !!f && f.recent.slice(-3).some((r) => !r);
 
 /** Where a skill stands: "new", "learning", "practise" (needs more practice) or "mastered".
     Mastered means it has stuck: 4 of the last 5 first tries right, practised on at least 2 different days,
@@ -54,6 +61,29 @@ export function makeProgress(store, playerId) {
       p.skills[skillId] = e;
       save(p);
       return status(e);
+    },
+    /** Record one times tables answer: right or not, for the fact a × b. */
+    recordFact(a, b, right) {
+      const p = load();
+      const k = factKey(a, b);
+      const f = p.facts[k] ?? { recent: [] };
+      f.recent = [...f.recent, right].slice(-RECENT);
+      p.facts[k] = f;
+      save(p);
+    },
+    /** Facts with a recent slip, most recent trouble first: [{ a, b, key }]. */
+    shakyFacts() {
+      const facts = load().facts;
+      return Object.entries(facts).filter(([, f]) => factShaky(f))
+        .sort((x, y) => x[1].recent.filter(Boolean).length - y[1].recent.filter(Boolean).length)
+        .map(([key]) => { const [a, b] = key.split("×").map(Number); return { a, b, key }; });
+    },
+    /** How many of the facts 2 × t to 12 × t are known. */
+    tableKnown(t) {
+      const facts = load().facts;
+      let n = 0;
+      for (let a = 2; a <= 12; a++) if (factKnown(facts[factKey(a, t)])) n++;
+      return n;
     },
     finishSession(today) {
       const p = load();

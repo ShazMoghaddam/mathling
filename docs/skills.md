@@ -7,7 +7,7 @@ a little more often in practice.
 
 This file is generated from the code by `npm run skills-doc`, and a test checks it's up to date.
 
-**43 skills so far.** Strands not listed for a year are still to come.
+**54 skills so far.** Strands not listed for a year are still to come.
 
 ## Year 3
 
@@ -34,6 +34,16 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | Estimate answers and check them with the inverse | Estimate the answer to a calculation and use inverse operations to check answers. | 3AS–3 |
 | Missing number problems | Solve problems, including missing number problems, using number facts, place value, and more complex addition and subtraction. | 3AS–3 |
 
+### Multiply and divide
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| The 3, 4 and 8 times tables (and the 2s, 5s and 10s) | Recall and use multiplication and division facts for the 3, 4 and 8 multiplication tables. | 3NF–2 |
+| Use times tables facts with tens: 4 × 3 = 12, so 40 × 3 = 120 | Write and calculate mathematical statements for multiplication and division using the multiplication tables that they know, including for two-digit numbers times one-digit numbers, using mental and progressing to formal written methods. | 3NF–3 |
+| Multiply and divide 2-digit numbers by 1-digit numbers | Write and calculate mathematical statements for multiplication and division using the multiplication tables that they know, including for two-digit numbers times one-digit numbers, using mental and progressing to formal written methods. |  |
+| Missing numbers in multiplication and division | Solve problems, including missing number problems, involving multiplication and division, including positive integer scaling problems and correspondence problems in which n objects are connected to m objects. |  |
+| Sharing, grouping, scaling and outfit problems | Solve problems, including missing number problems, involving multiplication and division, including positive integer scaling problems and correspondence problems in which n objects are connected to m objects. | 3MD–1 |
+
 ## Year 4
 
 ### Place value
@@ -57,6 +67,17 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | Subtract numbers with up to 4 digits in columns, including across a 0 | Add and subtract numbers with up to 4 digits using the formal written methods of columnar addition and subtraction where appropriate. |  |
 | Estimate and use the inverse to check | Estimate and use inverse operations to check answers to a calculation. |  |
 | Two-step word problems | Solve addition and subtraction two-step problems in contexts, deciding which operations and methods to use and why. |  |
+
+### Multiply and divide
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| All the times tables up to 12 × 12 | Recall multiplication and division facts for multiplication tables up to 12 × 12. | 4NF–1 |
+| × 0, × 1, ÷ 1, and multiplying three numbers | Use place value, known and derived facts to multiply and divide mentally, including: multiplying by 0 and 1; dividing by 1; multiplying together three numbers. |  |
+| Use times tables facts with tens and hundreds: 6 × 7 = 42, so 600 × 7 = 4,200 | Use place value, known and derived facts to multiply and divide mentally, including: multiplying by 0 and 1; dividing by 1; multiplying together three numbers. | 4NF–3 |
+| Factor pairs, and multiplying in any order | Recognise and use factor pairs and commutativity in mental calculations. | 4MD–2 |
+| Short multiplication: 2- and 3-digit numbers by 1 digit | Multiply two-digit and three-digit numbers by a one-digit number using formal written layout. |  |
+| Multiplying problems, using the distributive law | Solve problems involving multiplying and adding, including using the distributive law to multiply two digit numbers by one digit, integer scaling problems and harder correspondence problems such as n objects are connected to m objects. | 4MD–3 |
 
 ## Year 5
 

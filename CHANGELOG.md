@@ -1,5 +1,34 @@
 # Changelog
 
+## v0.5.0 (2026-12-09)
+
+**Multiplication and division for Years 3 and 4, and a Times tables screen.** 11 new skills, each quoting its
+statement from the DfE programmes of study word for word, with ready-to-progress codes (3NF–2, 3NF–3, 3MD–1, 4NF–1,
+4NF–3, 4MD–2, 4MD–3) where they clearly apply. 54 skills in all. Years 5 and 6 follow in the next update.
+
+- **Year 3:** the 3, 4 and 8 times tables (with the 2s, 5s and 10s); using facts with tens (4 × 3 = 12, so
+  40 × 3 = 120); 2-digit by 1-digit multiplication and division by partitioning; missing numbers; sharing, grouping,
+  "times as many" and outfit problems.
+- **Year 4:** every times table to 12 × 12; × 0, × 1, ÷ 1 and multiplying three numbers; using facts with tens and
+  hundreds; factor pairs and multiplying in any order; short multiplication of 2- and 3-digit numbers; problems
+  using the distributive law (23 × 6 = 20 × 6 + 3 × 6).
+- **Times tables screen**, from a new card on the home screen. Pick any table from 2 to 12, or mixed, for a quick
+  round of 12. A right answer moves straight on to keep the rhythm. A wrong one shows the fact and how to work it
+  out (for the 7s: × 5 and × 2, then add), and the fact comes back at the end of the round.
+- **Facts to practise.** Every times tables answer is tracked, as one fact for both orders (7 × 8 is 8 × 7). Facts
+  that slip appear on the Times tables screen and in the grown-up corner, with a round just for them. Each table's
+  bar fills as its facts become known (right the last two times).
+- **Check practice, for Year 4 and up**: set up like the Year 4 multiplication tables check, with 25 different
+  facts, 6 seconds each, multiplication only, and more of the 6, 7, 8, 9 and 12 times tables. No right or wrong
+  until the end, a calm time's-up, and the timer can be switched off. It's optional and never part of Today's
+  practice. Missed facts go straight into Facts to practise.
+- **Times tables strategies** in every explanation: double for the 2s, double and double again for the 4s, half of
+  × 10 for the 5s, × 10 take away one for the 9s, and so on.
+- **Arrays** (dots in rows and columns) for Year 3 multiplication facts, and short multiplication in columns.
+- The layout check now covers the times tables screens (`ONLY=tables npm run check-layout`).
+- 102 tests, with every skill checked over 3,000 questions against a second, separate working-out, and check
+  practice tested against the rules of the real check.
+
 ## v0.4.0 (2026-12-09)
 
 **Addition and subtraction, complete for Years 3 to 6: 18 skills**, each quoting its statement from the DfE
