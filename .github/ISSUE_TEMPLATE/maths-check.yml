@@ -1,0 +1,24 @@
+name: Maths check
+description: Think a question, answer or explanation is wrong or confusing? Tell us here.
+title: "Maths check: "
+labels: ["maths-check"]
+body:
+  - type: input
+    id: question
+    attributes:
+      label: The question
+      description: Copy it from Mathling as closely as you can.
+    validations:
+      required: true
+  - type: dropdown
+    id: year
+    attributes:
+      label: Year group
+      options: ["Year 3", "Year 4", "Year 5", "Year 6"]
+  - type: textarea
+    id: problem
+    attributes:
+      label: What looks wrong or confusing?
+      placeholder: e.g. The explanation uses a method my child's school doesn't teach.
+    validations:
+      required: true
