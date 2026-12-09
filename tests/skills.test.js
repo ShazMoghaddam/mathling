@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { SKILLS } from "../assets/js/skills/index.js";
-import { makeQuestion, check, fmt, sameValue, fmtFrac, inForm } from "../assets/js/engine.js";
+import { makeQuestion, check, fmt, sameValue, fmtFrac, inForm, fmtTime, fmtMoney } from "../assets/js/engine.js";
 import { STRANDS, YEARS } from "../assets/js/curriculum.js";
 import { picture } from "../assets/js/visuals.js";
 import { PROBLEMS, PROBLEMS_3 } from "../assets/js/skills/add-subtract.js";
@@ -11,6 +11,7 @@ import { MD_PROBLEMS_Y3, MD_PROBLEMS_Y4 } from "../assets/js/skills/multiply-div
 import { DIVISION_CONTEXTS, RATE_PROBLEMS, FOUR_OP_PROBLEMS } from "../assets/js/skills/multiply-divide-y5-y6.js";
 import { Y3_PROBLEMS, MONEY_PROBLEMS } from "../assets/js/skills/fractions.js";
 import { Y5_DECIMAL_PROBLEMS, Y6_DIVISION_PROBLEMS } from "../assets/js/skills/fractions-y5-y6.js";
+import { MEASURE_PROBLEMS, CONVERT_PROBLEMS } from "../assets/js/skills/measurement.js";
 
 const SEEDS = 3000;
 const num = (s) => Number(s.replace(/,/g, ""));
@@ -384,6 +385,26 @@ function textProblem(list, q, solve) {
   assert.fail(`no template matches: ${q.prompt}`);
 }
 
+
+/* ---------- Measurement, worked out from scratch ---------- */
+
+const T = (h, m) => ({ h, m });
+const readClock = (t) => { const [h, m] = t.split(":").map(Number); return T(h, m); };
+/** Everything in the smallest unit, so comparing and converting is just numbers. */
+const IN_SMALL = { mm: 1, cm: 10, m: 1000, km: 1000000, g: 1, kg: 1000, ml: 1, l: 1000, seconds: 1, minute: 60, minutes: 60, hour: 3600, hours: 3600 };
+function measureAmount(label) {
+  const mins = label.match(/^(\d+) minutes? (\d+) seconds$/);
+  if (mins) return Number(mins[1]) * 60 + Number(mins[2]);
+  const [n, u] = label.split(" ");
+  return Number(n.replace(/,/g, "")) * IN_SMALL[u];
+}
+const PENCE = (t) => (t.startsWith("£") ? Math.round(Number(t.slice(1)) * 100) : Number(t.replace("p", "")));
+/** Counts the outside edges of the shaded squares. */
+function gridPerimeter(cells) {
+  const has = new Set(cells.map(([c, r]) => `${c},${r}`));
+  return cells.reduce((sum, [c, r]) => sum + [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dc, dr]) => !has.has(`${c + dc},${r + dr}`)).length, 0);
+}
+
 // The second way of working out each answer, read only from what's on screen.
 const SECOND_WAY = {
   "y3-pv-counting": missingInSequence,
@@ -675,6 +696,104 @@ const SECOND_WAY = {
     const unit = 10 ** (3 - places);
     return (Math.floor((x + unit / 2) / unit) * unit) / 1000;
   },
+  "y3-me-measure": (q) => {
+    const p = q.picture;
+    if (p.kind === "ruler") return /millimetres/.test(q.prompt) ? Math.round(p.value * 10) : p.value;
+    if (p.kind === "jug") return p.value;
+    return (p.to * p.marker) / p.divisions;
+  },
+  "y3-me-add-subtract": (q) => {
+    const which = q.prompt.match(/^Which (?:is \w+|holds more): (.+) or (.+)\?$/);
+    if (which) { assert.notEqual(measureAmount(which[1]), measureAmount(which[2]), `${q.prompt}: not equal`); return measureAmount(which[1]) > measureAmount(which[2]) ? which[1] : which[2]; }
+    return textProblem(MEASURE_PROBLEMS, q, (t, g) => (t.op === "+" ? num(g.a) + num(g.b) : num(g.a) - num(g.b)));
+  },
+  "y3-me-perimeter": (q) => {
+    const known = q.picture.sides.filter((x) => x !== null);
+    if (q.picture.sides.length === 4 && known.length === 1) return 4 * known[0];
+    if (q.picture.sides.length === 4 && known.length === 2) return 2 * (known[0] + known[1]);
+    return known.reduce((a, b) => a + b, 0);
+  },
+  "y3-me-money": (q) => {
+    const prices = [...q.prompt.matchAll(/(£\d+(?:\.\d\d)?|\d+p)/g)].map((m) => PENCE(m[1]));
+    return (/change/.test(q.prompt) ? prices[1] - prices[0] : prices[0] + prices[1]) / 100;
+  },
+  "y3-me-clock": (q) => {
+    if (q.picture) return T(q.picture.h, q.picture.m);
+    const [, t, ampm] = q.prompt.match(/^What is ([\d:]+) (am|pm) on a 24-hour clock\?$/);
+    const { h, m } = readClock(t);
+    return T(ampm === "pm" ? h + 12 : h, m);
+  },
+  "y3-me-nearest-minute": (q) => {
+    if (q.picture) return T(q.picture.h, q.picture.m);
+    const evening = /bed|dinner|bath|lunch/.test(q.prompt);
+    return evening ? "pm" : "am";
+  },
+  "y3-me-units-of-time": (q) => {
+    const two = q.prompt.match(/days are there in (\w+) and (\w+) together( in a leap year)?/);
+    const DAYS = { January: 31, February: 28, March: 31, April: 30, May: 31, June: 30, July: 31, August: 31, September: 30, October: 31, November: 30, December: 31 };
+    if (two) return [two[1], two[2]].reduce((sum, mo) => sum + DAYS[mo] + (mo === "February" && two[3] ? 1 : 0), 0);
+    let m = q.prompt.match(/days are there in (\w+)( in a leap year)?/);
+    if (/leap year\?$/.test(q.prompt) && /in a leap year/.test(q.prompt) && !m?.[1].match(/^[A-Z]/)) return 366;
+    if (/isn't a leap year/.test(q.prompt)) return 365;
+    if (m && /^[A-Z]/.test(m[1])) {
+      const days = { January: 31, February: 28, March: 31, April: 30, May: 31, June: 30, July: 31, August: 31, September: 30, October: 31, November: 30, December: 31 }[m[1]];
+      return m[1] === "February" && m[2] ? 29 : days;
+    }
+    m = q.prompt.match(/^How many (seconds|minutes|days) are there in (\d+) (minutes|hours|weeks)\?$/);
+    return Number(m[2]) * { minutes: 60, hours: 60, weeks: 7 }[m[3]];
+  },
+  "y3-me-durations": (q) => {
+    const which = q.prompt.match(/^Which takes longer: (.+) or (.+)\?$/);
+    if (which) { assert.notEqual(measureAmount(which[1]), measureAmount(which[2]), `${q.prompt}: not equal`); return measureAmount(which[1]) > measureAmount(which[2]) ? which[1] : which[2]; }
+    const [, a, b] = q.prompt.match(/starts at ([\d:]+) and finishes at ([\d:]+)\./);
+    const [s, e] = [readClock(a), readClock(b)];
+    return (e.h * 60 + e.m) - (s.h * 60 + s.m);
+  },
+  "y4-me-convert": (q) => {
+    const [, n, from, to] = q.prompt.match(/^([\d,.]+) (\w+) = how many (\w+)\?$/);
+    return Math.round((num(n) * IN_SMALL[from]) / IN_SMALL[to] * 1e6) / 1e6;
+  },
+  "y4-me-convert-problems": (q) => textProblem(CONVERT_PROBLEMS, q, (t, g) => (t.id === "walk" ? num(g.a) * t.k + num(g.b) : num(g.a) * t.k - num(g.b))),
+  "y4-me-perimeter": (q) => {
+    if (q.picture.kind === "grid-shape") return gridPerimeter(q.picture.cells);
+    const known = q.picture.sides.filter((x) => x !== null);
+    return known.length === 1 ? 4 * known[0] : 2 * (known[0] + known[1]);
+  },
+  "y4-me-area": (q) => q.picture.cells.length,
+  "y4-me-money": (q) => {
+    const est = q.prompt.match(/costing (£[\d.]+) and (£[\d.]+)\. Estimate/);
+    if (est) return [est[1], est[2]].reduce((sum, p) => sum + Math.floor(PENCE(p) / 100 + 0.5), 0);
+    const each = q.prompt.match(/(?:cost|at) (£[\d.]+|\d+p) each/);
+    const n = Number(q.prompt.match(/(?:do|buys) (\d+) /)[1]);
+    const total = PENCE(each[1]) * n;
+    const paid = q.prompt.match(/pays with a (£\d+)/);
+    return (paid ? PENCE(paid[1]) - total : total) / 100;
+  },
+  "y4-me-estimate-compare": (q) => {
+    const which = q.prompt.match(/^Which (?:is \w+|holds more): (.+) or (.+)\?$/);
+    if (which) { assert.notEqual(measureAmount(which[1]), measureAmount(which[2]), `${q.prompt}: not equal`); return measureAmount(which[1]) > measureAmount(which[2]) ? which[1] : which[2]; }
+    // The best estimate: the option closest to a sensible size, checked against known sizes in the smallest unit.
+    const SENSIBLE = { pencil: 150, door: 2000, apple: 150, sugar: 1000, mug: 300, bath: 150000, Brighton: 75000000, fingernail: 10, football: 100000, car: 1200000 };
+    const key = Object.keys(SENSIBLE).find((k) => q.prompt.includes(k));
+    return q.options.map((o) => o.value).sort((a, b) => Math.abs(Math.log(measureAmount(a) / SENSIBLE[key])) - Math.abs(Math.log(measureAmount(b) / SENSIBLE[key])))[0];
+  },
+  "y4-me-analogue-digital": (q) => {
+    if (q.picture) return T(q.picture.h + (/afternoon|evening/.test(q.prompt) ? 12 : 0), q.picture.m);
+    let m = q.prompt.match(/^Write ([\d:]+) as a 12-hour time\.$/);
+    if (m) { const t = readClock(m[1]); return T(t.h - 12, t.m); }
+    m = q.prompt.match(/^Write ([\d:]+) (am|pm) as a 24-hour time\.$/);
+    const t = readClock(m[1]);
+    return T(m[2] === "pm" ? t.h + 12 : t.h, t.m);
+  },
+  "y4-me-time-conversions": (q) => {
+    const mixed = q.prompt.match(/^How many (\w+) are there in (\d+) (\w+) and (\d+) \w+\?$/);
+    if (mixed) return (Number(mixed[2]) * IN_SMALL[mixed[3]]) / IN_SMALL[mixed[1]] + Number(mixed[4]);
+    const [, want, n, have] = q.prompt.match(/^How many (\w+) are there in ([\d,]+) (\w+)\?$/);
+    const SIZE = { ...IN_SMALL, days: 1, weeks: 7, months: 1, years: 12 };
+    if (want === "months" || have === "years") return num(n) * 12;
+    if (want === "years") return num(n) / 12;
+    return (num(n) * SIZE[have]) / SIZE[want];
+  },
   "y6-fr-fdp": (q) => {
     if (q.input === "order") {
       const value = (label) => (label.endsWith("%") ? Number(label.slice(0, -1)) / 100 : label.includes("⁄") ? fracNum(label) : Number(label));
@@ -715,7 +834,9 @@ for (const s of SKILLS) {
       else if (typeof q.answer === "number") assert.ok(Math.abs(q.answer - second) < 1e-9, `${where}: the answer ${q.answer} doesn't match the second way (${second})`);
       else assert.deepEqual(q.answer, second, `${where}: the answer doesn't match the second way`);
       assert.ok(q.input === "order" ? q.answer.every(Number.isFinite) : q.input === "choice" ? q.answer !== undefined
-        : q.input === "fraction" ? [q.answer.w, q.answer.n, q.answer.d].every(Number.isInteger) && q.answer.d > 0 : Number.isFinite(q.answer), where);
+        : q.input === "fraction" ? [q.answer.w, q.answer.n, q.answer.d].every(Number.isInteger) && q.answer.d > 0
+        : q.input === "time" ? Number.isInteger(q.answer.h) && q.answer.h >= 0 && q.answer.h < 24 && Number.isInteger(q.answer.m) && q.answer.m >= 0 && q.answer.m < 60
+        : Number.isFinite(q.answer), where);
       if (q.input === "number" && !Number.isInteger(q.answer)) assert.ok(q.keys?.includes("."), `${where}: a decimal answer needs the decimal point key`);
       if (q.answer < 0) assert.ok(q.keys?.includes("−"), `${where}: a negative answer needs the minus key`);
       assert.deepEqual(makeQuestion(s, seed), q, `${where}: the same seed must give the same question`);
@@ -730,13 +851,16 @@ for (const s of SKILLS) {
       assert.ok(q.steps.length >= 2, `${where}: the worked method needs at least two steps`);
       if (q.input === "number") assert.ok(q.steps.join(" ").includes(fmt(q.answer)), `${where}: the worked method should reach the answer`);
       if (q.input === "fraction") assert.ok(q.steps.join(" ").includes(fmtFrac(q.answer)), `${where}: the worked method should reach the answer`);
+      if (q.input === "time") assert.ok(q.steps.join(" ").includes(fmtTime(q.answer, q.clock === "24" ? "24" : "12")), `${where}: the worked method should reach the answer`);
+      if (q.money && q.input === "number" && !Number.isInteger(q.answer)) assert.ok(q.steps.join(" ").includes(fmtMoney(q.answer)), `${where}: money in the method shows pence`);
 
       // Answers and slips
-      assert.ok(check(q, q.input === "number" ? fmt(q.answer) : q.answer).right, `${where}: the right answer isn't accepted`);
+      const typed = (v) => (q.input === "number" ? fmt(v) : q.input === "time" ? fmtTime(v, q.clock === "24" ? "24" : "12") : v);
+      assert.ok(check(q, typed(q.answer)).right, `${where}: the right answer isn't accepted`);
       for (const m of q.mistakes) {
         assert.notDeepEqual(m.answer, q.answer, `${where}: a 'mistake' equals the right answer`);
         assert.ok(m.key && m.says && m.label, `${where}: every slip needs a key, words for the child and a label`);
-        const c = check(q, q.input === "number" ? fmt(m.answer) : m.answer);
+        const c = check(q, typed(m.answer));
         assert.ok(!c.right && c.says === m.says, `${where}: the slip ${m.answer} isn't recognised`);
       }
       assert.equal(new Set(q.mistakes.map((m) => JSON.stringify(m.answer))).size, q.mistakes.length, `${where}: two slips give the same answer`);
@@ -762,7 +886,8 @@ for (const s of SKILLS) {
         const values = q.options.map((o) => o.value);
         assert.equal(new Set(values).size, values.length, `${where}: options repeat`);
         assert.equal(values.filter((v) => v === q.answer).length, 1, `${where}: exactly one right option`);
-        assert.ok(values.length >= 3 && values.length <= 4, where);
+        // Two options only for am or pm, where there really are just two answers.
+        assert.ok((values.length >= 3 && values.length <= 4) || values.join() === "am,pm", where);
         for (const v of values.filter((x) => x !== q.answer)) assert.ok(q.mistakes.some((m) => m.answer === v), `${where}: wrong option ${v} has no explanation`);
       }
 
