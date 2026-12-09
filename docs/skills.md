@@ -7,7 +7,7 @@ a little more often in practice.
 
 This file is generated from the code by `npm run skills-doc`, and a test checks it's up to date.
 
-**146 skills so far.** Strands not listed for a year are still to come.
+**160 skills so far.** Strands not listed for a year are still to come.
 
 ## Year 3
 
@@ -69,6 +69,17 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | Time to the nearest minute, am and pm | Estimate and read time with increasing accuracy to the nearest minute; record and compare time in terms of seconds, minutes and hours; use vocabulary such as o'clock, a.m./p.m., morning, afternoon, noon and midnight. |  |
 | Seconds, minutes, days in a month and a year | Know the number of seconds in a minute and the number of days in each month, year and leap year. |  |
 | How long does it take? | Compare durations of events. |  |
+
+### Shape and angles
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| Name 2-D shapes | Draw 2-D shapes and make 3-D shapes using modelling materials; recognise 3-D shapes in different orientations and describe them. |  |
+| Name and describe 3-D shapes | Draw 2-D shapes and make 3-D shapes using modelling materials; recognise 3-D shapes in different orientations and describe them. |  |
+| Right angles in shapes | Recognise angles as a property of shape or a description of a turn. | 3G–1 |
+| Turns and right angles | Identify right angles, recognise that two right angles make a half-turn, three make three quarters of a turn and four a complete turn; identify whether angles are greater than or less than a right angle. |  |
+| Bigger or smaller than a right angle | Identify right angles, recognise that two right angles make a half-turn, three make three quarters of a turn and four a complete turn; identify whether angles are greater than or less than a right angle. | 3G–1 |
+| Horizontal, vertical, parallel and perpendicular | Identify horizontal and vertical lines and pairs of perpendicular and parallel lines. | 3G–2 |
 
 ## Year 4
 
@@ -132,6 +143,19 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | Estimate and compare measures | Estimate, compare and calculate different measures, including money in pounds and pence. |  |
 | Analogue, digital, 12-hour and 24-hour times | Read, write and convert time between analogue and digital 12- and 24-hour clocks. |  |
 | Hours, minutes, seconds, weeks and years | Solve problems involving converting from hours to minutes; minutes to seconds; years to months; weeks to days. |  |
+
+### Shape and angles
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| Equilateral, isosceles and scalene triangles | Compare and classify geometric shapes, including quadrilaterals and triangles, based on their properties and sizes. |  |
+| Quadrilaterals and regular polygons | Compare and classify geometric shapes, including quadrilaterals and triangles, based on their properties and sizes. | 4G–2 |
+| Acute and obtuse angles | Identify acute and obtuse angles and compare and order angles up to two right angles by size. |  |
+| Lines of symmetry | Identify lines of symmetry in 2-D shapes presented in different orientations. | 4G–3 |
+| Complete a symmetrical pattern | Complete a simple symmetric figure with respect to a specific line of symmetry. | 4G–3 |
+| Coordinates | Describe positions on a 2-D grid as coordinates in the first quadrant. | 4G–1 |
+| Move a point: translations | Describe movements between positions as translations of a given unit to the left/right and up/down. | 4G–1 |
+| Plot points to finish a shape | Plot specified points and draw sides to complete a given polygon. | 4G–1 |
 
 ## Year 5
 

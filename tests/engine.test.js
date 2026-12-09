@@ -1,7 +1,7 @@
 // The engine: seeded randomness, reading typed numbers and checking answers. Run with: npm test
 import test from "node:test";
 import assert from "node:assert/strict";
-import { seeded, tools, fmt, readNumber, check, frac, fmtFrac, readFraction, sameValue, sayFractions, fmtMoney, answerText, fracWords, time, fmtTime, readTime } from "../assets/js/engine.js";
+import { seeded, tools, fmt, readNumber, check, frac, fmtFrac, readFraction, sameValue, sayFractions, fmtMoney, answerText, fracWords, time, fmtTime, readTime, coord, readCoord, fmtCoord } from "../assets/js/engine.js";
 
 test("the same seed always gives the same numbers", () => {
   const a = seeded("y3:42"), b = seeded("y3:42"), c = seeded("y3:43");
@@ -132,4 +132,14 @@ test("times are read the way children write them, and marked for the clock they'
   assert.equal(check(h12, "4:14").right, true);
   assert.ok(check(h12, "16:14").nearly, "the 24-hour time is right but in the wrong form");
   assert.equal(answerText({ input: "number", unit: "cm" }, 45), "45 cm");
+});
+
+test("coordinates are typed in two boxes and a swap is spotted", () => {
+  const q = { input: "coord", answer: coord(3, 5), mistakes: [{ answer: coord(5, 3), key: "swapped-coordinates", says: "x", label: "y" }] };
+  assert.equal(check(q, { x: "3", y: "5" }).right, true);
+  assert.equal(check(q, { x: "5", y: "3" }).key, "swapped-coordinates");
+  assert.equal(check(q, { x: "3", y: "" }).empty, true);
+  assert.deepEqual(readCoord({ x: "−2", y: "4" }), coord(-2, 4));
+  assert.equal(fmtCoord(coord(-2, 4)), "(−2, 4)");
+  assert.equal(answerText({ input: "coord" }, coord(1, 7)), "(1, 7)");
 });
