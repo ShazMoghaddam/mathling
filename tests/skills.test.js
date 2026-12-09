@@ -14,6 +14,7 @@ import { Y5_DECIMAL_PROBLEMS, Y6_DIVISION_PROBLEMS } from "../assets/js/skills/f
 import { MEASURE_PROBLEMS, CONVERT_PROBLEMS } from "../assets/js/skills/measurement.js";
 import { IMPERIAL, MEASURE_PROBLEMS_Y5, MULTI_STEP_Y6, RECIPES } from "../assets/js/skills/measurement-y5-y6.js";
 import { SHAPES } from "../assets/js/shapes.js";
+import { CUBE_NETS, NOT_CUBE_NETS } from "../assets/js/visuals.js";
 
 const SEEDS = 3000;
 const num = (s) => Number(s.replace(/,/g, ""));
@@ -436,6 +437,36 @@ function mirrorLines(pts) {
 const SOLID_COUNTS = { cube: [6, 12, 8], cuboid: [6, 12, 8], "square-based pyramid": [5, 8, 5], "triangular prism": [5, 9, 6], "triangular-based pyramid": [4, 6, 4] };
 const SIDE_NAMES = { 3: "triangle", 4: "quadrilateral", 5: "pentagon", 6: "hexagon", 8: "octagon" };
 const optionWhere = (q, test) => { const hits = q.options.filter((o) => test(o.pic ?? o.value)); assert.equal(hits.length, 1, `${q.prompt}: exactly one option should be right`); return hits[0].value; };
+
+
+/** Folds a net of squares by rolling a cube over it, square to square. It's a cube net when every square lands on a
+    different face. Nothing here is shared with the app, which just lists nets. */
+function foldsToCube(cells) {
+  const key = (c) => c.join(",");
+  const have = new Set(cells.map(key));
+  // Faces as [up, down, north, south, east, west]; the face on the ground is "down".
+  const start = { pos: cells[0], faces: { down: "D", up: "U", n: "N", s: "S", e: "E", w: "W" } };
+  const seen = new Map([[key(cells[0]), "D"]]);
+  const todo = [start];
+  const roll = (f, dir) => ({
+    e: { down: f.e, up: f.w, e: f.up, w: f.down, n: f.n, s: f.s },
+    w: { down: f.w, up: f.e, w: f.up, e: f.down, n: f.n, s: f.s },
+    n: { down: f.n, up: f.s, n: f.up, s: f.down, e: f.e, w: f.w },
+    s: { down: f.s, up: f.n, s: f.up, n: f.down, e: f.e, w: f.w },
+  })[dir];
+  while (todo.length) {
+    const { pos, faces } = todo.pop();
+    for (const [dir, [dc, dr]] of Object.entries({ e: [1, 0], w: [-1, 0], n: [0, -1], s: [0, 1] })) {
+      const next = [pos[0] + dc, pos[1] + dr];
+      if (!have.has(key(next)) || seen.has(key(next))) continue;
+      const f = roll(faces, dir);
+      seen.set(key(next), f.down);
+      todo.push({ pos: next, faces: f });
+    }
+  }
+  return seen.size === 6 && new Set(seen.values()).size === 6;
+}
+const NET_FACES = { "square-based pyramid": "square-based pyramid", "triangular prism": "triangular prism", "triangular-based pyramid": "triangular-based pyramid", cuboid: "cuboid" };
 
 // The second way of working out each answer, read only from what's on screen.
 const SECOND_WAY = {
@@ -1007,6 +1038,95 @@ const SECOND_WAY = {
     const lonely = (vals) => vals.find((v) => vals.filter((w) => w === v).length === 1);
     return { x: lonely(pts.map((p) => p.x)), y: lonely(pts.map((p) => p.y)) };
   },
+  "y5-ge-3d-from-2d": (q) => {
+    if (q.picture) return q.picture.name;
+    const faces = { "6 square faces": "cube", "6 rectangular faces": "cuboid", "1 square face and 4 triangular faces": "square-based pyramid", "2 triangular faces and 3 rectangular faces": "triangular prism",
+      "4 triangular faces": "triangular-based pyramid", "2 circular faces and 1 curved surface": "cylinder", "1 circular face and 1 curved surface": "cone", "1 curved surface and no flat faces": "sphere" };
+    return faces[q.prompt.match(/has (.+)\?$/)[1]];
+  },
+  "y5-ge-angle-types": (q) => {
+    if (q.picture) return `${q.picture.deg}°`;
+    const d = Number(q.prompt.match(/is (\d+)°\?$/)[1]);
+    return d < 90 ? "Acute" : d === 90 ? "Right angle" : d < 180 ? "Obtuse" : "Reflex";
+  },
+  "y5-ge-protractor": (q) => q.picture.deg,
+  "y5-ge-line-point": (q) => {
+    const m = q.prompt.match(/degrees are there in (.+)\?$/);
+    if (m) return { "a quarter turn": 90, "a half turn": 180, "a three-quarter turn": 270, "a whole turn": 360 }[m[1]];
+    const known = q.picture.labels.filter((l) => l !== "?").map((l) => Number(l.replace("°", "")));
+    return (q.picture.type === "line" ? 180 : 360) - known.reduce((a, b) => a + b, 0);
+  },
+  "y5-ge-rectangles": (q) => {
+    let m = q.prompt.match(/angle of (\d+)° with one side/);
+    if (m) return 90 - Number(m[1]);
+    m = q.prompt.match(/perimeter of (\d+) cm\. One side is (\d+) cm/);
+    if (m) return (Number(m[1]) - 2 * Number(m[2])) / 2;
+    return q.picture.sides[0];
+  },
+  "y5-ge-regular": (q) => {
+    const m = q.prompt.match(/^A regular (\w+) has sides of (\d+) cm/);
+    if (m) return { triangle: 3, quadrilateral: 4, pentagon: 5, hexagon: 6, octagon: 8 }[m[1]] * Number(m[2]);
+    const sidesEqual = /(\d+) equal sides/.test(q.prompt) && !/two of its sides are longer/.test(q.prompt);
+    const anglesEqual = /equal angles|angles of 60°/.test(q.prompt) && !/not all equal/.test(q.prompt);
+    return sidesEqual && anglesEqual ? "Yes: its sides and angles are all equal" : sidesEqual ? "No: its angles aren't all equal" : "No: its sides aren't all equal";
+  },
+  "y5-ge-reflect-translate": (q) => {
+    if (/What changes\?$/.test(q.prompt)) return "Its position";
+    const corner = q.picture.points.find((p) => p.label === q.prompt.match(/corner (\w) end up/)[1]);
+    const t = q.prompt.match(/translated (\d+) right and (\d+) (up|down)/);
+    if (t) return { x: corner.x + Number(t[1]), y: corner.y + (t[3] === "up" ? 1 : -1) * Number(t[2]) };
+    const mirror = q.picture.mirror;
+    return mirror.x !== undefined ? { x: 2 * mirror.x - corner.x, y: corner.y } : { x: corner.x, y: 2 * mirror.y - corner.y };
+  },
+  "y6-ge-draw": (q) => { const d = Number(q.prompt.match(/angle of (\d+)°/)[1]); return optionWhere(q, (pic) => pic.deg === d); },
+  "y6-ge-nets": (q) => {
+    if (q.picture) return NET_FACES[q.picture.solid];
+    for (const o of q.options) assert.ok(Object.values({ ...CUBE_NETS, ...NOT_CUBE_NETS }).some((n) => JSON.stringify(n) === JSON.stringify(o.pic.cells)));
+    return optionWhere(q, (pic) => foldsToCube(pic.cells));
+  },
+  "y6-ge-missing-angles": (q) => {
+    const reg = q.prompt.match(/each angle inside an? (.+)\?$/);
+    if (reg) { const n = { "equilateral triangle": 3, square: 4, "regular pentagon": 5, "regular hexagon": 6, "regular octagon": 8 }[reg[1]]; return ((n - 2) * 180) / n; }
+    const top = q.prompt.match(/angle at the top is (\d+)°/);
+    if (top) return (180 - Number(top[1])) / 2;
+    const known = q.picture.labels.filter((l) => l && l !== "?").map((l) => Number(l.replace("°", "")));
+    return (q.picture.pts.length === 3 ? 180 : 360) - known.reduce((a, b) => a + b, 0);
+  },
+  "y6-ge-classify": (q) => {
+    const m = q.prompt.match(/pairs of parallel sides does an? (\w+) have/);
+    if (m) return { parallelogram: 2, rectangle: 2, square: 2, rhombus: 2, trapezium: 1, kite: 0 }[m[1]];
+    const clues = { "exactly one pair of parallel sides": "trapezium", "4 equal sides and 4 right angles": "square", "4 equal sides, opposite angles equal, but no right angles": "rhombus",
+      "2 pairs of parallel sides, opposite sides equal, and no right angles": "parallelogram", "2 pairs of equal sides next to each other": "kite", "4 right angles, but my sides are not all equal": "rectangle",
+      "one right angle and two equal sides": "right-angled isosceles triangle", "All my sides are different lengths": "scalene triangle", "All my angles are 60°": "equilateral triangle", "two equal angles and two equal sides, and no right angle": "isosceles triangle" };
+    return Object.entries(clues).find(([c]) => q.prompt.includes(c))[1];
+  },
+  "y6-ge-circles": (q) => {
+    if (/called\?$/.test(q.prompt)) return { radius: "Radius", diameter: "Diameter", circumference: "Circumference" }[q.picture.show];
+    const r = q.prompt.match(/radius of ([\d.]+) cm/), d = q.prompt.match(/diameter of ([\d.]+) cm/);
+    return r ? Number(r[1]) * 2 : Number(d[1]) / 2;
+  },
+  "y6-ge-vertically-opposite": (q) => {
+    const { angles, labels } = q.picture;
+    const known = labels.findIndex((l) => l && l !== "?"), asked = labels.indexOf("?");
+    const value = Number(labels[known].replace("°", ""));
+    return (asked - known) % 2 === 0 ? value : 180 - value;
+  },
+  "y6-ge-four-quadrants": (q) => {
+    const pts = q.picture.points;
+    const which = q.prompt.match(/^What are the coordinates of point (\w)\?$/);
+    if (which) { const p = pts.find((x) => x.label === which[1]); return { x: p.x, y: p.y }; }
+    const [, x, y] = q.prompt.match(/at \((−?\d+), (−?\d+)\)\?$/).map((v) => Number(String(v).replace("−", "-")));
+    return pts.find((p) => p.x === x && p.y === y).label;
+  },
+  "y6-ge-reflect-axes": (q) => {
+    const n = (v) => Number(v.replace("−", "-"));
+    const [, px, py] = q.prompt.match(/at \((−?\d+), (−?\d+)\)/);
+    let [x, y] = [n(px), n(py)];
+    if (/x-axis/.test(q.prompt)) return { x, y: -y };
+    if (/y-axis/.test(q.prompt)) return { x: -x, y };
+    for (const [, k, d] of q.prompt.matchAll(/(\d+) (right|left|up|down)/g)) ({ right: () => (x += Number(k)), left: () => (x -= Number(k)), up: () => (y += Number(k)), down: () => (y -= Number(k)) })[d]();
+    return { x, y };
+  },
   "y6-fr-fdp": (q) => {
     if (q.input === "order") {
       const value = (label) => (label.endsWith("%") ? Number(label.slice(0, -1)) / 100 : label.includes("⁄") ? fracNum(label) : Number(label));
@@ -1065,7 +1185,8 @@ for (const s of SKILLS) {
       assert.ok(q.steps.length >= 2, `${where}: the worked method needs at least two steps`);
       if (q.input === "number") assert.ok(q.steps.join(" ").includes(fmt(q.answer)), `${where}: the worked method should reach the answer`);
       if (q.input === "fraction") assert.ok(q.steps.join(" ").includes(fmtFrac(q.answer)), `${where}: the worked method should reach the answer`);
-      if (q.input === "coord") assert.ok(q.steps.join(" ").includes(`(${q.answer.x}, ${q.answer.y})`), `${where}: the worked method should reach the answer`);
+      if (q.input === "coord") assert.ok(q.steps.join(" ").includes(`(${fmt(q.answer.x)}, ${fmt(q.answer.y)})`), `${where}: the worked method should reach the answer`);
+      if (q.input === "coord" && (q.answer.x < 0 || q.answer.y < 0)) assert.ok(q.keys?.includes("−"), `${where}: negative coordinates need the minus key`);
       if (q.input === "time") assert.ok(q.steps.join(" ").includes(fmtTime(q.answer, q.clock === "24" ? "24" : "12")), `${where}: the worked method should reach the answer`);
       if (q.money && q.input === "number" && !Number.isInteger(q.answer)) assert.ok(q.steps.join(" ").includes(fmtMoney(q.answer)), `${where}: money in the method shows pence`);
 

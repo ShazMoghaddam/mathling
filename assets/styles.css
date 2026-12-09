@@ -559,3 +559,26 @@ button.strand:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix
 .coord-grid .side { stroke: var(--ink); stroke-width: 2.5; }
 
 .nowrap { white-space: nowrap; }
+
+/* Shape and angles, Years 5 and 6 */
+.protractor .body { fill: color-mix(in srgb, var(--tint, var(--brand)) 14%, var(--card)); stroke: var(--ink); stroke-width: 2; }
+.protractor .tick { stroke: var(--ink); stroke-width: 1.3; }
+.protractor .inner-arc { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.protractor text { font-size: 11px; font-weight: 700; }
+.protractor .outer { fill: var(--ink); }
+.protractor .inner { fill: var(--brand); }
+.protractor .arm { stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; }
+.protractor .pin, .angle-set .pin, .circle-parts .pin { fill: var(--ink); }
+.angle-set .arm { stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; }
+.angle-set .arc { fill: none; stroke: var(--brand); stroke-width: 2; }
+.angle-set text, .circle-parts text { font-size: 15px; font-weight: 700; fill: var(--ink); }
+.geo .diag { stroke: var(--ink); stroke-width: 2; }
+.geo text { font-size: 15px; font-weight: 700; fill: var(--ink); stroke: none; }
+.net rect, .net path { fill: color-mix(in srgb, var(--tint, var(--brand)) 30%, var(--card)); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.circle-parts .disc { fill: color-mix(in srgb, var(--tint, var(--brand)) 18%, var(--card)); stroke: var(--ink); stroke-width: 2; }
+.circle-parts .part { stroke: var(--brand); stroke-width: 5; stroke-linecap: round; fill: none; }
+.coord-grid .grid-poly { fill: color-mix(in srgb, var(--tint, var(--brand)) 45%, transparent); stroke: var(--ink); stroke-width: 2; }
+.coord-grid .grid-poly.image { fill: color-mix(in srgb, var(--brand) 25%, transparent); stroke-dasharray: 5 4; }
+.coord-grid .mirror { stroke: var(--brand); stroke-width: 2.5; stroke-dasharray: 7 5; }
+.coord-grid .pt-label, .angle-set text, .geo text { paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
+.protractor text { paint-order: stroke; stroke: color-mix(in srgb, var(--tint, var(--brand)) 14%, var(--card)); stroke-width: 3px; }
