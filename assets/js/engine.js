@@ -6,10 +6,10 @@
      {
        prompt,                 what the child reads
        speak?,                 how read-aloud should say it, when the prompt has symbols (e.g. "4,732")
-       input: "number" | "choice" | "order" | "fraction" | "time",
+       input: "number" | "choice" | "order" | "fraction" | "time" | "coord",
        answer,                 a number for "number", the right option's value for "choice", the values in the
                                right order for "order", { w, n, d } for "fraction" (whole, top, bottom), and
-                               { h, m } for "time" (hours 0 to 23, minutes)
+                               { h, m } for "time" (hours 0 to 23, minutes), and { x, y } for "coord"
        mixed?,                 for "fraction": show a box for a whole number, so 1 3⁄4 can be typed
        form?,                  for "fraction", when the question asks for a particular way of writing the answer:
                                "simplest", "mixed" or "improper". The right amount in another form is "nearly
@@ -18,6 +18,8 @@
                                straight back gets its own hint
        percent?,               true when the answer is a percentage: a % is shown beside the answer
        unit?,                  a unit shown beside the answer box, such as "cm" or "kg"
+       options[].pic?,         for "choice": a picture (as for picture, below) shown on the option instead of its
+                               label. The label is still read to screen readers and used in feedback
        clock?,                 for "time" answers, typed with a colon key: "any" for a clock face, where 3:45 and
                                15:45 are both right; "12" for a 12-hour time; "24" for a 24-hour time
        options?,               for "choice" and "order": [{ value, label }]
@@ -150,12 +152,25 @@ export function readTime(typed) {
 /** Two times match on a clock face when the minutes match and the hours match, ignoring am and pm. */
 const sameOnClock = (a, b) => a.m === b.m && a.h % 12 === b.h % 12;
 
+/* ---------- Coordinates ---------- */
+
+export const coord = (x, y) => ({ x, y });
+export const fmtCoord = ({ x, y }) => `(${fmt(x)}, ${fmt(y)})`;
+/** What a child typed in the two coordinate boxes, as numbers. Null unless both are filled in. */
+export function readCoord(given) {
+  if (!given || typeof given !== "object") return null;
+  const box = (v) => { const t = String(v ?? "").trim().replace("−", "-"); return /^-?\d+$/.test(t) ? Number(t) : null; };
+  const x = typeof given.x === "number" ? given.x : box(given.x), y = typeof given.y === "number" ? given.y : box(given.y);
+  return x === null || y === null ? null : coord(x, y);
+}
+
 /** Money is always shown with pence: £1.50, never £1.5. */
 export const fmtMoney = (v) => (Number.isInteger(v) ? fmt(v) : fmt(Math.round(v * 100) / 100).replace(/\.(\d)$/, (_, d) => `.${d}0`));
 /** An answer as the child sees it: £1.50, 3⁄4 or 4,732. */
 export function answerText(q, value) {
   if (q.input === "fraction") return fmtFrac(value);
   if (q.input === "time") return fmtTime(value, q.clock === "24" ? "24" : "12");
+  if (q.input === "coord") return fmtCoord(value);
   if (q.unit) return `${q.money ? "£" : ""}${q.money ? fmtMoney(value) : fmt(value)} ${q.unit}`;
   if (q.input === "order") return value.map(fmt).join(", ");
   if (q.input === "choice") return q.options.find((o) => o.value === value)?.label ?? String(value);
@@ -187,6 +202,13 @@ function formMessage(q, value) {
 /** Check an answer. Returns { right, says, key, label }: for a wrong answer that matches a known slip, says is
     what to tell the child and key and label describe the slip for the grown-up corner. Otherwise they're null. */
 export function check(question, given) {
+  if (question.input === "coord") {
+    const value = readCoord(given);
+    if (!value) return { right: false, empty: true, says: null, key: null, label: null };
+    if (value.x === question.answer.x && value.y === question.answer.y) return { right: true, says: null, key: null, label: null };
+    const known = question.mistakes.find((m) => m.answer.x === value.x && m.answer.y === value.y);
+    return { right: false, says: known?.says ?? null, key: known?.key ?? null, label: known?.label ?? null };
+  }
   if (question.input === "time") {
     const value = typeof given === "object" && given ? given : readTime(given);
     if (!value) return { right: false, empty: !String(given ?? "").trim(), says: String(given ?? "").trim() ? "Write the time with a colon, like 3:45." : null, key: null, label: null };
