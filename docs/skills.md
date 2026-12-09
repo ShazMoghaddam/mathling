@@ -7,7 +7,7 @@ a little more often in practice.
 
 This file is generated from the code by `npm run skills-doc`, and a test checks it's up to date.
 
-**160 skills so far.** Strands not listed for a year are still to come.
+**175 skills so far.** Strands not listed for a year are still to come.
 
 ## Year 3
 
@@ -226,6 +226,18 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | Measure problems with decimals | Use all four operations to solve problems involving measure using decimal notation, including scaling. |  |
 | Scale a recipe | Use all four operations to solve problems involving measure using decimal notation, including scaling. |  |
 
+### Shape and angles
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| 3-D shapes from drawings and descriptions | Identify 3-D shapes, including cubes and other cuboids, from 2-D representations. |  |
+| Acute, obtuse and reflex: estimate angles | Know angles are measured in degrees: estimate and compare acute, obtuse and reflex angles. | 5G–1 |
+| Measure angles with a protractor | Draw given angles, and measure them in degrees (°). | 5G–1 |
+| Angles on a line, around a point and in turns | Identify: angles at a point and one whole turn (total 360°); angles at a point on a straight line and ½ a turn (total 180°); other multiples of 90°. |  |
+| Missing sides and angles in rectangles | Use the properties of rectangles to deduce related facts and find missing lengths and angles. |  |
+| Regular and irregular polygons | Distinguish between regular and irregular polygons based on reasoning about equal sides and angles. |  |
+| Reflections and translations | Identify, describe and represent the position of a shape following a reflection or translation, using the appropriate language, and know that the shape has not changed. |  |
+
 ## Year 6
 
 ### Place value
@@ -286,6 +298,19 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | When to use a formula | Recognise when it is possible to use formulae for area and volume of shapes. |  |
 | Area of triangles and parallelograms | Calculate the area of parallelograms and triangles. |  |
 | Volume of cuboids in cm³ and m³ | Calculate, estimate and compare volume of cubes and cuboids using standard units, including cubic centimetres (cm³) and cubic metres (m³), and extending to other units. |  |
+
+### Shape and angles
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| Recognise angles of a given size | Draw 2-D shapes using given dimensions and angles. |  |
+| Nets of 3-D shapes | Recognise, describe and build simple 3-D shapes, including making nets. |  |
+| Missing angles in triangles and polygons | Compare and classify geometric shapes based on their properties and sizes and find unknown angles in any triangles, quadrilaterals, and regular polygons. |  |
+| Classify shapes by their properties | Compare and classify geometric shapes based on their properties and sizes and find unknown angles in any triangles, quadrilaterals, and regular polygons. |  |
+| Radius, diameter and circumference | Illustrate and name parts of circles, including radius, diameter and circumference and know that the diameter is twice the radius. |  |
+| Vertically opposite angles | Recognise angles where they meet at a point, are on a straight line, or are vertically opposite, and find missing angles. |  |
+| Coordinates in all four quadrants | Describe positions on the full coordinate grid (all 4 quadrants). |  |
+| Reflect in the axes, and translate | Draw and translate simple shapes on the coordinate plane, and reflect them in the axes. |  |
 
 ---
 

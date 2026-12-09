@@ -37,6 +37,11 @@ export function picture(p) {
   if (p.kind === "lines") return lines(p);
   if (p.kind === "pattern") return pattern(p);
   if (p.kind === "coord-grid") return coordGrid(p);
+  if (p.kind === "protractor") return protractor(p);
+  if (p.kind === "angle-set") return angleSet(p);
+  if (p.kind === "corners") return corners(p);
+  if (p.kind === "net") return net(p);
+  if (p.kind === "circle") return circleParts(p);
   return "";
 }
 
@@ -478,19 +483,140 @@ function pattern({ cols, rows, cells, mirror, small = false }) {
 }
 
 /** A first-quadrant grid (or all four quadrants with neg) with labelled points, and optional sides joining them. */
-function coordGrid({ n = 8, points = [], sides = [], neg = false }) {
+function coordGrid({ n = 8, points = [], sides = [], neg = false, mirror = null, shapes = [] }) {
   const s = 26, lo = neg ? -n : 0, span = n - lo, pad = 32;
   const W = span * s + pad * 2, H = W;
   const X = (x) => pad + (x - lo) * s, Y = (y) => H - pad - (y - lo) * s;
   const out = [];
   for (let i = lo; i <= n; i++) {
     out.push(`<line class="g" x1="${X(i)}" y1="${Y(lo)}" x2="${X(i)}" y2="${Y(n)}"/><line class="g" x1="${X(lo)}" y1="${Y(i)}" x2="${X(n)}" y2="${Y(i)}"/>`);
-    out.push(`<text class="tick" x="${X(i)}" y="${Y(neg ? 0 : lo) + 16}" text-anchor="middle">${i === 0 && neg ? "" : i}</text>`);
-    if (i !== 0 || neg) out.push(`<text class="tick" x="${X(neg ? 0 : lo) - 8}" y="${Y(i)}" dy=".35em" text-anchor="end">${i === 0 ? (neg ? "0" : "") : i}</text>`);
+    out.push(`<text class="tick" x="${X(i)}" y="${Y(neg ? 0 : lo) + 16}" text-anchor="middle">${i === 0 && neg ? "" : i < 0 ? `−${-i}` : i}</text>`);
+    if (i !== 0 || neg) out.push(`<text class="tick" x="${X(neg ? 0 : lo) - 8}" y="${Y(i)}" dy=".35em" text-anchor="end">${i === 0 ? (neg ? "0" : "") : i < 0 ? `−${-i}` : i}</text>`);
   }
   out.push(`<line class="axis" x1="${X(lo)}" y1="${Y(neg ? 0 : lo)}" x2="${X(n) + 8}" y2="${Y(neg ? 0 : lo)}"/><line class="axis" x1="${X(neg ? 0 : lo)}" y1="${Y(lo)}" x2="${X(neg ? 0 : lo)}" y2="${Y(n) - 8}"/>`);
   out.push(`<text class="axis-name" x="${X(n) + 12}" y="${Y(neg ? 0 : lo)}" dy=".35em">x</text><text class="axis-name" x="${X(neg ? 0 : lo)}" y="${Y(n) - 12}" text-anchor="middle">y</text>`);
+  // Shapes on the grid: each a list of { x, y } corners, filled; the second one (an image) drawn lighter.
+  shapes.forEach((sh, k) => out.push(`<polygon class="grid-poly ${k ? "image" : ""}" points="${sh.map((p) => `${X(p.x)},${Y(p.y)}`).join(" ")}"/>`));
+  if (mirror) out.push(mirror.x !== undefined ? `<line class="mirror" x1="${X(mirror.x)}" y1="${Y(lo) + 6}" x2="${X(mirror.x)}" y2="${Y(n) - 6}"/>` : `<line class="mirror" x1="${X(lo) - 6}" y1="${Y(mirror.y)}" x2="${X(n) + 6}" y2="${Y(mirror.y)}"/>`);
   for (const [i, j] of sides) out.push(`<line class="side" x1="${X(points[i].x)}" y1="${Y(points[i].y)}" x2="${X(points[j].x)}" y2="${Y(points[j].y)}"/>`);
-  for (const p of points) out.push(`<circle class="pt" cx="${X(p.x)}" cy="${Y(p.y)}" r="5"/><text class="pt-label" x="${X(p.x) + 8}" y="${Y(p.y) - 8}">${p.label}</text>`);
+  // Labels sit up and to the right of their point, unless that would land on the axis numbers.
+  for (const p of points) {
+    const left = neg && p.x === -1;
+    const lx = left ? X(p.x) - 8 : X(p.x) + 8, ly = neg && p.y === -1 ? Y(p.y) + 18 : Y(p.y) - 8;
+    out.push(`<circle class="pt" cx="${X(p.x)}" cy="${Y(p.y)}" r="5"/><text class="pt-label" x="${lx}" y="${ly}" text-anchor="${left ? "end" : "start"}">${p.label}</text>`);
+  }
   return `<figure class="pic"><svg class="coord-grid" viewBox="0 0 ${W + 10} ${H}" role="img" aria-label="A coordinate grid with points ${points.map((p) => p.label).join(", ")} marked." style="max-width:340px">${out.join("")}</svg></figure>`;
+}
+
+/** A protractor laid on an angle. Both scales are drawn, as on a real one: the outer counts from the left, the inner
+    from the right. base says which side the first arm lies along. */
+function protractor({ deg, base = "right" }) {
+  const C = [160, 170], R = 140, r2 = 108;
+  const pt = (a, rad) => [C[0] + rad * Math.cos((a * Math.PI) / 180), C[1] - rad * Math.sin((a * Math.PI) / 180)];
+  const out = [`<path class="body" d="M${C[0] - R - 8} ${C[1]} A${R + 8} ${R + 8} 0 0 1 ${C[0] + R + 8} ${C[1]} Z"/>`];
+  for (let a = 0; a <= 180; a += 5) {
+    const big = a % 10 === 0;
+    const [x1, y1] = pt(a, R), [x2, y2] = pt(a, R - (big ? 12 : 7));
+    out.push(`<line class="tick" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`);
+    if (a % 20 === 0) {
+      const lift = a === 0 || a === 180 ? -9 : 0;
+      const [ox, oy0] = pt(a, R - 22), [ix, iy0] = pt(a, r2 - 20);
+      const oy = oy0 + lift, iy = iy0 + lift;
+      out.push(`<text class="outer" x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" dy=".35em" text-anchor="middle">${180 - a}</text>`);
+      out.push(`<text class="inner" x="${ix.toFixed(1)}" y="${iy.toFixed(1)}" dy=".35em" text-anchor="middle">${a}</text>`);
+    }
+  }
+  out.push(`<path class="inner-arc" d="M${C[0] - r2} ${C[1]} A${r2} ${r2} 0 0 1 ${C[0] + r2} ${C[1]}"/>`);
+  // The arms: one along the base line, one at the angle.
+  const startA = base === "right" ? 0 : 180, armA = base === "right" ? deg : 180 - deg;
+  const [bx, by] = pt(startA, R + 26), [ax, ay] = pt(armA, R + 26);
+  out.push(`<line class="arm" x1="${C[0]}" y1="${C[1]}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}"/><line class="arm" x1="${C[0]}" y1="${C[1]}" x2="${ax.toFixed(1)}" y2="${ay.toFixed(1)}"/>`);
+  out.push(`<circle class="pin" cx="${C[0]}" cy="${C[1]}" r="4"/>`);
+  return `<figure class="pic"><svg class="protractor" viewBox="-14 0 348 190" role="img" aria-label="A protractor on an angle. One arm lies along the ${base} side of the base line. The outer scale counts from the left, the inner scale from the right." style="max-width:380px">${out.join("")}</svg>
+    <figcaption>The outer numbers count from the left. The inner numbers count from the right.</figcaption></figure>`;
+}
+
+/** Angles meeting at a point: on a straight line ("line"), all the way round ("point"), or two crossing lines
+    ("cross"). angles go anticlockwise from the right; labels say what to write in each. */
+function angleSet({ type, angles, labels }) {
+  const C = [150, type === "line" ? 130 : 110], R = 100;
+  const at = (a, rad) => [C[0] + rad * Math.cos((a * Math.PI) / 180), C[1] - rad * Math.sin((a * Math.PI) / 180)];
+  const out = [];
+  let start = type === "line" ? 0 : 20;
+  const rays = [start];
+  angles.forEach((a) => { start += a; rays.push(start); });
+  if (type === "line") out.push(`<line class="arm" x1="${C[0] - R - 10}" y1="${C[1]}" x2="${C[0] + R + 10}" y2="${C[1]}"/>`);
+  if (type === "cross") { const [x1, y1] = at(rays[0], R), [x2, y2] = at(rays[0] + 180, R), [x3, y3] = at(rays[1], R), [x4, y4] = at(rays[1] + 180, R); out.push(`<line class="arm" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="arm" x1="${x3}" y1="${y3}" x2="${x4}" y2="${y4}"/>`); }
+  else rays.forEach((a) => { const [x, y] = at(a, R); out.push(`<line class="arm" x1="${C[0]}" y1="${C[1]}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`); });
+  let a0 = rays[0];
+  angles.forEach((a, i) => {
+    const mid = a0 + a / 2, rr = a < 30 ? 64 : 44;
+    const [x1, y1] = at(a0, 26), [x2, y2] = at(a0 + a, 26);
+    out.push(`<path class="arc" d="M${x1.toFixed(1)} ${y1.toFixed(1)} A26 26 0 ${a > 180 ? 1 : 0} 0 ${x2.toFixed(1)} ${y2.toFixed(1)}"/>`);
+    const [tx, ty] = at(mid, rr);
+    out.push(`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" dy=".35em" text-anchor="middle">${labels[i]}</text>`);
+    a0 += a;
+  });
+  out.push(`<circle class="pin" cx="${C[0]}" cy="${C[1]}" r="3.5"/>`);
+  const what = { line: "Angles on a straight line", point: "Angles around a point", cross: "Two straight lines crossing" }[type];
+  return `<figure class="pic"><svg class="angle-set" viewBox="0 0 300 ${type === "line" ? 150 : 220}" role="img" aria-label="${what}, labelled ${labels.join(", ")}." style="max-width:330px">${out.join("")}</svg><figcaption>Not drawn to scale.</figcaption></figure>`;
+}
+
+/** A polygon with a label at each corner (an angle or "?"). Drawn from its real corners, or not to scale. */
+function corners({ pts, labels, diagonal = false, scale = false }) {
+  const W = 260, H = 190;
+  const { pts: P2 } = fit(pts, W, H, 34);
+  const [cx, cy] = centre(P2);
+  const out = [`<polygon points="${P(P2)}"/>`];
+  if (diagonal) out.push(`<line class="diag" x1="${P2[0][0].toFixed(1)}" y1="${P2[0][1].toFixed(1)}" x2="${P2[2][0].toFixed(1)}" y2="${P2[2][1].toFixed(1)}"/>`);
+  P2.forEach(([x, y], i) => {
+    if (!labels[i]) return;
+    const dx = cx - x, dy = cy - y, len = Math.hypot(dx, dy) || 1;
+    out.push(`<text x="${(x + (dx / len) * 26).toFixed(1)}" y="${(y + (dy / len) * 26).toFixed(1)}" dy=".35em" text-anchor="middle">${labels[i]}</text>`);
+  });
+  return `<figure class="pic"><svg class="shape geo" viewBox="0 0 ${W} ${H}" role="img" aria-label="A shape with its angles labelled ${labels.filter(Boolean).join(", ")}." style="max-width:280px">${out.join("")}</svg>${scale ? "" : "<figcaption>Not drawn to scale.</figcaption>"}</figure>`;
+}
+
+/* Nets. Square nets are cells on a grid; the others are drawn from triangles and rectangles. */
+export const CUBE_NETS = {
+  cross: [[1, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2]],
+  t: [[0, 0], [1, 0], [2, 0], [1, 1], [1, 2], [1, 3]],
+  steps: [[0, 0], [0, 1], [1, 1], [1, 2], [2, 2], [2, 3]],
+  long: [[0, 0], [0, 1], [1, 1], [2, 1], [3, 1], [3, 2]],
+  zig: [[0, 0], [1, 0], [1, 1], [2, 1], [3, 1], [3, 2]].map(([c, r]) => [c, r]),
+};
+export const NOT_CUBE_NETS = {
+  row: [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0]].slice(0, 6),
+  block: [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]],
+  l5: [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [2, 3]],
+  plus5: [[1, 0], [0, 1], [1, 1], [2, 1], [1, 2], [1, 3]].map(([c, r], i) => (i === 5 ? [2, 2] : [c, r])),
+};
+function net({ cells, solid, small = false }) {
+  if (cells) {
+    const s = 26, cols = Math.max(...cells.map((c) => c[0])) + 1, rows = Math.max(...cells.map((c) => c[1])) + 1;
+    const W = cols * s + 8, H = rows * s + 8;
+    return `<figure class="pic"><svg class="net" viewBox="0 0 ${W} ${H}" role="img" aria-label="A net made of ${cells.length} squares." style="max-width:${small ? 120 : 200}px">${cells.map(([c, r]) => `<rect x="${4 + c * s}" y="${4 + r * s}" width="${s}" height="${s}"/>`).join("")}</svg></figure>`;
+  }
+  const shapes = {
+    "square-based pyramid": `<rect x="60" y="60" width="60" height="60"/><path d="M60 60 L90 12 L120 60 M120 60 L168 90 L120 120 M120 120 L90 168 L60 120 M60 120 L12 90 L60 60"/>`,
+    "triangular prism": `<rect x="10" y="60" width="50" height="60"/><rect x="60" y="60" width="50" height="60"/><rect x="110" y="60" width="50" height="60"/><path d="M60 60 L85 17 L110 60 M60 120 L85 163 L110 120"/>`,
+    "triangular-based pyramid": `<path d="M10 165 L170 165 L90 26 Z"/><path d="M50 95.5 L130 95.5 L90 165 Z"/>`,
+    cuboid: `<rect x="40" y="10" width="80" height="30"/><rect x="40" y="40" width="80" height="50"/><rect x="40" y="90" width="80" height="30"/><rect x="40" y="120" width="80" height="50"/><rect x="10" y="40" width="30" height="50"/><rect x="120" y="40" width="30" height="50"/>`,
+  };
+  return `<figure class="pic"><svg class="net" viewBox="0 0 180 182" role="img" aria-label="A net of a 3-D shape." style="max-width:${small ? 120 : 200}px">${shapes[solid]}</svg></figure>`;
+}
+
+/** A circle with one part picked out: radius, diameter or circumference, with an optional label. */
+function circleParts({ show, label = "" }) {
+  const C = [110, 100], R = 76;
+  const part = {
+    radius: `<line class="part" x1="${C[0]}" y1="${C[1]}" x2="${C[0] + R * Math.cos(-0.5)}" y2="${C[1] + R * Math.sin(-0.5)}"/>`,
+    diameter: `<line class="part" x1="${C[0] - R * Math.cos(0.35)}" y1="${C[1] + R * Math.sin(0.35)}" x2="${C[0] + R * Math.cos(0.35)}" y2="${C[1] - R * Math.sin(0.35)}"/>`,
+    circumference: `<circle class="part ring" cx="${C[0]}" cy="${C[1]}" r="${R}"/>`,
+  }[show];
+  const lx = { radius: C[0] + 44, diameter: C[0] + 6, circumference: C[0] + R + 8 }[show], ly = { radius: C[1] - 34, diameter: C[1] - 14, circumference: C[1] - R + 8 }[show];
+  return `<figure class="pic"><svg class="circle-parts" viewBox="0 0 240 200" role="img" aria-label="A circle with ${show === "circumference" ? "the edge" : "a line"} picked out${label ? `, labelled ${label}` : ""}." style="max-width:240px">
+      <circle class="disc" cx="${C[0]}" cy="${C[1]}" r="${R}"/><circle class="pin" cx="${C[0]}" cy="${C[1]}" r="3.5"/>${part}
+      ${label ? `<text x="${lx}" y="${ly}" text-anchor="${show === "circumference" ? "start" : "middle"}">${label}</text>` : ""}
+    </svg></figure>`;
 }

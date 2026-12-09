@@ -171,7 +171,7 @@ export function answerText(q, value) {
   if (q.input === "fraction") return fmtFrac(value);
   if (q.input === "time") return fmtTime(value, q.clock === "24" ? "24" : "12");
   if (q.input === "coord") return fmtCoord(value);
-  if (q.unit) return `${q.money ? "£" : ""}${q.money ? fmtMoney(value) : fmt(value)} ${q.unit}`;
+  if (q.unit) return `${q.money ? "£" : ""}${q.money ? fmtMoney(value) : fmt(value)}${q.unit === "°" ? "" : " "}${q.unit}`;
   if (q.input === "order") return value.map(fmt).join(", ");
   if (q.input === "choice") return q.options.find((o) => o.value === value)?.label ?? String(value);
   return q.money ? `£${fmtMoney(value)}` : q.percent ? `${fmt(value)}%` : fmt(value);
