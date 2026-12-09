@@ -2,6 +2,7 @@
    Each returns an SVG or HTML string with a text description for screen readers. */
 
 import { fmt } from "./engine.js";
+import { SHAPES, rotatePoints, centre, cornerAngles, sideLengths } from "./shapes.js";
 
 const PLACES = ["Millions", "Hundred thousands", "Ten thousands", "Thousands", "Hundreds", "Tens", "Ones"];
 // Wide charts use the short headings children see in school: M, HTh, TTh, Th, H, T, O.
@@ -29,6 +30,13 @@ export function picture(p) {
   if (p.kind === "cuboid") return cuboid(p);
   if (p.kind === "triangle" || p.kind === "parallelogram") return slanted(p);
   if (p.kind === "timetable") return timetable(p);
+  if (p.kind === "shape") return shape2d(p);
+  if (p.kind === "solid") return solid(p);
+  if (p.kind === "angle") return angle(p);
+  if (p.kind === "compass") return compass(p);
+  if (p.kind === "lines") return lines(p);
+  if (p.kind === "pattern") return pattern(p);
+  if (p.kind === "coord-grid") return coordGrid(p);
   return "";
 }
 
@@ -198,7 +206,8 @@ function clock({ h, m, roman = false }) {
   }).join("");
   const hourAngle = ((h % 12) + m / 60) * 30, minuteAngle = m * 6;
   const [hx, hy] = at(hourAngle, 48), [mx, my] = at(minuteAngle, 74);
-  const label = `An analogue clock${roman ? " with Roman numerals" : ""}. The short hour hand and the long minute hand show a time.`;
+  const where = (angle) => { const n = Math.round(angle / 30) % 12 || 12; const exact = Math.abs(angle / 30 - Math.round(angle / 30)) < 0.05; return `${exact ? "at" : "near"} the ${n}`; };
+  const label = `An analogue clock${roman ? " with Roman numerals" : ""}. The short hour hand is ${where(hourAngle)} and the long minute hand points ${where(minuteAngle).replace("near", "between marks near")}.`;
   return `<figure class="pic"><svg class="clock" viewBox="0 0 200 200" role="img" aria-label="${label}" style="max-width:220px">
       <circle class="face" cx="${C}" cy="${C}" r="${R + 4}"/>
       <g class="ticks">${ticks}</g>${numbers}
@@ -347,4 +356,141 @@ function timetable({ stops, times }) {
       <thead><tr><th scope="col">Stop</th>${times.map((_, i) => `<th scope="col">Bus ${i + 1}</th>`).join("")}</tr></thead>
       <tbody>${stops.map((stop, r) => `<tr><th scope="row">${stop}</th>${times.map((col) => `<td>${t(col[r])}</td>`).join("")}</tr>`).join("")}</tbody>
     </table></figure>`;
+}
+
+/* ---------- Shape and angles ---------- */
+
+/** Fit a list of points into a box, keeping its shape. */
+function fit(pts, W, H, pad = 14) {
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const k = Math.min((W - pad * 2) / (x1 - x0 || 1), (H - pad * 2) / (y1 - y0 || 1));
+  const ox = (W - (x1 - x0) * k) / 2 - x0 * k, oy = (H - (y1 - y0) * k) / 2 - y0 * k;
+  return { pts: pts.map(([x, y]) => [ox + x * k, oy + y * k]), k, ox, oy };
+}
+const P = (pts) => pts.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ");
+
+/** A 2-D shape, turned to any angle, with right-angle marks, equal-side ticks or a dashed line if asked for. */
+function shape2d({ name, rotate = 0, marks = false, ticks = false, line = null, label }) {
+  const W = 200, H = 160;
+  if (name === "circle" || name === "semicircle") {
+    const shapeSvg = name === "circle" ? `<circle cx="100" cy="80" r="62"/>` : `<path d="M30 110 A70 70 0 0 1 170 110 Z" transform="rotate(${rotate} 100 80)"/>`;
+    return `<figure class="pic"><svg class="shape geo" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label ?? `A ${name}.`}" style="max-width:220px">${shapeSvg}</svg></figure>`;
+  }
+  const raw = rotatePoints(SHAPES[name], rotate);
+  const { pts, k, ox, oy } = fit(line === null ? raw : raw, W, H, 22);
+  const out = [`<polygon points="${P(pts)}"/>`];
+  if (marks) cornerAngles(pts).forEach((a, i) => {
+    if (Math.abs(a - 90) > 0.5) return;
+    const p = pts[i], a1 = pts[(i + pts.length - 1) % pts.length], b1 = pts[(i + 1) % pts.length];
+    const u = [(a1[0] - p[0]) / Math.hypot(a1[0] - p[0], a1[1] - p[1]) * 12, (a1[1] - p[1]) / Math.hypot(a1[0] - p[0], a1[1] - p[1]) * 12];
+    const v = [(b1[0] - p[0]) / Math.hypot(b1[0] - p[0], b1[1] - p[1]) * 12, (b1[1] - p[1]) / Math.hypot(b1[0] - p[0], b1[1] - p[1]) * 12];
+    out.push(`<path class="mark" d="M${(p[0] + u[0]).toFixed(1)} ${(p[1] + u[1]).toFixed(1)} L${(p[0] + u[0] + v[0]).toFixed(1)} ${(p[1] + u[1] + v[1]).toFixed(1)} L${(p[0] + v[0]).toFixed(1)} ${(p[1] + v[1]).toFixed(1)}"/>`);
+  });
+  if (ticks) {
+    // Equal sides get the same number of small ticks across their middles.
+    const lens = sideLengths(pts);
+    const groups = [];
+    lens.forEach((l, i) => { const g = groups.find((x) => Math.abs(x.len - l) < 0.5); g ? g.sides.push(i) : groups.push({ len: l, sides: [i] }); });
+    groups.filter((g) => g.sides.length > 1).forEach((g, gi) => g.sides.forEach((i) => {
+      const a = pts[i], b = pts[(i + 1) % pts.length], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], nrm = [-t[1], t[0]];
+      for (let j = 0; j <= gi; j++) {
+        const off = (j - gi / 2) * 6, c = [m[0] + t[0] * off, m[1] + t[1] * off];
+        out.push(`<line class="mark" x1="${(c[0] - nrm[0] * 7).toFixed(1)}" y1="${(c[1] - nrm[1] * 7).toFixed(1)}" x2="${(c[0] + nrm[0] * 7).toFixed(1)}" y2="${(c[1] + nrm[1] * 7).toFixed(1)}"/>`);
+      }
+    }));
+  }
+  if (line !== null) {
+    const [cx, cy] = centre(pts), a = (line * Math.PI) / 180, r = 110;
+    out.push(`<line class="mirror" x1="${(cx - Math.cos(a) * r).toFixed(1)}" y1="${(cy - Math.sin(a) * r).toFixed(1)}" x2="${(cx + Math.cos(a) * r).toFixed(1)}" y2="${(cy + Math.sin(a) * r).toFixed(1)}"/>`);
+  }
+  return `<figure class="pic"><svg class="shape geo" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label ?? `A shape with ${SHAPES[name].length} straight sides.`}" style="max-width:220px">${out.join("")}</svg></figure>`;
+}
+
+/** 3-D shapes, drawn with hidden edges dashed. turned shows a shape the "other" way up. */
+function solid({ name, turned = false }) {
+  const d = {
+    cube: `<path d="M30 50 h60 v60 h-60 Z"/><path d="M30 50 l25 -25 h60 l-25 25"/><path d="M90 110 l25 -25 v-60"/><path class="hidden" d="M30 110 l25 -25 h60 M55 85 v-60"/>`,
+    cuboid: `<path d="M20 55 h90 v50 h-90 Z"/><path d="M20 55 l25 -22 h90 l-25 22"/><path d="M110 105 l25 -22 v-50"/><path class="hidden" d="M20 105 l25 -22 h90 M45 83 v-50"/>`,
+    "square-based pyramid": `<path d="M25 100 L95 100 L120 80 L70 15 Z"/><path d="M25 100 L70 15 L95 100"/><path class="hidden" d="M25 100 L50 80 L120 80 M50 80 L70 15"/>`,
+    "triangular prism": turned ? `<path d="M40 105 L70 55 L100 105 Z"/><path d="M70 55 L95 20 M100 105 L125 70 L95 20"/><path class="hidden" d="M40 105 L65 70 L125 70 M65 70 L95 20"/>`
+      : `<path d="M20 100 L45 60 L70 100 Z"/><path d="M45 60 L115 60 L140 100 L70 100"/><path class="hidden" d="M20 100 L90 100 M90 100 L115 60"/>`,
+    "triangular-based pyramid": `<path d="M25 100 L110 100 L70 20 Z"/><path d="M110 100 L70 20"/><path class="hidden" d="M25 100 L80 78 L110 100 M80 78 L70 20"/>`,
+    cylinder: turned ? `<ellipse cx="30" cy="65" rx="14" ry="32"/><path d="M30 33 H110 M30 97 H110"/><path d="M110 33 A14 32 0 0 1 110 97"/><path class="hidden" d="M110 33 A14 32 0 0 0 110 97"/>`
+      : `<ellipse cx="70" cy="25" rx="38" ry="12"/><path d="M32 25 V100 M108 25 V100"/><path d="M32 100 A38 12 0 0 0 108 100"/><path class="hidden" d="M32 100 A38 12 0 0 1 108 100"/>`,
+    cone: turned ? `<ellipse cx="70" cy="25" rx="40" ry="12"/><path d="M30 25 L70 108 L110 25"/>`
+      : `<path d="M30 98 L70 15 L110 98"/><path d="M30 98 A40 12 0 0 0 110 98"/><path class="hidden" d="M30 98 A40 12 0 0 1 110 98"/>`,
+    sphere: `<circle cx="70" cy="62" r="46"/><path d="M24 62 A46 13 0 0 0 116 62"/><path class="hidden" d="M24 62 A46 13 0 0 1 116 62"/>`,
+  }[name];
+  return `<figure class="pic"><svg class="solid" viewBox="0 0 150 120" role="img" aria-label="A 3-D shape${turned ? ", turned round" : ""}. Dashed lines are edges at the back." style="max-width:200px">${d}</svg></figure>`;
+}
+
+/** An angle: two arms from a point, with an arc (or a square for a right angle). rotate turns the whole angle. */
+function angle({ deg, rotate = 0, small = false }) {
+  const C = [90, 90], R = 70;
+  const a1 = (-rotate * Math.PI) / 180, a2 = (-(rotate + deg) * Math.PI) / 180;
+  const end = (a) => [C[0] + R * Math.cos(a), C[1] + R * Math.sin(a)];
+  const [e1, e2] = [end(a1), end(a2)];
+  const arcR = 22;
+  const mark = Math.abs(deg - 90) < 0.01
+    ? (() => { const u = [Math.cos(a1) * 14, Math.sin(a1) * 14], v = [Math.cos(a2) * 14, Math.sin(a2) * 14]; return `<path class="mark" d="M${C[0] + u[0]} ${C[1] + u[1]} L${C[0] + u[0] + v[0]} ${C[1] + u[1] + v[1]} L${C[0] + v[0]} ${C[1] + v[1]}"/>`; })()
+    : `<path class="arc" d="M${(C[0] + arcR * Math.cos(a1)).toFixed(1)} ${(C[1] + arcR * Math.sin(a1)).toFixed(1)} A${arcR} ${arcR} 0 ${deg > 180 ? 1 : 0} 0 ${(C[0] + arcR * Math.cos(a2)).toFixed(1)} ${(C[1] + arcR * Math.sin(a2)).toFixed(1)}"/>`;
+  return `<figure class="pic"><svg class="angle" viewBox="0 0 180 180" role="img" aria-label="An angle between two straight lines." style="max-width:${small ? 130 : 190}px">
+      <path class="arm" d="M${e1[0].toFixed(1)} ${e1[1].toFixed(1)} L${C[0]} ${C[1]} L${e2[0].toFixed(1)} ${e2[1].toFixed(1)}"/>${mark}<circle class="pin" cx="${C[0]}" cy="${C[1]}" r="3.5"/>
+    </svg></figure>`;
+}
+
+/** A compass with an arrow showing which way someone is facing. */
+function compass({ facing }) {
+  const dir = { N: 0, E: 90, S: 180, W: 270 }[facing];
+  return `<figure class="pic"><svg class="compass" viewBox="0 0 180 180" role="img" aria-label="A compass. The arrow points ${{ N: "north", E: "east", S: "south", W: "west" }[facing]}." style="max-width:180px">
+      <circle cx="90" cy="90" r="62"/>
+      <text x="90" y="16" text-anchor="middle">N</text><text x="170" y="95" text-anchor="middle">E</text><text x="90" y="176" text-anchor="middle">S</text><text x="10" y="95" text-anchor="middle">W</text>
+      <g transform="rotate(${dir} 90 90)"><path class="needle" d="M90 90 V40"/><path class="head" d="M80 50 L90 32 L100 50 Z"/></g><circle class="pin" cx="90" cy="90" r="5"/>
+    </svg></figure>`;
+}
+
+/** Lines: one line (horizontal, vertical or slanted) or a pair (parallel, perpendicular or neither), turned. */
+function lines({ show: kind, rotate = 0 }) {
+  const seg = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  const body = {
+    horizontal: seg(30, 90, 170, 90), vertical: seg(100, 20, 100, 160), slanted: seg(40, 140, 160, 40),
+    parallel: seg(30, 60, 170, 60) + seg(30, 120, 170, 120),
+    perpendicular: seg(30, 110, 170, 110) + seg(90, 30, 90, 110),
+    neither: seg(30, 120, 170, 120) + seg(50, 40, 150, 100),
+  }[kind];
+  const turn = ["horizontal", "vertical", "slanted"].includes(kind) ? 0 : rotate;
+  return `<figure class="pic"><svg class="lines" viewBox="0 0 200 180" role="img" aria-label="${["horizontal", "vertical", "slanted"].includes(kind) ? "A straight line." : "Two straight lines."}" style="max-width:200px"><g transform="rotate(${turn} 100 90)">${body}</g></svg></figure>`;
+}
+
+/** A grid pattern with shaded squares and a dashed mirror line down (v) or across (h) the middle. */
+function pattern({ cols, rows, cells, mirror, small = false }) {
+  const s = 22, pad = 4, W = cols * s + pad * 2, H = rows * s + pad * 2;
+  const grid = [];
+  for (let c = 0; c <= cols; c++) grid.push(`<line x1="${pad + c * s}" y1="${pad}" x2="${pad + c * s}" y2="${pad + rows * s}"/>`);
+  for (let r = 0; r <= rows; r++) grid.push(`<line x1="${pad}" y1="${pad + r * s}" x2="${pad + cols * s}" y2="${pad + r * s}"/>`);
+  const filled = cells.map(([c, r]) => `<rect x="${pad + c * s}" y="${pad + r * s}" width="${s}" height="${s}"/>`).join("");
+  const m = mirror === "v" ? `<line class="mirror" x1="${pad + (cols / 2) * s}" y1="0" x2="${pad + (cols / 2) * s}" y2="${H}"/>` : `<line class="mirror" x1="0" y1="${pad + (rows / 2) * s}" x2="${W}" y2="${pad + (rows / 2) * s}"/>`;
+  return `<figure class="pic"><svg class="grid-shape" viewBox="0 0 ${W} ${H}" role="img" aria-label="A pattern of shaded squares on a grid, with a dashed mirror line ${mirror === "v" ? "down" : "across"} the middle." style="max-width:${small ? 130 : Math.min(W * 1.4, 300)}px">
+      <g class="grid">${grid.join("")}</g><g class="cells">${filled}</g>${m}
+    </svg></figure>`;
+}
+
+/** A first-quadrant grid (or all four quadrants with neg) with labelled points, and optional sides joining them. */
+function coordGrid({ n = 8, points = [], sides = [], neg = false }) {
+  const s = 26, lo = neg ? -n : 0, span = n - lo, pad = 32;
+  const W = span * s + pad * 2, H = W;
+  const X = (x) => pad + (x - lo) * s, Y = (y) => H - pad - (y - lo) * s;
+  const out = [];
+  for (let i = lo; i <= n; i++) {
+    out.push(`<line class="g" x1="${X(i)}" y1="${Y(lo)}" x2="${X(i)}" y2="${Y(n)}"/><line class="g" x1="${X(lo)}" y1="${Y(i)}" x2="${X(n)}" y2="${Y(i)}"/>`);
+    out.push(`<text class="tick" x="${X(i)}" y="${Y(neg ? 0 : lo) + 16}" text-anchor="middle">${i === 0 && neg ? "" : i}</text>`);
+    if (i !== 0 || neg) out.push(`<text class="tick" x="${X(neg ? 0 : lo) - 8}" y="${Y(i)}" dy=".35em" text-anchor="end">${i === 0 ? (neg ? "0" : "") : i}</text>`);
+  }
+  out.push(`<line class="axis" x1="${X(lo)}" y1="${Y(neg ? 0 : lo)}" x2="${X(n) + 8}" y2="${Y(neg ? 0 : lo)}"/><line class="axis" x1="${X(neg ? 0 : lo)}" y1="${Y(lo)}" x2="${X(neg ? 0 : lo)}" y2="${Y(n) - 8}"/>`);
+  out.push(`<text class="axis-name" x="${X(n) + 12}" y="${Y(neg ? 0 : lo)}" dy=".35em">x</text><text class="axis-name" x="${X(neg ? 0 : lo)}" y="${Y(n) - 12}" text-anchor="middle">y</text>`);
+  for (const [i, j] of sides) out.push(`<line class="side" x1="${X(points[i].x)}" y1="${Y(points[i].y)}" x2="${X(points[j].x)}" y2="${Y(points[j].y)}"/>`);
+  for (const p of points) out.push(`<circle class="pt" cx="${X(p.x)}" cy="${Y(p.y)}" r="5"/><text class="pt-label" x="${X(p.x) + 8}" y="${Y(p.y) - 8}">${p.label}</text>`);
+  return `<figure class="pic"><svg class="coord-grid" viewBox="0 0 ${W + 10} ${H}" role="img" aria-label="A coordinate grid with points ${points.map((p) => p.label).join(", ")} marked." style="max-width:340px">${out.join("")}</svg></figure>`;
 }
