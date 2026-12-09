@@ -1,0 +1,73 @@
+/* Players: a name, a year group and an avatar, kept only in this browser. No accounts, no surnames, no photos. */
+
+import { YEARS } from "./curriculum.js";
+
+export const AVATARS = [
+  { id: "fox", name: "Fox", colour: "#FF7A1A", on: "#1B1A33" },
+  { id: "owl", name: "Owl", colour: "#2459E0", on: "#FFFFFF" },
+  { id: "rocket", name: "Rocket", colour: "#00B3A4", on: "#1B1A33" },
+  { id: "cat", name: "Cat", colour: "#FF4D6D", on: "#1B1A33" },
+  { id: "bear", name: "Bear", colour: "#FFC21A", on: "#1B1A33" },
+  { id: "whale", name: "Whale", colour: "#6A3DF0", on: "#FFFFFF" },
+  { id: "robot", name: "Robot", colour: "#2DBE60", on: "#1B1A33" },
+  { id: "dino", name: "Dino", colour: "#E83FB8", on: "#1B1A33" },
+];
+
+export const MAX_PLAYERS = 40;   // enough for a class sharing a set of tablets
+export const MAX_NAME = 20;
+
+export const avatar = (id) => AVATARS.find((a) => a.id === id) ?? AVATARS[0];
+
+/** Tidy a typed name: trim, squash spaces, cap the length. Returns "" if nothing usable is left. */
+export function cleanName(raw) {
+  return String(raw ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_NAME).trim();
+}
+
+/** Check a new or edited player. Returns a friendly message, or "" if it's fine. */
+export function problemWith({ name, year, avatarId }, players, editingId = null) {
+  const clean = cleanName(name);
+  if (!clean) return "Type a name first.";
+  if (players.some((p) => p.id !== editingId && p.name.toLowerCase() === clean.toLowerCase())) {
+    return `There's already a player called ${clean}. Try adding an initial.`;
+  }
+  if (!YEARS.includes(year)) return "Pick a year group.";
+  if (!AVATARS.some((a) => a.id === avatarId)) return "Pick a picture.";
+  if (!editingId && players.length >= MAX_PLAYERS) return `Mathling can keep up to ${MAX_PLAYERS} players on one device.`;
+  return "";
+}
+
+export function makePlayers(store, newId = () => Math.random().toString(36).slice(2, 10)) {
+  const all = () => store.get("players", []);
+  const save = (list) => store.set("players", list);
+
+  return {
+    all,
+    get: (id) => all().find((p) => p.id === id) ?? null,
+    current() {
+      const id = store.get("current", null);
+      return all().find((p) => p.id === id) ?? null;
+    },
+    choose(id) { store.set("current", id); },
+    add({ name, year, avatarId }) {
+      const list = all();
+      const problem = problemWith({ name, year, avatarId }, list);
+      if (problem) return { problem };
+      const player = { id: newId(), name: cleanName(name), year, avatar: avatarId, created: new Date().toISOString().slice(0, 10) };
+      save([...list, player]);
+      return { player };
+    },
+    update(id, { name, year, avatarId }) {
+      const list = all();
+      const problem = problemWith({ name, year, avatarId }, list, id);
+      if (problem) return { problem };
+      const next = list.map((p) => (p.id === id ? { ...p, name: cleanName(name), year, avatar: avatarId } : p));
+      save(next);
+      return { player: next.find((p) => p.id === id) };
+    },
+    remove(id) {
+      save(all().filter((p) => p.id !== id));
+      store.remove(`progress:${id}`);
+      if (store.get("current", null) === id) store.remove("current");
+    },
+  };
+}

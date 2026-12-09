@@ -1,2 +1,153 @@
-# mathling
-Maths practice for Years 3 to 6 that explains every mistake. Built to follow the National Curriculum in England.
+# Mathling
+
+**Maths practice for Years 3 to 6 that explains every mistake.**
+
+[![Checks](https://github.com/ShazMoghaddam/mathling/actions/workflows/checks.yml/badge.svg)](https://github.com/ShazMoghaddam/mathling/actions/workflows/checks.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-4B3BFF.svg)](LICENSE)
+![No dependencies](https://img.shields.io/badge/dependencies-none-2DBE60.svg)
+
+**[Open Mathling](https://shazmoghaddam.github.io/mathling/)**
+
+Mathling is a free web app for practising Key Stage 2 maths, built to follow the National Curriculum in England. Short
+daily sessions mix the skills a child is working on with ones that need another look. When an answer isn't right,
+Mathling doesn't just show the right one. It explains the mistake the child actually made, gives a hint and another
+go, then walks through the method.
+
+It runs in any browser on a phone, tablet, laptop or desktop. No app to install, no account, no adverts, and nothing
+leaves the device.
+
+> **Mathling is being built in stages.** v0.1.0 is the foundation: players, the skill map, the grown-up corner, offline
+> play and the design. Practice questions arrive with the maths engine in the next release. See the [roadmap](#roadmap).
+
+## How it helps children learn
+
+| When the answer is... | Mathling shows |
+|---|---|
+| **Right** | One short line on why it's right, so a lucky guess still teaches the method. A **How?** link opens the full working. |
+| **Not yet** | What went wrong ("you counted each step as 10"), a hint and another go. Then the worked method, one step at a time, and a similar question a little later. |
+| **Times tables drills** | A right answer moves straight on, to keep the rhythm. A wrong one still gets help. |
+
+There are no red crosses, no lives to lose and no failure screens. Wrong answers are shown in amber as **Not yet**,
+because a mistake is part of learning. Timers and leaderboards are never part of normal practice.
+
+## Who it's for
+
+- **Children** in Years 3 to 6, each with their own player: a first name, a year group and a picture. No surnames,
+  photos or email addresses.
+- **Parents and carers**, who can see in the grown-up corner which skills are going well and which need a bit more
+  practice.
+- **Teachers**: one device can hold up to 40 players, so a class can share a set of tablets.
+
+## What it covers
+
+The skill map follows the headings in the DfE's programmes of study. Each year group gets its own skills, so Year 6 is
+never just Year 3 with bigger numbers.
+
+| Strand | Year 3 | Year 4 | Year 5 | Year 6 | Programme of study heading |
+|---|:-:|:-:|:-:|:-:|---|
+| Place value | Yes | Yes | Yes | Yes | Number and place value |
+| Add and subtract | Yes | Yes | Yes | Yes | Addition and subtraction |
+| Multiply and divide | Yes | Yes | Yes | Yes | Multiplication and division |
+| Fractions | Fractions | + decimals | + percentages | + percentages | Fractions (including decimals and percentages) |
+| Measurement | Yes | Yes | Yes | Yes | Measurement |
+| Shape and angles | Yes | Yes | Yes | Yes | Properties of shapes; position and direction (from Year 4) |
+| Statistics | Yes | Yes | Yes | Yes | Statistics |
+| Ratio and algebra | | | | Yes | Ratio and proportion; algebra |
+| Problem solving | Yes | Yes | Yes | Yes | Multi-step questions across every strand |
+
+Skills that the DfE's guidance marks as **ready-to-progress criteria** (the core ideas a child needs before moving on
+to the next year) will get extra weight in practice.
+
+## Built to follow the National Curriculum in England
+
+- [Mathematics programmes of study: key stages 1 and 2](https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study) (DfE, statutory)
+- [Mathematics guidance: key stages 1 and 2](https://www.gov.uk/government/publications/teaching-mathematics-in-primary-schools), with the ready-to-progress criteria (DfE, non-statutory, 2020)
+- [NCETM](https://www.ncetm.org.uk/), the National Centre for Excellence in the Teaching of Mathematics
+
+Mathling is an independent project. It follows these documents but hasn't been reviewed or endorsed by the DfE or the
+NCETM.
+
+## How the maths is checked
+
+A maths app is only useful if every answer is right, so the checking is built in rather than added on.
+
+- **Every question is made by code**, not typed by hand, so an answer can't be mistyped.
+- **The tests work every answer out again a second, separate way**, across thousands of generated questions, before
+  anything can be merged.
+- **Every wrong option comes from a real mistake**, such as forgetting to exchange or reading a scale in the wrong
+  steps, and each one has its own explanation.
+- **Methods match what primary schools in England teach**, such as column methods, number lines and bar models.
+
+These checks arrive with the maths engine in v0.2.0. Spotted something wrong? [Open a maths check](https://github.com/ShazMoghaddam/mathling/issues/new?template=maths-check.yml).
+
+## Privacy
+
+- No accounts, no sign-in, no adverts, no cookies, no analytics and no tracking of any kind.
+- Players and progress are saved in the browser's own storage on that device, and nowhere else. Nothing is sent to a
+  server, because there isn't one.
+- The fonts and icons are served from this site, so no third party sees a visit.
+- Removing a player in the grown-up corner deletes their progress from the device straight away.
+
+## The grown-up corner
+
+Open it from the lock button and answer a quick times-tables question, like 7 × 8. That's a speed bump to keep younger
+children out, not a password: there's nothing secret behind it. Inside you can add, edit and remove players, change a
+year group, and switch the read-aloud button, sound and the dark look on or off.
+
+## Accessibility
+
+- Lexend, a typeface designed to make reading easier, so the words never get in the way of the maths
+- Every colour pairing passes WCAG AA contrast, and the tests check it
+- Large buttons (at least 44 px), full keyboard support and visible focus rings
+- A read-aloud button for each question (with the maths engine)
+- Works on any screen size, and respects the device's reduced-motion setting
+- Works offline once it has loaded, and can be added to a home screen like an app
+
+## Run it yourself
+
+Mathling is plain HTML, CSS and JavaScript with no build step and no dependencies. On a Mac:
+
+```bash
+git clone https://github.com/ShazMoghaddam/mathling.git
+cd mathling
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000. To run the tests (Node 22 or later):
+
+```bash
+npm test
+```
+
+## Project layout
+
+```
+index.html                 the page, with its icons and avatars
+assets/styles.css          the Bright day design, light and dark
+assets/js/app.js           the screens: players, home, skill map, grown-up corner
+assets/js/players.js       adding, editing and removing players
+assets/js/curriculum.js    the strands for each year, mapped to the programmes of study
+assets/js/store.js         saving to this browser only
+sw.js                      keeps a copy of the app for offline play
+manifest.webmanifest       lets phones add Mathling to the home screen
+tests/                     players, curriculum map, colour contrast and release checks
+```
+
+## Roadmap
+
+| Version | What arrives |
+|---|---|
+| **v0.1.0** | The foundation: players, skill map, grown-up corner, offline play, design (this release) |
+| v0.2.0 | The maths engine: generated questions, the number pad, feedback with hints, retries and worked methods |
+| v0.3.0 | Place value, and addition and subtraction, for Years 3 to 6, then play-tested before the rest |
+| v0.4.0 onwards | Multiplication and division with times tables, fractions, decimals and percentages, measurement, shape and angles, statistics, ratio and algebra, problem solving |
+| v1.0.0 | Today's practice, progress in the grown-up corner, an accessibility audit, banner and launch |
+
+## Licence
+
+The code is [MIT licensed](LICENSE). The Lexend font is under the [SIL Open Font License](assets/fonts/LICENSE.txt).
+
+---
+
+Created by **Shaz Moghaddam** · London
+[Website](https://shazmoghaddam.github.io) · [LinkedIn](https://www.linkedin.com/in/shazmoghaddam)

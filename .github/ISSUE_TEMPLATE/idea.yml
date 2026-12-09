@@ -1,0 +1,17 @@
+name: Idea
+description: Suggest a skill, a kind of question or an improvement
+title: "[Idea] "
+labels: ["idea"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      placeholder: e.g. Practice for reading the time to the nearest minute in Year 4.
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: I'm a
+      options: ["Parent or carer", "Teacher or teaching assistant", "Developer", "Other"]
