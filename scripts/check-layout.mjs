@@ -189,6 +189,7 @@ for (const [width, height] of SIZES) {
         }
       }
       if (q.input === "number") { await page.fill("#answer", String(q.answer).replace("-", "−")); await check(page, `${where} (answer typed)`); }
+      if (q.form && q.start) { await answer(q.start); await check(page, `${where} (nearly there)`); }
       await answer(q.answer);
       await page.click(".reveal summary");
       await check(page, `${where} (right, with How?)`);

@@ -12,23 +12,23 @@ import { NAMES } from "./add-subtract.js";
 
 /** A fraction as text: 3⁄4. The app draws it stacked. */
 export const f = (n, d) => `${n}⁄${d}`;
-const round = (x) => Math.round(x * 1e9) / 1e9;
+export const round = (x) => Math.round(x * 1e9) / 1e9;
 /** The name of the parts: quarters, sixths, ninths. */
-const parts = (d) => fracWords(2, d).replace(/^2 /, "");
+export const parts = (d) => fracWords(2, d).replace(/^2 /, "");
 
 /** Drop fraction slips worth the same as the answer or as each other, or that make no sense. */
-function tidyFrac(mistakes, answer) {
+export function tidyFrac(mistakes, answer) {
   return mistakes
     .filter((m) => m.answer.d > 0 && m.answer.n >= 0 && !sameValue(m.answer, answer))
     .filter((m, i, all) => all.findIndex((x) => sameValue(x.answer, m.answer)) === i);
 }
 /** Drop number slips equal to the answer or each other. */
-function tidy(mistakes, answer) {
+export function tidy(mistakes, answer) {
   return mistakes
     .filter((m) => Number.isFinite(m.answer) && m.answer >= 0 && round(m.answer) !== round(answer))
     .filter((m, i, all) => all.findIndex((x) => round(x.answer) === round(m.answer)) === i);
 }
-const twoNames = (pick) => { const a = pick(NAMES); return [a, pick(NAMES.filter((n) => n !== a))]; };
+export const twoNames = (pick) => { const a = pick(NAMES); return [a, pick(NAMES.filter((n) => n !== a))]; };
 
 const UPSIDE_DOWN = { key: "upside-down", label: "Writes a fraction upside down" };
 const ADDED_BOTTOMS = { key: "added-denominators", label: "Adds (or takes away) the bottom numbers when adding fractions" };

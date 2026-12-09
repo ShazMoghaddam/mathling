@@ -1,5 +1,38 @@
 # Changelog
 
+## v0.8.0 (2026-12-09)
+
+**Fractions, decimals and percentages for Years 5 and 6: 24 skills**, each quoting its statement from the DfE
+programmes of study word for word, with ready-to-progress codes (5F–2, 5F–3, 6F–1, 6F–2, 6F–3) where they clearly
+apply. The Fractions strand is now complete for Years 3 to 6, and Mathling has 114 skills.
+
+- **Year 5:** comparing fractions with related bottom numbers; equivalent fractions including tenths and hundredths;
+  mixed numbers and improper fractions, both ways; adding and taking away fractions with related bottom numbers;
+  multiplying fractions and mixed numbers by whole numbers; decimals as fractions; thousandths; rounding to a whole
+  number or 1 decimal place; ordering decimals with up to 3 places; problems with up to 3 decimal places; per cent as
+  parts per hundred; percentage equivalents of halves, quarters, fifths, tenths, twentieths, twenty-fifths and fiftieths.
+- **Year 6:** simplifying fractions; common denominators; comparing fractions bigger than 1; adding and taking away
+  any fractions and mixed numbers; multiplying two fractions; dividing a fraction by a whole number; fractions as
+  division and as decimals (3⁄8 = 0.375); place value to 3 decimal places with × and ÷ by 10, 100 and 1,000;
+  multiplying decimals by whole numbers; division with decimal answers; rounding to the accuracy asked for; moving
+  between fractions, decimals and percentages.
+- **Nearly there.** When a question asks for a particular form (the simplest form, a mixed number or an improper
+  fraction), the right amount in another form isn't marked wrong. The child sees "Nearly there" with a nudge, and it
+  doesn't use up a try. Typing the question's own fraction straight back gets its own hint.
+- **A % sign** beside the answer box for percentage answers, like the £ for money.
+- **Fraction bars line up two different bottom numbers**, to show finding a common denominator.
+- **Every fraction name is said properly**, including "twenty-fourths", "fortieths" and "thousandths".
+- **A new README section, "Decisions, and why"**, explaining the choices behind how Mathling marks and teaches, from
+  "Not yet" instead of red crosses to marking fractions by value.
+- **New slips spotted and explained**, including comparing fractions by their top numbers, adding the whole number to
+  the top when changing a mixed number, multiplying the top and bottom by the whole number, thinking 0.405 is bigger
+  than 0.5, writing 3 r 2 as 3.2, writing 1⁄4 as 14%, and dividing only the top when simplifying.
+- Percentages of amounts (15% of 60) are left for the Ratio and algebra strand, where the curriculum puts them.
+- **Fixed:** in the worked method, a step containing a fraction could be split across the step's number column. Each
+  step's text now stays together. This affected some Year 3 and 4 fraction explanations too.
+- **Fixed:** on very narrow phones (320 px), the longer strand name "Fractions, decimals, %" could overflow its button.
+- 167 tests, with every new skill checked over 3,000 questions against a second, separate working-out.
+
 ## v0.7.0 (2026-12-09)
 
 **Fractions and decimals for Years 3 and 4: 18 skills**, each quoting its statement from the DfE programmes of study

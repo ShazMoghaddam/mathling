@@ -1,6 +1,6 @@
 {
   "name": "mathling",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "description": "Maths practice for Years 3 to 6 that explains every mistake. Built to follow the National Curriculum in England.",
   "type": "module",
