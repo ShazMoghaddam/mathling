@@ -16,9 +16,9 @@ go, then walks through the method.
 It runs in any browser on a phone, tablet, laptop or desktop. No app to install, no account, no adverts, and nothing
 leaves the device.
 
-> **Mathling is being built in stages.** v0.7.0 has place value, addition and subtraction, and multiplication and
-> division for Years 3 to 6, a Times tables screen, and fractions and decimals for Years 3 and 4: 90 skills. The other
-> strands arrive one by one. See the [roadmap](#roadmap) and [everything covered so far](docs/skills.md).
+> **Mathling is being built in stages.** v0.8.0 has place value, addition and subtraction, multiplication and division,
+> and fractions, decimals and percentages for Years 3 to 6, with a Times tables screen: 114 skills. The other strands
+> arrive one by one. See the [roadmap](#roadmap) and [everything covered so far](docs/skills.md).
 
 ## How it helps children learn
 
@@ -111,6 +111,30 @@ A card on the home screen opens the Times tables screen.
 - **The streak** counts days in a row with a finished session. Missing a day starts it again, but never touches
   progress.
 
+## Decisions, and why
+
+Some choices shape how Mathling feels to use. Here's each one and the reasoning behind it, so parents, teachers and
+contributors know it's deliberate.
+
+| Decision | Why |
+|---|---|
+| **No red crosses, lives or failure screens.** A wrong answer is "Not yet", in amber. | Children who are afraid of being wrong stop trying. A mistake is information: it shows what to practise next. |
+| **Every answer comes with a reason**, right or wrong. | A right guess still needs the method, and a wrong answer needs more than "try again". |
+| **Common slips get their own explanation.** | "You added the bottom numbers" teaches far more than "not quite". Each slip is also counted for the grown-up corner, so patterns show up. |
+| **Fractions are marked by value.** 2⁄4 is right for 1⁄2, and 7⁄4 is right for 1 3⁄4. | Equivalent fractions are the same number. Marking 2⁄4 wrong would teach children that they aren't, which is the opposite of the curriculum. |
+| **Except when the question asks for a form.** "Simplify 6⁄8" needs 3⁄4. | Then the form is the skill being tested. A correct amount in the wrong form is "Nearly there", not wrong, and doesn't use up a try: the child gets credit for the maths so far and a nudge to finish. Typing the question straight back gets its own hint. |
+| **Fractions are typed into a top box and a bottom box**, not picked from a list. | It's how children write fractions in school, it stops lucky guesses, and it lets the app spot slips like adding the bottom numbers. |
+| **Remainders depend on the question.** 31 children in minibuses of 8 needs 4 minibuses, not 3 r 7. | That's what the curriculum asks for ("interpret remainders appropriately for the context"), and it's where children most often go wrong. |
+| **Order of operations is said in plain words**: brackets first, then × and ÷, then + and −. | Mnemonics like BODMAS and BIDMAS can suggest division always comes before multiplication, or addition before subtraction. Plain words avoid that. |
+| **Halfway rounds up** (2.5 rounds to 3). | It's the rule taught in primary schools in England. |
+| **Money always shows pence**: £1.50, never £1.5. | That's how prices are written, and £1.5 looks like a mistake. |
+| **Timers are never part of normal practice.** The times tables check practice is optional, and its timer can be turned off. | Time pressure makes many children anxious, and anxious children learn less. The check practice exists because Year 4 children sit a real timed check. |
+| **Ready-to-progress skills come up a little more often.** | The DfE marks these as the ideas children most need before moving on. |
+| **A skill is mastered only after practice on two different days.** | Getting something right four times in one sitting can be short-term memory. Coming back another day shows it's stuck. |
+| **Statements are quoted word for word from the DfE**, without the bracketed examples. | So anyone can check a skill against the curriculum. Where GOV.UK's web page has a typo ("tenths or hundreds" in Year 4), Mathling uses the wording from the statutory PDF. |
+| **Percentages of amounts (like 15% of 60) wait for the Ratio and algebra strand.** | That's where the Year 6 curriculum puts them. Year 5 still covers percentages as parts per hundred, and their fraction and decimal equivalents. |
+| **No accounts, no adverts, nothing leaves the device.** | Children's data is safest when it's never collected. |
+
 ## Privacy
 
 - No accounts, no sign-in, no adverts, no cookies, no analytics and no tracking of any kind.
@@ -202,8 +226,8 @@ scripts/check-layout.mjs   plays every screen and skill at four widths and repor
 | v0.4.0 | Addition and subtraction for Years 3 to 6: 18 skills, column subtraction, word problems |
 | v0.5.0 | Multiplication and division for Years 3 and 4, the Times tables screen and check practice |
 | v0.6.0 | Multiplication and division for Years 5 and 6: factors, primes, long multiplication and division |
-| **v0.7.0** | Fractions and decimals for Years 3 and 4: 18 skills, the fraction boxes, fraction bars and a hundred square (this release) |
-| v0.8.0 | Fractions, decimals and percentages for Years 5 and 6 |
+| v0.7.0 | Fractions and decimals for Years 3 and 4: 18 skills, the fraction boxes, fraction bars and a hundred square |
+| **v0.8.0** | Fractions, decimals and percentages for Years 5 and 6: 24 skills, "nearly there" for answers in another form (this release) |
 | v0.9.0 onwards | Measurement, shape and angles, statistics, ratio and algebra, problem solving |
 | v1.0.0 | Every strand for Years 3 to 6, an accessibility audit, banner and launch |
 

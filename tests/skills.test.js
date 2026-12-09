@@ -3,13 +3,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { SKILLS } from "../assets/js/skills/index.js";
-import { makeQuestion, check, fmt, sameValue, fmtFrac } from "../assets/js/engine.js";
+import { makeQuestion, check, fmt, sameValue, fmtFrac, inForm } from "../assets/js/engine.js";
 import { STRANDS, YEARS } from "../assets/js/curriculum.js";
 import { picture } from "../assets/js/visuals.js";
 import { PROBLEMS, PROBLEMS_3 } from "../assets/js/skills/add-subtract.js";
 import { MD_PROBLEMS_Y3, MD_PROBLEMS_Y4 } from "../assets/js/skills/multiply-divide.js";
 import { DIVISION_CONTEXTS, RATE_PROBLEMS, FOUR_OP_PROBLEMS } from "../assets/js/skills/multiply-divide-y5-y6.js";
 import { Y3_PROBLEMS, MONEY_PROBLEMS } from "../assets/js/skills/fractions.js";
+import { Y5_DECIMAL_PROBLEMS, Y6_DIVISION_PROBLEMS } from "../assets/js/skills/fractions-y5-y6.js";
 
 const SEEDS = 3000;
 const num = (s) => Number(s.replace(/,/g, ""));
@@ -347,6 +348,42 @@ function moneyProblem(q) {
   assert.fail(`no money or measure template matches: ${q.prompt}`);
 }
 
+
+/* ---------- Years 5 and 6 fractions, decimals and percentages ---------- */
+
+const gcdT = (a, b) => (b ? gcdT(b, a % b) : a);
+/** A fraction or mixed number as text ("2 3⁄4", "7⁄4", "3") to [top, bottom] as an improper fraction. */
+function readMixed(t) {
+  const m = t.match(/^(?:(\d+) )?(\d+)⁄(\d+)$/);
+  if (!m) return [Number(t), 1];
+  const [w, n, d] = [Number(m[1] ?? 0), Number(m[2]), Number(m[3])];
+  return [w * d + n, d];
+}
+/** Adds or takes away fractions with any bottom numbers, by cross-multiplying. Returns [top, bottom]. */
+function anyFractionSum(expr) {
+  const parts = expr.split(/ ([+−]) /);
+  let [n, d] = readMixed(parts[0]);
+  for (let i = 1; i < parts.length; i += 2) {
+    const [n2, d2] = readMixed(parts[i + 1]);
+    [n, d] = [parts[i] === "+" ? n * d2 + n2 * d : n * d2 - n2 * d, d * d2];
+  }
+  return [n, d];
+}
+const asF = ([n, d]) => F(n, d);
+function textProblem(list, q, solve) {
+  for (const t of list) {
+    const seen = new Set();
+    const pattern = t.text.replace(/[.?,£]/g, (x) => "\\" + x).replace(/\{(\w+)\}/g, (_, k) => {
+      if (seen.has(k)) return `\\k<${k}>`;
+      seen.add(k);
+      return k === "name" ? `(?<${k}>\\w+)` : `(?<${k}>[\\d,.]+)`;
+    });
+    const m = q.prompt.match(new RegExp(`^${pattern}$`));
+    if (m) return solve(t, m.groups);
+  }
+  assert.fail(`no template matches: ${q.prompt}`);
+}
+
 // The second way of working out each answer, read only from what's on screen.
 const SECOND_WAY = {
   "y3-pv-counting": missingInSequence,
@@ -541,6 +578,113 @@ const SECOND_WAY = {
   },
   "y4-fr-compare-decimals": (q) => biggestOrSmallest(q, (v) => v),
   "y4-fr-money-measure": moneyProblem,
+  "y5-fr-compare": (q) => biggestOrSmallest(q, fracNum),
+  "y5-fr-equivalent": missingInEquivalent,
+  "y5-fr-mixed-improper": (q) => {
+    const toMixed = q.prompt.match(/^Write (\d+)⁄(\d+) as a mixed number\.$/);
+    if (toMixed) { const [n, d] = toMixed.slice(1).map(Number); return F(n % d, d, Math.floor(n / d)); }
+    const [, w, n, d] = q.prompt.match(/^Write (\d+) (\d+)⁄(\d+) as an improper fraction\.$/).map(Number);
+    return F(w * d + n, d);
+  },
+  "y5-fr-add-subtract": (q) => asF(anyFractionSum(q.prompt.match(/^What is (.+)\?$/)[1])),
+  "y5-fr-multiply-whole": (q) => { const [, a, k] = q.prompt.match(/^What is (.+) × (\d+)\?$/); const [n, d] = readMixed(a); return F(n * Number(k), d); },
+  "y5-fr-decimals-as-fractions": (q) => { const v = q.prompt.match(/^Write ([\d.]+) as a fraction\.$/)[1]; return F(Number(v.replace(".", "")), 10 ** v.split(".")[1].length); },
+  "y5-fr-thousandths": (q) => {
+    let m = q.prompt.match(/^Write (\d+)⁄1000 as a decimal\.$/);
+    if (m) return Number(m[1]) / 1000;
+    m = q.prompt.match(/^Count (up|down) in thousandths\. What comes after (.+)\?$/);
+    if (m) { const t = m[2].split(", ").map((v) => Math.round(Number(v) * 1000)); return (t[2] + (t[2] - t[1])) / 1000; }
+    const [, digit, v] = q.prompt.match(/^What is the value of the (\d) in ([\d.]+)\?$/);
+    const place = ["tenths", "hundredths", "thousandths"][v.split(".")[1].indexOf(digit)];
+    return `${digit} ${place}`;
+  },
+  "y5-fr-rounding": (q) => {
+    const [, x, to] = q.prompt.match(/^Round ([\d.]+) to (.+)\.$/);
+    const p = to === "1 decimal place" ? 10 : 1;
+    return Math.floor(Math.round(Number(x) * 100) * p / 100 + 0.5) / p;
+  },
+  "y5-fr-order-decimals": (q) => q.options.map((o) => o.value).sort((a, b) => (/smallest first/.test(q.prompt) ? a - b : b - a)),
+  "y5-fr-decimal-problems": (q) => textProblem(Y5_DECIMAL_PROBLEMS, q, (t, g) => {
+    const [a, b] = [g.a, g.b].map((v) => Math.round(Number(v) * 1000));
+    return (t.op === "+" ? a + b : a - b) / 1000;
+  }),
+  "y5-fr-percent": (q) => {
+    if (q.picture?.kind === "hundred") return q.picture.shaded;
+    let m = q.prompt.match(/^Write (\d+)% as a (fraction|decimal)\.$/);
+    if (m) return m[2] === "fraction" ? F(Number(m[1]), 100) : Number(m[1]) / 100;
+    m = q.prompt.match(/^Write ([\d.]+) as a percentage\.$/);
+    return Math.round(Number(m[1]) * 100);
+  },
+  "y5-fr-percent-equivalents": (q) => {
+    let m = q.prompt.match(/^Write (\d+)⁄(\d+) as a percentage\.$/);
+    if (m) return (Number(m[1]) * 100) / Number(m[2]);
+    m = q.prompt.match(/has read (\d+)% of a book/);
+    if (m) return 100 - Number(m[1]);
+    const [, a, p] = q.prompt.match(/^Which is bigger: (\d+⁄\d+) or (\d+)%\?$/);
+    return fracNum(a) * 100 > Number(p) ? a : `${p}%`;
+  },
+  "y6-fr-simplify": (q) => {
+    const [n, d] = readFrac(q.prompt.match(/^Simplify (\d+⁄\d+)\./)[1]);
+    const g = gcdT(n, d);
+    return F(n / g, d / g);
+  },
+  "y6-fr-common-denominator": (q) => {
+    const [a, b] = [...q.prompt.matchAll(/(\d+)⁄(\d+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    let L = Math.max(a[1], b[1]);
+    while (L % a[1] || L % b[1]) L++;
+    const m = q.prompt.match(/with (\d+) as the denominator\. What is (\d+)⁄(\d+) in/);
+    if (m) { assert.equal(Number(m[1]), L); return (Number(m[2]) * L) / Number(m[3]); }
+    return L;
+  },
+  "y6-fr-compare": (q) => biggestOrSmallest(q, (v) => { const [n, d] = readMixed(v); return n / d; }),
+  "y6-fr-add-subtract": (q) => asF(anyFractionSum(q.prompt.match(/^What is (.+)\?$/)[1])),
+  "y6-fr-multiply": (q) => {
+    const [x, y] = [...q.prompt.matchAll(/(\d+)⁄(\d+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    const [n, d] = [x[0] * y[0], x[1] * y[1]];
+    const g = gcdT(n, d);
+    return F(n / g, d / g);
+  },
+  "y6-fr-divide": (q) => { const [, n, d, k] = q.prompt.match(/^What is (\d+)⁄(\d+) ÷ (\d+)\?$/).map(Number); return F(n, d * k); },
+  "y6-fr-as-division": (q) => {
+    const share = q.prompt.match(/^(\d+) pizzas are shared equally between (\d+) people/);
+    if (share) return F(Number(share[1]), Number(share[2]));
+    const [n, d] = readFrac(q.prompt.match(/^Write (\d+⁄\d+) as a decimal\.$/)[1]);
+    return n / d;
+  },
+  "y6-fr-place-value": (q) => {
+    const calc = q.prompt.match(/^What is ([\d.,]+) ([×÷]) ([\d,]+)\?$/);
+    if (calc) {
+      // Count in thousandths so no decimal arithmetic is needed.
+      const t = Math.round(num(calc[1]) * 1000), p = num(calc[3]);
+      return calc[2] === "×" ? (t * p) / 1000 : t / p / 1000;
+    }
+    const [, digit, v] = q.prompt.match(/^What is the (\d) in ([\d.]+) worth\?$/);
+    const [whole, after] = v.split(".");
+    const i = whole.indexOf(digit) >= 0 && !after.includes(digit) ? whole.length - 1 - whole.indexOf(digit) : -1 - after.indexOf(digit);
+    return fmt(Math.round(Number(digit) * 10 ** i * 1000) / 1000);
+  },
+  "y6-fr-multiply-decimals": (q) => { const [, x, k] = q.prompt.match(/^What is ([\d.]+) × (\d+)\?$/); return (Math.round(Number(x) * 100) * Number(k)) / 100; },
+  "y6-fr-division-decimals": (q) => {
+    const plain = q.prompt.match(/^What is (\d+) ÷ (\d+)\?/);
+    if (plain) return Number(plain[1]) / Number(plain[2]);
+    return textProblem(Y6_DIVISION_PROBLEMS, q, (t, g) => Number(g.n) / Number(g.d));
+  },
+  "y6-fr-rounding": (q) => {
+    const x = Math.round(Number(q.prompt.match(/([\d.]+)/)[1]) * 1000);
+    const places = /nearest whole/.test(q.prompt) ? 0 : /2 decimal places/.test(q.prompt) ? 2 : 1;
+    const unit = 10 ** (3 - places);
+    return (Math.floor((x + unit / 2) / unit) * unit) / 1000;
+  },
+  "y6-fr-fdp": (q) => {
+    if (q.input === "order") {
+      const value = (label) => (label.endsWith("%") ? Number(label.slice(0, -1)) / 100 : label.includes("⁄") ? fracNum(label) : Number(label));
+      for (const o of q.options) assert.ok(Math.abs(value(o.label) - o.value) < 1e-12, `${q.prompt}: ${o.label} is worth ${o.value}`);
+      return q.options.map((o) => o.value).sort((a, b) => a - b);
+    }
+    const [n, d] = readFrac(q.prompt.match(/(\d+⁄\d+)/)[1]);
+    const pct = Math.round((n / d) * 100000) / 1000;
+    return q.input === "choice" ? `${fmt(pct)}%` : pct;
+  },
 };
 
 test("every skill has a second way of checking its answers", () => {
@@ -596,6 +740,14 @@ for (const s of SKILLS) {
         assert.ok(!c.right && c.says === m.says, `${where}: the slip ${m.answer} isn't recognised`);
       }
       assert.equal(new Set(q.mistakes.map((m) => JSON.stringify(m.answer))).size, q.mistakes.length, `${where}: two slips give the same answer`);
+      if (q.form) {
+        assert.ok(inForm(q.answer, q.form), `${where}: the answer itself must be in the form asked for`);
+        if (q.start) {
+          assert.ok(sameValue(q.start, q.answer) && !inForm(q.start, q.form), `${where}: the starting fraction must be worth the answer but not in its form`);
+          const nearly = check(q, q.start);
+          assert.ok(nearly.nearly && !nearly.right, `${where}: typing the question straight back is "nearly there"`);
+        }
+      }
       if (q.input === "fraction") for (const [i, m] of q.mistakes.entries()) {
         assert.ok(!q.mistakes.slice(i + 1).some((x) => sameValue(x.answer, m.answer)), `${where}: two slips are worth the same`);
         assert.ok(!sameValue(m.answer, q.answer), `${where}: a slip is worth the same as the answer`);

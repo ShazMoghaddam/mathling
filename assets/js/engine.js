@@ -10,6 +10,12 @@
        answer,                 a number for "number", the right option's value for "choice", the values in the
                                right order for "order", and { w, n, d } for "fraction" (whole, top, bottom)
        mixed?,                 for "fraction": show a box for a whole number, so 1 3⁄4 can be typed
+       form?,                  for "fraction", when the question asks for a particular way of writing the answer:
+                               "simplest", "mixed" or "improper". The right amount in another form is "nearly
+                               there": not marked wrong, and the child gets another go (see check)
+       start?,                 for "fraction" with a form: the fraction the question starts from, so typing it
+                               straight back gets its own hint
+       percent?,               true when the answer is a percentage: a % is shown beside the answer
        options?,               for "choice" and "order": [{ value, label }]
        keys?,                  extra number-pad keys, e.g. ["."] for decimals
        picture?,               { kind, ...data } drawn by visuals.js
@@ -68,7 +74,7 @@ export function makeQuestion(skill, seed) {
 
 /** Turn what was typed into a number: accepts "4300", "4,300", " 4 300 ", "0.5", ".5", "-3" and "−3". */
 export function readNumber(typed) {
-  const clean = String(typed ?? "").replace(/[\s,£]/g, "").replace("−", "-");
+  const clean = String(typed ?? "").replace(/[\s,£%]/g, "").replace("−", "-");
   if (!/^-?(\d+\.?\d*|\.\d+)$/.test(clean)) return null;
   return Number(clean);
 }
@@ -83,14 +89,26 @@ export const sameValue = (a, b) => a.d > 0 && b.d > 0 && (a.w * a.d + a.n) * b.d
 /** 3⁄4, 1 3⁄4 or 2. Uses the fraction slash, which the app draws as a stacked fraction. */
 export const fmtFrac = ({ w, n, d }) => (w && n ? `${w} ${n}⁄${d}` : w && !n ? String(w) : `${n}⁄${d}`);
 
-const DENOMINATORS = { 2: ["half", "halves"], 3: ["third", "thirds"], 4: ["quarter", "quarters"], 5: ["fifth", "fifths"],
-  6: ["sixth", "sixths"], 7: ["seventh", "sevenths"], 8: ["eighth", "eighths"], 9: ["ninth", "ninths"], 10: ["tenth", "tenths"],
-  11: ["eleventh", "elevenths"], 12: ["twelfth", "twelfths"], 20: ["twentieth", "twentieths"], 100: ["hundredth", "hundredths"] };
-/** How a fraction is said aloud: 3⁄4 is "3 quarters", 1⁄2 is "1 half". */
+const SMALL_ORDINALS = ["", "", "half", "third", "quarter", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh",
+  "twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth", "seventeenth", "eighteenth", "nineteenth"];
+const TENS = ["", "", "twent", "thirt", "fort", "fift", "sixt", "sevent", "eight", "ninet"];
+const UNITS = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+/** The name of one part: 4 is "quarter", 24 is "twenty-fourth", 100 is "hundredth". Null if there isn't a simple one. */
+function partName(d) {
+  if (d < 20) return SMALL_ORDINALS[d] || null;
+  if (d === 100) return "hundredth";
+  if (d === 1000) return "thousandth";
+  if (d > 100) return null;
+  const t = Math.floor(d / 10), u = d % 10;
+  if (!u) return `${TENS[t]}ieth`;
+  return `${TENS[t]}y-${u === 4 ? "fourth" : SMALL_ORDINALS[u]}`;
+}
+/** How a fraction is said aloud: 3⁄4 is "3 quarters", 1⁄2 is "1 half", 5⁄24 is "5 twenty-fourths". */
 export function fracWords(n, d) {
-  const name = DENOMINATORS[d];
-  if (!name || n === "?" || d === "?") return `${n} over ${d}`;
-  return `${n} ${Number(n) === 1 ? name[0] : name[1]}`;
+  const name = typeof d === "number" ? partName(d) : null;
+  if (!name || n === "?") return `${n} over ${d}`;
+  const plural = name === "half" ? "halves" : `${name}s`;
+  return `${n} ${Number(n) === 1 ? name : plural}`;
 }
 /** Every fraction in a piece of text, in words, for read-aloud. */
 export const sayFractions = (text) => text.replace(/(\d+) (\d+)⁄(\d+)/g, (_, w, n, d) => `${w} and ${fracWords(n, Number(d))}`)
@@ -114,7 +132,29 @@ export function answerText(q, value) {
   if (q.input === "fraction") return fmtFrac(value);
   if (q.input === "order") return value.map(fmt).join(", ");
   if (q.input === "choice") return q.options.find((o) => o.value === value)?.label ?? String(value);
-  return q.money ? `£${fmtMoney(value)}` : fmt(value);
+  return q.money ? `£${fmtMoney(value)}` : q.percent ? `${fmt(value)}%` : fmt(value);
+}
+
+/** True when a fraction is written the way the question asked. */
+export function inForm({ w, n, d }, form) {
+  if (form === "simplest") return n === 0 || (gcd(n, d) === 1 && (n < d || w === 0));
+  if (form === "mixed") return w > 0 && n < d;
+  if (form === "improper") return w === 0;
+  return true;
+}
+/** What to say when a child has the right amount but not in the form the question asked for. Null if it's fine. */
+function formMessage(q, value) {
+  if (!q.form || inForm(value, q.form)) return null;
+  const same = q.start && value.w === q.start.w && value.n === q.start.n && value.d === q.start.d;
+  if (q.form === "simplest") return same
+    ? "That's the fraction you started with. Find a number that divides into both the top and the bottom."
+    : "That's the right amount. Can you simplify it further?";
+  if (q.form === "mixed") return same
+    ? "That's the fraction you started with. How many wholes can you make from it?"
+    : "That's the right amount. Can you write it as a mixed number, with the wholes in the big box?";
+  return same
+    ? "That's the number you started with. Turn the wholes into parts too."
+    : "That's the right amount. Can you write it as an improper fraction, with no whole number?";
 }
 
 /** Check an answer. Returns { right, says, key, label }: for a wrong answer that matches a known slip, says is
@@ -124,7 +164,11 @@ export function check(question, given) {
     const value = given && typeof given === "object" && "d" in given && typeof given.d === "number" ? given : readFraction(given);
     if (!value) return { right: false, empty: true, says: null, key: null, label: null };
     if (value.d === 0) return { right: false, says: "The bottom number can't be 0: you can't split something into 0 equal parts.", key: null, label: null };
-    if (sameValue(question.answer, value)) return { right: true, says: null, key: null, label: null };
+    if (sameValue(question.answer, value)) {
+      const nearly = formMessage(question, value);
+      if (nearly) return { right: false, nearly: true, says: nearly, key: null, label: null };
+      return { right: true, says: null, key: null, label: null };
+    }
     const known = question.mistakes.find((m) => sameValue(m.answer, value));
     return { right: false, says: known?.says ?? null, key: known?.key ?? null, label: known?.label ?? null };
   }
