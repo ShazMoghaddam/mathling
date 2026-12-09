@@ -1,14 +1,12 @@
-/* Every skill Mathling can practise. Add a new skill to its strand's file, then list it here. */
+/* Every skill Mathling can practise. Add a new skill to its strand's file, then list it here.
+   See README.md in this folder for how to write one. */
 
-import { Y3_NUMBER_LINE, Y4_NUMBER_LINE, Y4_DIGIT_VALUE, Y5_ROUNDING } from "./place-value.js";
+import { PLACE_VALUE } from "./place-value.js";
 import { Y3_ADD_COLUMNS } from "./add-subtract.js";
 
 export const SKILLS = [
-  Y3_NUMBER_LINE,
+  ...PLACE_VALUE,
   Y3_ADD_COLUMNS,
-  Y4_NUMBER_LINE,
-  Y4_DIGIT_VALUE,
-  Y5_ROUNDING,
 ];
 
 export const skill = (id) => SKILLS.find((s) => s.id === id) ?? null;
