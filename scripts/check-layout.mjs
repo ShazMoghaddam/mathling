@@ -39,7 +39,7 @@ function audit() {
     if (r.left < -1 || r.right > vw + 1) found.push(`off the screen: ${name(el)}`);
     const clips = ["hidden", "clip", "auto", "scroll"].includes(cs.overflowX);
     if (clips && el.scrollWidth > el.clientWidth + 1 && !el.matches(".progress, .progress *, .sheet")) found.push(`cut off inside its box: ${name(el)}`);
-    if (el.matches("button, .tile, .option, .key, .chip, .seq span, .pv-digit, .pv-head, .answer-box, .strand-name, .player-name") && el.scrollWidth > el.clientWidth + 1) {
+    if (el.matches("button, .tile, .option, .key, .chip, .seq span, .pv-digit, .pv-head, .answer-box, .strand-name, .player-name, .frac") && el.scrollWidth > el.clientWidth + 1) {
       found.push(`text wider than its button or box: ${name(el)}`);
     }
   }
@@ -171,6 +171,10 @@ for (const [width, height] of SIZES) {
           await page.click("[data-check]");
         } else if (q.input === "number") {
           await page.fill("#answer", String(value).replace("-", "−")); await page.dispatchEvent("#answer", "input"); await page.click("[data-check]");
+        } else if (q.input === "fraction") {
+          if (await page.$("#frac-w")) await page.fill("#frac-w", value.w ? String(value.w) : "");
+          await page.fill("#frac-n", value.n || !value.w ? String(value.n) : ""); await page.fill("#frac-d", value.n || !value.w ? String(value.d) : "");
+          await page.dispatchEvent("#frac-n", "input"); await page.click("[data-check]");
         } else await page.click(`[data-option="${q.options.findIndex((o) => o.value === value)}"]`);
       };
       if (i % 2 === 0) {

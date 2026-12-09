@@ -6,9 +6,10 @@
      {
        prompt,                 what the child reads
        speak?,                 how read-aloud should say it, when the prompt has symbols (e.g. "4,732")
-       input: "number" | "choice" | "order",
+       input: "number" | "choice" | "order" | "fraction",
        answer,                 a number for "number", the right option's value for "choice", the values in the
-                               right order for "order"
+                               right order for "order", and { w, n, d } for "fraction" (whole, top, bottom)
+       mixed?,                 for "fraction": show a box for a whole number, so 1 3⁄4 can be typed
        options?,               for "choice" and "order": [{ value, label }]
        keys?,                  extra number-pad keys, e.g. ["."] for decimals
        picture?,               { kind, ...data } drawn by visuals.js
@@ -72,9 +73,61 @@ export function readNumber(typed) {
   return Number(clean);
 }
 
+/* ---------- Fractions ---------- */
+
+/** A fraction answer: w wholes and n over d. 1 3⁄4 is { w: 1, n: 3, d: 4 }. */
+export const frac = (n, d, w = 0) => ({ w, n, d });
+export const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+/** True when two fractions are worth the same, so 2⁄4 is accepted for 1⁄2 and 7⁄4 for 1 3⁄4. */
+export const sameValue = (a, b) => a.d > 0 && b.d > 0 && (a.w * a.d + a.n) * b.d === (b.w * b.d + b.n) * a.d;
+/** 3⁄4, 1 3⁄4 or 2. Uses the fraction slash, which the app draws as a stacked fraction. */
+export const fmtFrac = ({ w, n, d }) => (w && n ? `${w} ${n}⁄${d}` : w && !n ? String(w) : `${n}⁄${d}`);
+
+const DENOMINATORS = { 2: ["half", "halves"], 3: ["third", "thirds"], 4: ["quarter", "quarters"], 5: ["fifth", "fifths"],
+  6: ["sixth", "sixths"], 7: ["seventh", "sevenths"], 8: ["eighth", "eighths"], 9: ["ninth", "ninths"], 10: ["tenth", "tenths"],
+  11: ["eleventh", "elevenths"], 12: ["twelfth", "twelfths"], 20: ["twentieth", "twentieths"], 100: ["hundredth", "hundredths"] };
+/** How a fraction is said aloud: 3⁄4 is "3 quarters", 1⁄2 is "1 half". */
+export function fracWords(n, d) {
+  const name = DENOMINATORS[d];
+  if (!name || n === "?" || d === "?") return `${n} over ${d}`;
+  return `${n} ${Number(n) === 1 ? name[0] : name[1]}`;
+}
+/** Every fraction in a piece of text, in words, for read-aloud. */
+export const sayFractions = (text) => text.replace(/(\d+) (\d+)⁄(\d+)/g, (_, w, n, d) => `${w} and ${fracWords(n, Number(d))}`)
+  .replace(/(\d+|\?)⁄(\d+|\?)/g, (_, n, d) => fracWords(n, d === "?" ? "?" : Number(d)));
+
+/** What a child typed in the fraction boxes, as numbers. An empty whole box means no wholes. */
+export function readFraction(given) {
+  if (!given || typeof given !== "object") return null;
+  const box = (v) => (String(v ?? "").trim() === "" ? null : /^\d+$/.test(String(v).trim()) ? Number(v) : NaN);
+  const w = box(given.w), n = box(given.n), d = box(given.d);
+  if ([w, n, d].some(Number.isNaN)) return null;
+  if (n === null && d === null) return w === null ? null : frac(0, 1, w); // just a whole number
+  if (n === null || d === null) return null;
+  return frac(n, d, w ?? 0);
+}
+
+/** Money is always shown with pence: £1.50, never £1.5. */
+export const fmtMoney = (v) => (Number.isInteger(v) ? fmt(v) : fmt(Math.round(v * 100) / 100).replace(/\.(\d)$/, (_, d) => `.${d}0`));
+/** An answer as the child sees it: £1.50, 3⁄4 or 4,732. */
+export function answerText(q, value) {
+  if (q.input === "fraction") return fmtFrac(value);
+  if (q.input === "order") return value.map(fmt).join(", ");
+  if (q.input === "choice") return q.options.find((o) => o.value === value)?.label ?? String(value);
+  return q.money ? `£${fmtMoney(value)}` : fmt(value);
+}
+
 /** Check an answer. Returns { right, says, key, label }: for a wrong answer that matches a known slip, says is
     what to tell the child and key and label describe the slip for the grown-up corner. Otherwise they're null. */
 export function check(question, given) {
+  if (question.input === "fraction") {
+    const value = given && typeof given === "object" && "d" in given && typeof given.d === "number" ? given : readFraction(given);
+    if (!value) return { right: false, empty: true, says: null, key: null, label: null };
+    if (value.d === 0) return { right: false, says: "The bottom number can't be 0: you can't split something into 0 equal parts.", key: null, label: null };
+    if (sameValue(question.answer, value)) return { right: true, says: null, key: null, label: null };
+    const known = question.mistakes.find((m) => sameValue(m.answer, value));
+    return { right: false, says: known?.says ?? null, key: known?.key ?? null, label: known?.label ?? null };
+  }
   const value = question.input === "number" ? readNumber(given) : given;
   if (value === null || value === undefined || value === "" || (Array.isArray(value) && value.length < (question.answer?.length ?? 0))) {
     return { right: false, empty: true, says: null, key: null, label: null };

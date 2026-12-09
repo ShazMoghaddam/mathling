@@ -15,6 +15,10 @@ export function picture(p) {
   if (p.kind === "sequence") return sequence(p);
   if (p.kind === "array") return array(p);
   if (p.kind === "division") return division(p);
+  if (p.kind === "bars") return bars(p);
+  if (p.kind === "pie") return pie(p);
+  if (p.kind === "set") return set(p);
+  if (p.kind === "hundred") return hundred(p);
   return "";
 }
 
@@ -115,4 +119,52 @@ function division({ dividend, divisor }) {
       <span class="bus-out"></span>${digits.map(() => `<span class="cols-blank"></span>`).join("")}
       <span class="bus-div">${divisor}</span>${digits.map((d) => `<span class="bus-in">${d}</span>`).join("")}
     </div></figure>`;
+}
+
+/* ---------- Fractions ---------- */
+
+/** Fraction bars: one or more bars the same length, each split into equal parts with some shaded. Two bars one
+    above the other show equivalent fractions. rows: [{ parts, shaded }] */
+function bars({ rows }) {
+  const W = 300, H = 36, gap = 14;
+  const svg = rows.map(({ parts, shaded }, r) => {
+    const y = 4 + r * (H + gap), w = W / parts;
+    return Array.from({ length: parts }, (_, i) => `<rect class="${i < shaded ? "on" : ""}" x="${4 + i * w}" y="${y}" width="${w}" height="${H}"/>`).join("");
+  }).join("");
+  const label = rows.map(({ parts, shaded }) => `a bar split into ${parts} equal parts with ${shaded} shaded`).join(", and ");
+  return `<figure class="pic"><svg class="fr" viewBox="0 0 ${W + 8} ${rows.length * (H + gap) - gap + 8}" role="img" aria-label="${label[0].toUpperCase() + label.slice(1)}." style="max-width:${W + 8}px">${svg}</svg></figure>`;
+}
+
+/** A circle cut into equal slices, some shaded. */
+function pie({ parts, shaded }) {
+  const R = 60, C = 66;
+  const at = (i) => { const a = (i / parts) * 2 * Math.PI - Math.PI / 2; return `${(C + R * Math.cos(a)).toFixed(2)} ${(C + R * Math.sin(a)).toFixed(2)}`; };
+  const slices = Array.from({ length: parts }, (_, i) =>
+    `<path class="${i < shaded ? "on" : ""}" d="M${C} ${C}L${at(i)}A${R} ${R} 0 ${parts === 1 ? 1 : 0} 1 ${at(i + 1)}Z"/>`).join("");
+  return `<figure class="pic"><svg class="fr" viewBox="0 0 132 132" role="img" aria-label="A circle cut into ${parts} equal slices with ${shaded} shaded." style="max-width:150px">${slices}</svg></figure>`;
+}
+
+/** A set of counters in equal groups, for fractions of an amount: 12 counters in 4 groups of 3. */
+function set({ groups, each }) {
+  const gap = 18, r = 6, perRow = Math.min(each, 5), rowsIn = Math.ceil(each / perRow);
+  const gw = perRow * gap + 10, gh = rowsIn * gap + 10;
+  const across = groups <= 5 ? groups : Math.ceil(groups / 2);
+  const W = across * (gw + 8), H = Math.ceil(groups / across) * (gh + 8);
+  const out = [];
+  for (let g = 0; g < groups; g++) {
+    const gx = (g % across) * (gw + 8) + 4, gy = Math.floor(g / across) * (gh + 8) + 4;
+    out.push(`<rect class="grp" x="${gx}" y="${gy}" width="${gw}" height="${gh}" rx="10"/>`);
+    for (let i = 0; i < each; i++) out.push(`<circle cx="${gx + 14 + (i % perRow) * gap}" cy="${gy + 14 + Math.floor(i / perRow) * gap}" r="${r}"/>`);
+  }
+  return `<figure class="pic"><svg class="fr set" viewBox="0 0 ${W} ${H}" role="img" aria-label="${groups * each} counters in ${groups} equal groups of ${each}." style="max-width:${Math.min(W * 1.15, 340)}px">${out.join("")}</svg></figure>`;
+}
+
+/** A hundred square with some squares shaded, a column of ten at a time, so tenths show too. */
+function hundred({ shaded }) {
+  const s = 22, cells = [];
+  for (let i = 0; i < 100; i++) {
+    const col = Math.floor(i / 10), row = i % 10;
+    cells.push(`<rect class="${i < shaded ? "on" : ""}" x="${4 + col * s}" y="${4 + row * s}" width="${s}" height="${s}"/>`);
+  }
+  return `<figure class="pic"><svg class="fr" viewBox="0 0 228 228" role="img" aria-label="A hundred square with ${shaded} of the 100 small squares shaded." style="max-width:200px">${cells.join("")}</svg></figure>`;
 }
