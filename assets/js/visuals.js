@@ -14,6 +14,7 @@ export function picture(p) {
   if (p.kind === "columns") return columns(p);
   if (p.kind === "sequence") return sequence(p);
   if (p.kind === "array") return array(p);
+  if (p.kind === "division") return division(p);
   return "";
 }
 
@@ -72,16 +73,21 @@ function placeValue({ digits, highlight }) {
 }
 
 function columns({ top, bottom, op }) {
-  const size = Math.max(String(top).length, String(bottom).length) + 1;
+  // For multiplication, leave room for every digit of the answer.
+  const longest = op === "×" ? String(top * bottom).length : Math.max(String(top).length, String(bottom).length);
+  const size = longest + 1;
+  const blanks = (lead = "") => `<span>${lead}</span>${Array.from({ length: size - 1 }, () => `<span class="cols-blank"></span>`).join("")}`;
+  // Long multiplication is written in rows: one row for the ones, one for the tens, then the two added together.
+  const long = op === "×" && bottom >= 10;
   const cells = (n, lead = "") => {
     const s = String(n).padStart(size - 1, " ");
     return [lead, ...s].map((c) => `<span>${c.trim() ? c : ""}</span>`).join("");
   };
-  const label = `${top} ${{ "+": "plus", "−": "minus", "×": "times" }[op]} ${bottom}, written in columns.`;
+  const label = `${top} ${{ "+": "plus", "−": "minus", "×": "times" }[op]} ${bottom}, written in columns${long ? ", with a row for the ones and a row for the tens" : ""}.`;
   return `<figure class="pic"><div class="cols" role="img" aria-label="${label}" style="--n:${size}">
       ${cells(top)}${cells(bottom, op)}
       <span class="cols-rule"></span>
-      <span></span>${Array.from({ length: size - 1 }, () => `<span class="cols-blank"></span>`).join("")}
+      ${long ? `${blanks()}${blanks("+")}<span class="cols-rule"></span>` : ""}${blanks()}
     </div></figure>`;
 }
 
@@ -98,4 +104,15 @@ function array({ rows, cols }) {
   const dots = [];
   for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) dots.push(`<circle cx="${15 + j * gap}" cy="${15 + i * gap}" r="${r}"/>`);
   return `<figure class="pic array"><svg viewBox="0 0 ${W + 14} ${H + 14}" role="img" aria-label="An array of dots: ${rows} rows of ${cols}." style="max-width:${(W + 14) * 1.2}px">${dots.join("")}</svg></figure>`;
+}
+
+/** Short or long division set out as a "bus stop": the divisor outside, the number being divided under the bar,
+    and empty boxes on top for the answer. */
+function division({ dividend, divisor }) {
+  const digits = String(dividend).split("");
+  const label = `${dividend} divided by ${divisor}, set out as a bus stop.`;
+  return `<figure class="pic"><div class="bus" role="img" aria-label="${label}" style="--n:${digits.length}">
+      <span class="bus-out"></span>${digits.map(() => `<span class="cols-blank"></span>`).join("")}
+      <span class="bus-div">${divisor}</span>${digits.map((d) => `<span class="bus-in">${d}</span>`).join("")}
+    </div></figure>`;
 }

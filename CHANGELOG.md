@@ -1,5 +1,31 @@
 # Changelog
 
+## v0.6.0 (2026-12-09)
+
+**Multiplication and division for Years 5 and 6: 18 skills**, each quoting its statement from the DfE programmes of
+study word for word, with ready-to-progress codes (5NF–2, 5MD–1, 5MD–2, 5MD–3, 5MD–4) where they clearly apply.
+Multiplication and division is now complete for Years 3 to 6, and Mathling has 72 skills.
+
+- **Year 5:** multiples, factors and common factors; primes up to 100 and the primes to 19; prime factors and
+  composite numbers; square and cube numbers with ² and ³; × and ÷ by 10, 100 and 1,000, including decimals; mental
+  methods from known facts (0.7 × 8 from 7 × 8, 16 × 25 from 4 × 25 = 100); short multiplication up to 4 digits;
+  long multiplication of 3 digits by 2 digits; short division with remainders that make sense for the question; what
+  the = sign means (4 × ? = 30 − 6); rates and scaling (find one, then multiply).
+- **Year 6:** long multiplication up to 4 digits by 2 digits; long and short division by 2-digit numbers;
+  remainders as fractions (287 ÷ 12 = 23 11⁄12); common factors, common multiples and primes; order of operations,
+  in plain words ("brackets first, then × and ÷, then + and −"); problems using all four operations.
+- **Remainders in context.** The same division can need rounding up (how many minibuses?), rounding down (how many
+  full packs?) or just the remainder (how many are left over?). Each explanation says why.
+- **Bus stop division**: a new picture that sets out short and long division the way it's written in school.
+- **Long multiplication in rows**: the column picture now has a row for the ones, a row for the tens and the total,
+  and every multiplication picture leaves room for all the digits of the answer.
+- **New slips spotted and explained**, including thinking 1 is prime, picking a factor of only one number as a
+  common factor, 5² as 10, forgetting the placeholder 0 in long multiplication, rounding a remainder the wrong way,
+  working left to right instead of × and ÷ first, and reading = as "the answer is".
+- Short multiplication now says "exchange 1 thousand" rather than "1 thousands".
+- 120 tests, with every new skill checked over 3,000 questions against a second, separate working-out (division
+  is checked by repeated subtraction, and order of operations by a separate calculator).
+
 ## v0.5.0 (2026-12-09)
 
 **Multiplication and division for Years 3 and 4, and a Times tables screen.** 11 new skills, each quoting its
