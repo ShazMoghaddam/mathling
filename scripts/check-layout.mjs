@@ -9,7 +9,8 @@
 //   npm run check-layout               (or: node scripts/check-layout.mjs http://localhost:8000 30 320)
 //
 // The second argument is how many questions to try per skill (default 20), and the third checks one width only.
-// ONLY=-as- checks just the skills whose id contains "-as-" (handy after adding a strand).
+// ONLY=-as- checks just the skills whose id contains "-as-" (handy after adding a strand); ONLY=tables checks just
+// the times tables screens.
 
 import { chromium } from "playwright";
 import { SKILLS } from "../assets/js/skills/index.js";
@@ -102,10 +103,60 @@ for (const [width, height] of SIZES) {
     await page.click("[data-remove]"); await check(page, at("remove a player"));
   }
 
+  // Times tables: the picker, a round (right, then not yet), the round summary, and check practice
+  if (!process.env.ONLY || process.env.ONLY === "tables") {
+    for (const id of ["p0", "p1"]) { // a Year 3 and a Year 4 player
+      await page.evaluate((id) => {
+        localStorage.setItem("mathling:current", JSON.stringify(id));
+        const k = `mathling:progress:${id}`;
+        const pr = JSON.parse(localStorage.getItem(k) ?? "{}");
+        pr.facts = { "7×8": { recent: [false] }, "6×9": { recent: [true, false] }, "4×12": { recent: [false] }, "3×7": { recent: [true, true] } };
+        localStorage.setItem(k, JSON.stringify(pr));
+      }, id);
+      await page.goto(`${SITE}/#/home`); await page.reload(); await page.waitForSelector(".tables-card");
+      await check(page, at(`home with times tables card, ${id}`));
+      await page.click(".tables-card"); await page.waitForSelector(".tt-grid"); await check(page, at(`times tables picker, ${id}`));
+    }
+    await page.click("[data-play='7']");
+    for (let i = 0; i < 13; i++) {
+      if (await page.$(".done-card")) break;
+      const text = (await page.textContent("#q-text")).replace(" = ?", "");
+      const [x, op, y] = text.split(" ");
+      const right = op === "×" ? Number(x) * Number(y) : Number(x) / Number(y);
+      await check(page, at(`times tables round: ${text}`));
+      await page.fill("#answer", String(i % 3 === 0 ? right + 1 : right)); await page.dispatchEvent("#answer", "input"); await page.click("[data-check]");
+      await check(page, at(`times tables round, answered: ${text}`));
+      if (await page.$("[data-next]")) await page.click("[data-next]"); else await page.waitForTimeout(800);
+    }
+    while (!(await page.$(".done-card"))) {
+      const text = (await page.textContent("#q-text")).replace(" = ?", "");
+      const [x, op, y] = text.split(" ");
+      await page.fill("#answer", String(op === "×" ? Number(x) * Number(y) : Number(x) / Number(y))); await page.dispatchEvent("#answer", "input"); await page.click("[data-check]");
+      await page.waitForTimeout(800);
+    }
+    await check(page, at("times tables round summary"));
+    await page.goto(`${SITE}/#/tables/check`); await page.waitForSelector("[data-start]"); await check(page, at("check practice intro"));
+    await page.click("[data-start]"); await page.waitForSelector(".tt-timer"); await check(page, at("check practice question"));
+    await page.waitForSelector(".tt-timeout", { timeout: 9000 }); await check(page, at("check practice, time's up"));
+    await page.goto(`${SITE}/#/tables/check`); await page.waitForSelector("[data-start]");
+    await page.click("[data-timer]"); await page.click("[data-start]");
+    for (let i = 0; i < 25; i++) {
+      await page.waitForSelector("#answer:not([readonly])");
+      await page.fill("#answer", String(i % 4 === 0 ? 1 : 12)); await page.dispatchEvent("#answer", "input"); await page.click("[data-check]");
+      if (i < 24) await page.waitForFunction((n) => document.querySelector(".stripe span:last-child")?.textContent.startsWith(`${n + 1} `), i + 1);
+    }
+    await page.waitForSelector(".done-card"); await check(page, at("check practice summary"));
+    await page.goto(`${SITE}/#/grown-ups`); await page.waitForSelector("#sum");
+    const [a2, b2] = (await page.textContent("label.sum")).match(/\d+/g).map(Number);
+    await page.fill("#sum", String(a2 * b2)); await page.click("button[type=submit]"); await page.waitForSelector(".grown");
+    await check(page, at("grown-up corner with facts to practise"));
+    await page.evaluate(() => localStorage.setItem("mathling:current", '"p0"'));
+  }
+
   // Every skill: the question, the help panel, the worked method, and a right answer with its "How?"
   await page.evaluate(() => localStorage.setItem("mathling:current", '"p0"'));
   await page.goto(`${SITE}/#/home`); await page.reload(); await page.waitForSelector("[data-today]");
-  for (const skill of SKILLS.filter((s) => !process.env.ONLY || s.id.includes(process.env.ONLY))) {
+  for (const skill of SKILLS.filter((s) => process.env.ONLY !== "tables" && (!process.env.ONLY || s.id.includes(process.env.ONLY)))) {
     await page.evaluate(({ id, n }) => { window.__plan = Array.from({ length: n }, (_, i) => ({ skillId: id, seed: i * 7919 + 3 })); }, { id: skill.id, n: PER_SKILL });
     await page.goto(`${SITE}/#/home`); await page.waitForSelector("[data-today]");
     await page.click("[data-today]");
@@ -151,4 +202,4 @@ if (problems.size) {
   for (const [p, where] of problems) console.log(`- ${p}\n    first seen: ${where}`);
   process.exit(1);
 }
-console.log(`\nNo layout problems in ${SKILLS.filter((s) => !process.env.ONLY || s.id.includes(process.env.ONLY)).length} skills x ${PER_SKILL} questions at ${SIZES.map((s) => s[0]).join(", ")} px, plus every other screen.`);
+console.log(process.env.ONLY === "tables" ? "\nNo layout problems in the times tables screens." : `\nNo layout problems in ${SKILLS.filter((s) => !process.env.ONLY || s.id.includes(process.env.ONLY)).length} skills x ${PER_SKILL} questions at ${SIZES.map((s) => s[0]).join(", ")} px, plus every other screen.`);

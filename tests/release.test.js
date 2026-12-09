@@ -40,7 +40,7 @@ test("every script the app loads is kept for offline play", async () => {
 
 test("no em dashes or emojis in anything a player or reader sees", async () => {
   const files = ["index.html", "README.md", "CHANGELOG.md", "assets/js/app.js", "assets/js/curriculum.js", "assets/js/players.js",
-    "assets/js/practice.js", "assets/js/skills/place-value.js", "assets/js/skills/add-subtract.js", "docs/skills.md"];
+    "assets/js/practice.js", "assets/js/skills/place-value.js", "assets/js/skills/add-subtract.js", "assets/js/skills/multiply-divide.js", "assets/js/tables.js", "docs/skills.md"];
   for (const f of files) {
     const text = await read(f);
     assert.ok(!text.includes("—"), `${f} contains an em dash`);

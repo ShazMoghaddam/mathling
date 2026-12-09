@@ -7,6 +7,7 @@ import { YEARS, STRANDS, strandsFor, CURRICULUM_SOURCES } from "./curriculum.js"
 import { SKILLS, skillsFor } from "./skills/index.js";
 import { makeProgress, ringFill, status, commonMistake } from "./progress.js";
 import { startPractice, stopPractice } from "./practice.js";
+import { tablesScreen, stopTables } from "./tables.js";
 
 const REPO = "https://github.com/ShazMoghaddam/mathling";
 const SITE_BY = "https://shazmoghaddam.github.io/";
@@ -69,6 +70,7 @@ window.addEventListener("popstate", (e) => { depth = e.state?.depth ?? 0; show(c
 
 function show(to) {
   if (route === "practice" && to !== "practice") { stopPractice(); pending = null; }
+  if (route.startsWith("tables")) stopTables();
   if (!to.startsWith("grown-ups")) unlocked = false;
   route = to;
   const [screen, action, id] = to.split("/");
@@ -76,6 +78,10 @@ function show(to) {
   if (screen === "add") return playerForm();
   if (screen === "home") return home();
   if (screen === "practice") return pending ? startPractice(pending) : navigate(startScreen(), { replace: true });
+  if (screen === "tables") {
+    if (!players.current()) return navigate("players", { replace: true });
+    return tablesScreen({ app, store, player: players.current(), settings: { sound, readAloud }, say, route: to, go: (r) => navigate(r), back });
+  }
   if (screen === "grown-ups") {
     if (!unlocked) return gate();
     if (action === "add") return playerForm();
@@ -93,6 +99,7 @@ function go(where, id) {
   if (where === "who") return navigate("players");
   if (where === "add") return navigate(route.startsWith("grown-ups") ? "grown-ups/add" : "add");
   if (where === "home") return navigate("home");
+  if (where === "tables") return navigate("tables");
   if (where === "gate" || where === "grown-ups") return navigate("grown-ups");
   if (where === "edit") return navigate(`grown-ups/edit/${id}`);
 }
@@ -274,6 +281,12 @@ function home() {
           <button class="piece light" data-today>Start</button>
         </section>
 
+        <button class="tables-card" data-go="tables">
+          <span class="tables-icon" aria-hidden="true">×</span>
+          <span class="tables-text"><strong>Times tables</strong><span>${p.year === 3 ? "The 3s, 4s and 8s, and more" : p.year === 4 ? "Quick rounds, and check practice for the Year 4 check" : "Quick rounds to keep them sharp"}</span></span>
+          ${icon("i-next")}
+        </button>
+
         <div class="section-head">
           <h2>Year ${p.year} skill map</h2>
           <button class="link-btn" data-go="gate">Change year</button>
@@ -385,6 +398,7 @@ function progressFor(p) {
   const saved = makeProgress(store, p.id).load();
   const days = makeProgress(store, p.id).streak(todayKey());
   const seen = SKILLS.filter((s) => saved.skills[s.id]?.tries);
+  const shaky = makeProgress(store, p.id).shakyFacts();
   const strandOf = (s) => STRANDS.find((x) => x.id === s.strand)?.label ?? "";
   const line = (s) => {
     const slip = commonMistake(saved.skills[s.id]);
@@ -396,7 +410,8 @@ function progressFor(p) {
   return `
     <div class="kid">
       <div class="kid-head">${face(p, "small")}<strong>${esc(p.name)}</strong><span class="muted">${saved.sessions} session${saved.sessions === 1 ? "" : "s"} · ${days} day streak</span></div>
-      ${seen.length ? `
+      ${shaky.length ? `<h3 class="dot amber">Times tables facts to practise</h3><p class="facts-line">${shaky.slice(0, 10).map((f) => `${f.a} × ${f.b}`).join(", ")}${shaky.length > 10 ? ` and ${shaky.length - 10} more` : ""}</p>` : ""}
+      ${seen.length || shaky.length ? `
         ${needs.length ? `<h3 class="dot amber">Worth a little more practice</h3><ul class="skill-list" role="list">${needs.map(line).join("")}</ul>` : ""}
         ${learning.length ? `<h3 class="dot blue">Learning</h3><ul class="skill-list" role="list">${learning.map(line).join("")}</ul>` : ""}
         ${good.length ? `<h3 class="dot green">Going well</h3><ul class="skill-list" role="list">${good.map(line).join("")}</ul>` : ""}`
