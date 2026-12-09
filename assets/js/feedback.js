@@ -1,5 +1,7 @@
 /* Sound, a little buzz on phones, and reading questions aloud. All optional, all switchable in the grown-up corner. */
 
+import { sayFractions } from "./engine.js";
+
 let audio = null;
 
 function tone(freq, start, length, volume = 0.06) {
@@ -32,7 +34,7 @@ export function speak(text) {
   if (!canSpeak()) return;
   const synth = window.speechSynthesis;
   synth.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/×/g, " times ").replace(/÷/g, " divided by ").replace(/−/g, " minus "));
+  const u = new SpeechSynthesisUtterance(sayFractions(text).replace(/×/g, " times ").replace(/÷/g, " divided by ").replace(/−/g, " minus "));
   const voice = synth.getVoices().find((v) => v.lang === "en-GB") ?? synth.getVoices().find((v) => v.lang?.startsWith("en"));
   if (voice) u.voice = voice;
   u.lang = "en-GB";

@@ -6,7 +6,7 @@
      right on the retry -> well done, and the why line
      wrong again        -> the worked method step by step, then the answer; a similar question comes back later */
 
-import { makeQuestion, check, fmt } from "./engine.js";
+import { makeQuestion, check, fmt, answerText, fracWords, readFraction, fmtMoney } from "./engine.js";
 import { skill as findSkill } from "./skills/index.js";
 import { STRANDS } from "./curriculum.js";
 import { makeProgress, planSession, addSimilar } from "./progress.js";
@@ -14,6 +14,9 @@ import { picture } from "./visuals.js";
 import { play, speak, canSpeak, stopSpeaking } from "./feedback.js";
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+/** Escaped text with every fraction (3⁄4, ?⁄8) drawn stacked, the way children write them, and read out in words. */
+const rich = (s) => esc(s).replace(/(\d+|\?)⁄(\d+|\?)/g, (_, n, d) =>
+  `<span class="frac" role="img" aria-label="${esc(fracWords(n, d === "?" ? "?" : Number(d)))}"><span>${n}</span><span>${d}</span></span>`);
 const icon = (name, cls = "") => `<svg class="icon ${cls}" aria-hidden="true"><use href="#${name}"/></svg>`;
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
@@ -54,7 +57,7 @@ function ask(ctx, session, progress) {
   const turn = { q, sk, tries: 0, firstMistake: null, wrongChoices: new Set() };
   const done = session.index / session.plan.length;
 
-  const answerArea = q.input === "number" ? numberPad(q) : q.input === "order" ? orderPad(q) : choices(q);
+  const answerArea = q.input === "number" ? numberPad(q) : q.input === "fraction" ? fractionPad(q) : q.input === "order" ? orderPad(q) : choices(q);
   ctx.app.innerHTML = `
     <div class="page practice">
       <div class="wrap">
@@ -64,9 +67,9 @@ function ask(ctx, session, progress) {
           ${ctx.settings.readAloud && canSpeak() ? `<button class="icon-btn soft" data-speak aria-label="Read the question aloud">${icon("i-sound")}</button>` : `<span class="icon-gap"></span>`}
         </div>
         <article class="question" style="--tint:${strand.colour};--on:${strand.on}">
-          <div class="stripe"><span>Year ${sk.year} · ${esc(strand.label)}</span><span>${{ number: "Type the answer", choice: "Pick one", order: "Put in order" }[q.input]}</span></div>
+          <div class="stripe"><span>Year ${sk.year} · ${esc(strand.label)}</span><span>${{ number: "Type the answer", fraction: "Type the fraction", choice: "Pick one", order: "Put in order" }[q.input]}</span></div>
           <div class="ask">
-            <h1 id="q-text" tabindex="-1">${esc(q.prompt)}</h1>
+            <h1 id="q-text" tabindex="-1">${rich(q.prompt)}</h1>
             ${picture(q.picture)}
           </div>
         </article>
@@ -98,6 +101,9 @@ function ask(ctx, session, progress) {
     // On a computer the keyboard types straight in. On touch screens the number pad is used instead of the phone's keyboard.
     if (!matchMedia("(pointer: coarse)").matches) input.focus({ preventScroll: true });
     setKeys(null);
+  } else if (q.input === "fraction") {
+    wireFraction(app, submit);
+    setKeys(null);
   } else if (q.input === "order") {
     wireOrder(app, q, submit);
     setKeys(null);
@@ -127,6 +133,56 @@ function numberPad(q) {
     </form>`;
 }
 
+/** A fraction: a top box and a bottom box, with a whole-number box in front when the answer can be a mixed number.
+    The number pad types into whichever box is picked, and the arrow key moves to the next box. */
+function fractionPad(q) {
+  const digit = (d) => `<button type="button" class="key" data-key="${d}">${d}</button>`;
+  const box = (id, label, extra = "", hint = "?") => `<input id="${id}" class="answer-box frac-box ${extra}" inputmode="none" autocomplete="off" maxlength="4" aria-label="${label}" placeholder="${hint}">`;
+  return `
+    <form class="pad frac-pad" novalidate>
+      <div class="frac-entry">
+        ${q.mixed ? box("frac-w", "Whole number. Leave it empty if there isn't one", "frac-whole", "") : ""}
+        <div class="frac-stack">${box("frac-n", "Top number, the numerator")}<span class="frac-line" aria-hidden="true"></span>${box("frac-d", "Bottom number, the denominator")}</div>
+      </div>
+      <p class="frac-tip muted small">${q.mixed ? "A whole number goes in the big box, if there is one." : "Tap a box, then type."}</p>
+      <div class="keys">
+        ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(digit).join("")}
+        <button type="button" class="key soft" data-key="next" aria-label="Next box">${icon("i-next")}</button>${digit(0)}
+        <button type="button" class="key soft" data-key="del" aria-label="Delete">${icon("i-del")}</button>
+      </div>
+      <button type="submit" class="piece primary check" data-check disabled>Check</button>
+    </form>`;
+}
+
+function wireFraction(app, submit) {
+  const boxes = ["#frac-w", "#frac-n", "#frac-d"].map((id) => app.querySelector(id)).filter(Boolean);
+  const [w, n, d] = [app.querySelector("#frac-w"), app.querySelector("#frac-n"), app.querySelector("#frac-d")];
+  let active = n;
+  const pickBox = (b) => { active = b; boxes.forEach((x) => x.classList.toggle("on", x === b)); };
+  const value = () => ({ w: w?.value ?? "", n: n.value, d: d.value });
+  const refresh = () => { app.querySelector("[data-check]").disabled = !readFraction(value()); };
+  boxes.forEach((b) => {
+    b.addEventListener("focus", () => pickBox(b));
+    b.addEventListener("click", () => pickBox(b));
+    b.addEventListener("input", () => { b.value = b.value.replace(/\D/g, "").slice(0, 4); refresh(); });
+    // "/" or the arrow keys move between boxes, as on paper: top, then bottom.
+    b.addEventListener("keydown", (e) => {
+      if (e.key === "/" || e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); const next = boxes[boxes.indexOf(b) + 1]; if (next) next.focus(); }
+      if (e.key === "ArrowUp" || e.key === "ArrowLeft") { const prev = boxes[boxes.indexOf(b) - 1]; if (prev && !b.selectionStart) { e.preventDefault(); prev.focus(); } }
+    });
+  });
+  app.querySelectorAll("[data-key]").forEach((k) => k.addEventListener("click", () => {
+    const key = k.dataset.key;
+    if (key === "next") pickBox(boxes[(boxes.indexOf(active) + 1) % boxes.length]);
+    else if (key === "del") active.value = active.value.slice(0, -1);
+    else if (active.value.length < 4) active.value += key;
+    refresh();
+  }));
+  app.querySelector("form.pad").addEventListener("submit", (e) => { e.preventDefault(); const v = value(); if (readFraction(v)) submit(v); });
+  pickBox(n);
+  if (!matchMedia("(pointer: coarse)").matches) n.focus({ preventScroll: true });
+}
+
 /** Ordering: tap the numbers in order. Tap a placed number to send it back. */
 function orderPad(q) {
   // Long numbers stack top to bottom so they never get squeezed; short ones sit in a row.
@@ -138,7 +194,7 @@ function orderPad(q) {
       <ol class="slots" aria-label="Your order, ${first.toLowerCase()} first">${q.options.map(() => `<li class="slot"></li>`).join("")}</ol>
       ${long ? `<span class="order-end">${last}</span>` : ""}
       <div class="pool" role="group" aria-label="Numbers to put in order">
-        ${q.options.map((o, i) => `<button type="button" class="tile" data-tile="${i}">${esc(o.label)}</button>`).join("")}
+        ${q.options.map((o, i) => `<button type="button" class="tile" data-tile="${i}">${rich(o.label)}</button>`).join("")}
       </div>
       <button type="button" class="piece primary check" data-check disabled>Check</button>
     </div>`;
@@ -164,7 +220,7 @@ function choices(q) {
   // Long options (like 6,000,000 or a number in words) get a full row each, so they're never squeezed.
   const long = q.options.some((o) => o.label.length > 6);
   return `<div class="options ${q.options.length === 4 && !long ? "four" : ""}" role="group" aria-labelledby="q-text">
-      ${q.options.map((o, i) => `<button class="option" data-option="${i}" aria-keyshortcuts="${i + 1}"><span class="letter" aria-hidden="true">${"ABCD"[i]}</span><span>${esc(o.label)}</span></button>`).join("")}
+      ${q.options.map((o, i) => `<button class="option" data-option="${i}" aria-keyshortcuts="${i + 1}"><span class="letter" aria-hidden="true">${"ABCD"[i]}</span><span>${rich(o.label)}</span></button>`).join("")}
     </div>`;
 }
 
@@ -175,8 +231,8 @@ function answer(ctx, session, progress, turn, given, button) {
   turn.tries++;
   const app = ctx.app;
   const reveal = app.querySelector("#reveal");
-  const shown = q.input === "number" ? (q.money ? "£" : "") + fmt(Number(String(given).replace(/[\s,£]/g, "").replace("−", "-")))
-    : q.input === "order" ? given.map(fmt).join(", ") : q.options.find((o) => o.value === given)?.label;
+  const shown = q.input === "number" ? answerText(q, Number(String(given).replace(/[\s,£]/g, "").replace("−", "-")))
+    : q.input === "fraction" ? answerText(q, readFraction(given)) : answerText(q, given);
 
   if (result.right) {
     play("right", ctx.settings.sound);
@@ -186,8 +242,8 @@ function answer(ctx, session, progress, turn, given, button) {
     reveal.innerHTML = `
       <section class="reveal good" aria-labelledby="verdict">
         <h2 id="verdict">${icon("i-check")}${turn.tries === 1 ? pickOne(["Right!", "Spot on.", "That's it.", "Nicely done."]) : "Got it on your second go."}</h2>
-        <p>${esc(q.why)}</p>
-        <details><summary>How?</summary><ol class="steps">${q.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol></details>
+        <p>${rich(q.why)}</p>
+        <details><summary>How?</summary><ol class="steps">${q.steps.map((s) => `<li>${rich(s)}</li>`).join("")}</ol></details>
         <button class="piece primary" data-next>${session.index + 1 >= session.plan.length ? "Finish" : "Next question"}</button>
       </section>`;
     ctx.say(`Right. ${q.why}`);
@@ -201,10 +257,10 @@ function answer(ctx, session, progress, turn, given, button) {
     sheet(ctx, `
       <div class="sheet-head">
         <span class="bulb">${icon("s-problem-solving")}</span>
-        <div><h2 id="sheet-title">Not yet. Let's look again.</h2><p class="muted">You answered ${esc(shown)}</p></div>
+        <div><h2 id="sheet-title">Not yet. Let's look again.</h2><p class="muted">You answered ${rich(shown)}</p></div>
       </div>
-      <p>${esc(result.says ?? "Have another look at the question.")}</p>
-      <p class="hint-line"><strong>Hint:</strong> ${esc(q.hint)}</p>
+      <p>${rich(result.says ?? "Have another look at the question.")}</p>
+      <p class="hint-line"><strong>Hint:</strong> ${rich(q.hint)}</p>
       <div class="actions two">
         <button class="piece primary" data-retry>Try again</button>
         <button class="piece quiet" data-show>Show me how</button>
@@ -213,6 +269,12 @@ function answer(ctx, session, progress, turn, given, button) {
         closeSheet(app);
         const input = app.querySelector("#answer");
         if (input) { input.value = ""; input.dispatchEvent(new Event("input")); if (!matchMedia("(pointer: coarse)").matches) input.focus(); }
+        const top = app.querySelector("#frac-n");
+        if (top) {
+          app.querySelectorAll(".frac-box").forEach((b) => { b.value = ""; });
+          top.dispatchEvent(new Event("input")); top.click();
+          if (!matchMedia("(pointer: coarse)").matches) top.focus();
+        }
       },
       show: () => worked(ctx, session, progress, turn),
     });
@@ -231,14 +293,14 @@ function worked(ctx, session, progress, turn, says = null) {
   session.shown++;
   finishTurn(session, progress, turn, false);
   session.plan = addSimilar(session.plan, session.index, sk.id, Math.floor(Math.random() * 2 ** 31));
-  const answerLabel = q.input === "number" ? (q.money ? "£" : "") + fmt(q.answer) : q.input === "order" ? q.answer.map(fmt).join(", ") : q.options.find((o) => o.value === q.answer).label;
+  const answerLabel = answerText(q, q.answer);
   sheet(ctx, `
     <div class="sheet-head">
       <span class="bulb">${icon("s-problem-solving")}</span>
-      <div><h2 id="sheet-title">Here's how to work it out</h2>${says ? `<p class="muted">${esc(says)}</p>` : ""}</div>
+      <div><h2 id="sheet-title">Here's how to work it out</h2>${says ? `<p class="muted">${rich(says)}</p>` : ""}</div>
     </div>
-    <ol class="steps numbered">${q.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
-    <p class="answer-line">The answer is <strong>${esc(answerLabel)}</strong>.</p>
+    <ol class="steps numbered">${q.steps.map((s) => `<li>${rich(s)}</li>`).join("")}</ol>
+    <p class="answer-line">The answer is <strong>${rich(answerLabel)}</strong>.</p>
     <p class="muted small">A question like this will come back later, so you can try the method yourself.</p>
     <button class="piece primary" data-next>${session.index + 1 >= session.plan.length ? "Finish" : "Next question"}</button>`, {});
   ctx.say(`Here's how to work it out. ${q.steps.join(" ")} The answer is ${answerLabel}.`);
@@ -254,10 +316,14 @@ function finishTurn(session, progress, turn, firstTry) {
 function lock(app, q, given, right) {
   app.querySelectorAll("[data-key], [data-check], [data-option], [data-tile], [data-placed]").forEach((b) => { b.disabled = true; });
   if (q.input === "order") app.querySelector(".order-pad")?.classList.add("answered", right ? "is-right" : "shown");
+  if (q.input === "fraction") {
+    app.querySelectorAll(".frac-box").forEach((b) => { b.readOnly = true; b.classList.remove("on"); if (right) b.classList.add("is-right"); });
+    app.querySelector(".pad")?.classList.add("answered");
+  }
   const input = app.querySelector("#answer");
   if (input) {
     input.readOnly = true;
-    if (right) { input.classList.add("is-right"); input.value = fmt(q.answer); }
+    if (right) { input.classList.add("is-right"); input.value = q.money ? fmtMoney(q.answer) : fmt(q.answer); }
     // The pad has done its job: fold it away so the explanation sits right under the answer.
     app.querySelector(".pad")?.classList.add("answered");
   }

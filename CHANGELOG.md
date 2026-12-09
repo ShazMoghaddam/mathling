@@ -1,5 +1,35 @@
 # Changelog
 
+## v0.7.0 (2026-12-09)
+
+**Fractions and decimals for Years 3 and 4: 18 skills**, each quoting its statement from the DfE programmes of study
+word for word, with ready-to-progress codes (3F–1, 3F–2, 3F–3, 3F–4, 4F–3) where they clearly apply. The Fractions
+strand opens for Years 3 and 4, and Mathling has 90 skills. Years 5 and 6, with percentages, follow next.
+
+- **Year 3:** counting in tenths and dividing by 10; what fraction is shaded; fractions of a set of objects; fractions
+  on a number line, and how far to 1 whole; equivalent fractions with diagrams; adding and taking away fractions
+  within one whole; comparing unit fractions and fractions with the same bottom number; fraction problems.
+- **Year 4:** families of equivalent fractions, both ways (3⁄4 = 9⁄12 and 9⁄12 = 3⁄4); counting in hundredths and
+  dividing tenths by 10; fractions of amounts, and working back to the whole (3⁄4 of a number is 18); adding and taking
+  away fractions past one whole, and from whole numbers (2 − 3⁄8); tenths and hundredths as decimals; a half, a quarter
+  and three quarters as decimals; dividing by 10 and 100, and the value of each digit; rounding decimals to the
+  nearest whole number; comparing decimals; money and measure problems with 2 decimal places.
+- **Fraction boxes.** A new way to answer: the number pad types into a top box and a bottom box, with a whole-number
+  box in front when the answer can be a mixed number. On a computer, "/" or the arrow keys move between boxes. Answers
+  are marked by value, so 2⁄4 is right for 1⁄2 and 7⁄4 is right for 1 3⁄4.
+- **Fractions look like fractions.** Every fraction in a question, explanation or option is drawn stacked, the way
+  children write it, and read aloud and to screen readers as words ("3 quarters").
+- **New pictures:** fraction bars (two bars show equivalent fractions), circles cut into slices, counters in equal
+  groups, and a hundred square for hundredths.
+- **New slips spotted and explained**, including adding the bottom numbers, counting the lines on a number line
+  instead of the gaps, adding the same number to the top and bottom, thinking a bigger bottom number means a bigger
+  unit fraction, writing 1⁄4 as 0.14, comparing decimals by their last digit, and counting on from 0.09 to "0.010".
+- Money answers always show pence: £1.50, never £1.5.
+- The layout check now plays through the fraction boxes too.
+- 141 tests, with every new skill checked over 3,000 questions against a second, separate working-out.
+- One small note on wording: the GOV.UK web page reads "tenths or hundreds" in one Year 4 statement. Mathling uses
+  "tenths or hundredths", as in the statutory PDF.
+
 ## v0.6.0 (2026-12-09)
 
 **Multiplication and division for Years 5 and 6: 18 skills**, each quoting its statement from the DfE programmes of
