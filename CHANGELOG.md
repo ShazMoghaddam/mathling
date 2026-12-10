@@ -1,5 +1,33 @@
 # Changelog
 
+## v1.0.0 (2026-12-10)
+
+**Mathling 1.0: the whole Key Stage 2 curriculum, Years 3 to 6, checked for accessibility.** 210+ skills across 9
+strands, each quoting its statement from the DfE programmes of study, with an explanation for every answer.
+
+This release is the accessibility audit and its fixes:
+
+- **A new accessibility check**, `npm run check-a11y`: axe-core runs every WCAG 2.2 A and AA rule on every kind of
+  screen, light and dark, including a question of every answer type with its help panel and worked method. It also
+  plays a practice session with the keyboard alone and checks the help panel keeps focus inside it.
+- **The help panel keeps focus inside it** while it's open: the page behind is made inert, so Tab and screen readers
+  can't wander behind it.
+- **Every screen has its own page title**, taken from its heading, so screen readers and browser tabs say where you
+  are. Practice screens are called "Practice".
+- **Clearer focus rings on answer boxes and form fields**: a solid ring round the box you're typing in, instead of a
+  pale glow that was hard to see (it was 1.2:1; it's now well over 3:1).
+- **Chart colours all stand out at least 3:1** from the card behind them. The amber bars were 2.5:1 and the green
+  ones only just reached 3:1, so both are now a little deeper.
+- **The skip link** now says "Skip to main content" and jumps to the heading without changing screen. Before, it
+  could send you back to the start in the middle of a practice session.
+- **Clearer names for pair boxes** for screen readers: "The value of a", or "The value of the triangle" in the shape
+  puzzles, instead of just the letter or the symbol.
+- **The Mixed times tables button** now has a spoken name that matches what it shows.
+- **An accessibility statement**, [docs/accessibility.md](docs/accessibility.md): what's built in, how it's checked,
+  the known limits, and how to report a problem.
+- Text spacing checked on every kind of screen with WCAG's larger spacing: nothing is cut off.
+- 271 tests, including new ones for chart contrast, zoom and reduced motion.
+
 ## v0.16.0 (2026-12-10)
 
 **Polish before v1.0.0: new pictures, a tighter skill map, a banner and a social preview.**
