@@ -12,6 +12,7 @@ import { MEASUREMENT_Y5_Y6 } from "./measurement-y5-y6.js";
 import { GEOMETRY } from "./geometry.js";
 import { GEOMETRY_Y5_Y6 } from "./geometry-y5-y6.js";
 import { STATISTICS } from "./statistics.js";
+import { RATIO_ALGEBRA } from "./ratio-algebra.js";
 
 export const SKILLS = [
   ...PLACE_VALUE,
@@ -25,6 +26,7 @@ export const SKILLS = [
   ...GEOMETRY,
   ...GEOMETRY_Y5_Y6,
   ...STATISTICS,
+  ...RATIO_ALGEBRA,
 ];
 
 export const skill = (id) => SKILLS.find((s) => s.id === id) ?? null;

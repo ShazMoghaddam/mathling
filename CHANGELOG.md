@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.14.0 (2026-12-10)
+
+**Ratio and algebra for Year 6: 12 skills**, each quoting its statement from the DfE programmes of study word for word,
+with the ready-to-progress codes 6AS/MD–3 and 6AS/MD–4 where they clearly apply. Every strand of the curriculum now
+has its skills, and Mathling has 199 skills.
+
+- **Ratio and proportion:** scaling recipes up and down through groups, "for every" problems, percentages of amounts
+  and measures, comparing scores with percentages, similar shapes and scale factors, and unequal sharing.
+- **Algebra:** using formulae, finding any term of a sequence, choosing the rule for a sequence in words or as an nth
+  term, solving and writing equations for missing numbers, pairs of unknowns, and counting combinations.
+- **A new answer type for two unknowns:** two boxes, a = and b =. When any pair that fits an equation is right, any
+  pair that fits is marked right, and the worked help says "one answer is".
+- **New pictures:** a bar model with equal parts and a total bracket, and two similar rectangles drawn to scale.
+- **Equations stay on one line**, so 5x + 2y = 12 never breaks in the middle on a small phone.
+- **New slips spotted and explained**, including adding the difference instead of scaling, finding one part but not
+  multiplying, sharing equally when the shares aren't equal, giving the part that's left instead of the percentage,
+  comparing raw scores out of different totals, counting one step too many along a sequence, undoing an equation in
+  the wrong order, ignoring the number in front of a letter, and adding choices instead of multiplying them.
+- The README's "Decisions, and why" explains "for every" instead of colon notation, the bar models, marking any pair
+  that fits, and picking sequence rules.
+- The layout check now fills in pairs of unknowns too.
+- 255 tests, with every new skill checked over 3,000 questions against a second, separate working-out.
+
 ## v0.13.0 (2026-12-10)
 
 **Statistics for Years 3 to 6: 12 skills**, each quoting its statement from the DfE programmes of study word for word.
