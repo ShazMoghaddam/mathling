@@ -16,9 +16,9 @@ go, then walks through the method.
 It runs in any browser on a phone, tablet, laptop or desktop. No app to install, no account, no adverts, and nothing
 leaves the device.
 
-> **Mathling is being built in stages.** v0.12.0 has place value, addition and subtraction, multiplication and
-> division, fractions, decimals and percentages, measurement, and shape and angles for Years 3 to 6, with a Times
-> tables screen: 175 skills. Statistics, ratio and algebra, and problem solving come next. See the [roadmap](#roadmap) and [everything covered so far](docs/skills.md).
+> **Mathling is being built in stages.** v0.13.0 has place value, addition and subtraction, multiplication and
+> division, fractions, decimals and percentages, measurement, shape and angles, and statistics for Years 3 to 6, with a
+> Times tables screen: 180+ skills. Ratio and algebra, and problem solving come next. See the [roadmap](#roadmap) and [everything covered so far](docs/skills.md).
 
 ## How it helps children learn
 
@@ -133,6 +133,10 @@ contributors know it's deliberate.
 | **Shapes are often turned**, and right angles, lines of symmetry and names still have to be spotted. | Children often think a square turned on its corner is a different shape, or that a right angle must point up. The curriculum asks for shapes "in different orientations". |
 | **Drawing is practised by choosing the right picture.** "Draw given angles" becomes "Which picture shows 135°?", and making nets becomes "Which net folds into a cube?". | The app can't check a drawing fairly yet. Choosing between pictures still tests the same understanding, and every wrong picture comes from a real mistake. |
 | **Protractor angles are in steps of 5°, read exactly.** | On a phone screen, reading to the nearest degree is fiddly. Steps of 5° keep every answer clear-cut, and reading the wrong scale (130° instead of 50°) is still spotted and explained. |
+| **Charts are drawn with [Bezel Charts](https://github.com/ShazMoghaddam/bezel-charts)**, with its hide-values option on. | Reading a chart is the skill, so no chart shows its numbers on the bars or in a tooltip. Bezel Charts is open source and made by the same person, and using it here found gaps that were then added to it for everyone. |
+| **Every chart has a hidden data table for screen readers**, except when spotting a wrong bar is the question. | A blind child can't read a bar's height, but they can still answer from the same numbers. Where the question is "which bar is wrong?", a table would give the answer away, so the chart is described in words instead. |
+| **Presenting data is practised by spotting the bar drawn wrong.** | As with angles and nets, the app can't check a drawn chart yet. Finding the one bar that doesn't match the table tests the same skill: reading the scale and matching each number to its bar. |
+| **Graphs use friendly numbers.** Every point sits on a gridline, and pie charts split into halves, thirds, quarters, sixths and eighths. | The curriculum is about reading and using graphs, not guessing between gridlines. Clear-cut values keep every answer exact. |
 | **Remainders depend on the question.** 31 children in minibuses of 8 needs 4 minibuses, not 3 r 7. | That's what the curriculum asks for ("interpret remainders appropriately for the context"), and it's where children most often go wrong. |
 | **Order of operations is said in plain words**: brackets first, then × and ÷, then + and −. | Mnemonics like BODMAS and BIDMAS can suggest division always comes before multiplication, or addition before subtraction. Plain words avoid that. |
 | **Halfway rounds up** (2.5 rounds to 3). | It's the rule taught in primary schools in England. |
@@ -240,8 +244,9 @@ scripts/check-layout.mjs   plays every screen and skill at four widths and repor
 | v0.9.0 | Measurement for Years 3 and 4: 16 skills, clocks, rulers, jugs, perimeter and area |
 | v0.10.0 | Measurement for Years 5 and 6: 16 skills, timetables, imperial units, area and volume |
 | v0.11.0 | Shape and angles for Years 3 and 4: 14 skills, picture answers and coordinates |
-| **v0.12.0** | Shape and angles for Years 5 and 6: 15 skills, protractors, nets, circles and four quadrants (this release) |
-| v0.13.0 onwards | Statistics, ratio and algebra, problem solving |
+| v0.12.0 | Shape and angles for Years 5 and 6: 15 skills, protractors, nets, circles and four quadrants |
+| **v0.13.0** | Statistics for Years 3 to 6: 12 skills, pictograms, bar charts, tables, line graphs, pie charts and the mean, drawn with Bezel Charts (this release) |
+| v0.14.0 onwards | Ratio and algebra, problem solving |
 | v1.0.0 | Every strand for Years 3 to 6, an accessibility audit, banner and launch |
 
 ## Licence

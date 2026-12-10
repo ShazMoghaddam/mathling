@@ -44,10 +44,10 @@ function audit() {
     }
   }
   for (const svg of document.querySelectorAll("#app svg[viewBox], .sheet-layer svg[viewBox]")) {
-    const [, , w, h] = svg.getAttribute("viewBox").split(/\s+/).map(Number);
+    const [x0, y0, w, h] = svg.getAttribute("viewBox").split(/\s+/).map(Number);
     for (const t of svg.querySelectorAll("text")) {
       const b = t.getBBox();
-      if (b.x < -0.5 || b.x + b.width > w + 0.5 || b.y < -0.5 || b.y + b.height > h + 0.5) found.push(`picture label off the edge: "${t.textContent}"`);
+      if (b.x < x0 - 0.5 || b.x + b.width > x0 + w + 0.5 || b.y < y0 - 0.5 || b.y + b.height > y0 + h + 0.5) found.push(`picture label off the edge: "${t.textContent}"`);
     }
   }
   return found;
