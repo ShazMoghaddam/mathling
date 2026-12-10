@@ -198,22 +198,22 @@ p { margin: 0; }
 .tables-text span { color: var(--muted); font-size: 14px; line-height: 1.35; }
 .tables-card > .icon { color: var(--muted); }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; margin-top: 6px; }
-.strands { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.strands { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .strands li { display: flex; }
 .strands li.wide { grid-column: 1 / -1; }
 .strand {
-  position: relative; width: 100%; border: 0; border-radius: 20px; background: var(--tint); color: var(--on); text-align: left;
-  min-height: 72px; padding: 12px; display: grid; grid-template-columns: 40px 1fr; align-items: center; column-gap: 10px;
-  box-shadow: 0 4px 0 color-mix(in srgb, var(--tint) 70%, #000); transition: transform .12s ease, box-shadow .12s ease;
+  position: relative; width: 100%; border: 0; border-radius: 16px; background: var(--tint); color: var(--on); text-align: left;
+  min-height: 58px; padding: 9px 11px; display: grid; grid-template-columns: 34px 1fr; align-items: center; column-gap: 9px;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--tint) 70%, #000); transition: transform .12s ease, box-shadow .12s ease;
 }
 button.strand:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--tint) 70%, #000); }
 .strand.locked { background: color-mix(in srgb, var(--tint) 16%, var(--card)); color: var(--ink); box-shadow: none; border: 1.5px dashed color-mix(in srgb, var(--tint) 45%, var(--line)); }
-.strand .ring, .strand .strand-icon { grid-area: 1 / 1; width: 40px; height: 40px; }
+.strand .ring, .strand .strand-icon { grid-area: 1 / 1; width: 34px; height: 34px; }
 .strand .ring circle { fill: none; stroke: currentColor; stroke-width: 4; opacity: .25; }
 .strand .ring .fill { opacity: 1; stroke-linecap: round; }
 .strand .strand-icon { display: flex; align-items: center; justify-content: center; }
-.strand .strand-icon .icon { width: 20px; height: 20px; stroke-width: 2; }
-.strand-name { font-size: 15px; font-weight: 700; line-height: 1.25; }
+.strand .strand-icon .icon { width: 17px; height: 17px; stroke-width: 2; }
+.strand-name { font-size: 14px; font-weight: 700; line-height: 1.2; }
 .strand.locked { grid-template-rows: auto auto; row-gap: 2px; }
 .strand.locked .ring, .strand.locked .strand-icon { grid-row: 1 / span 2; }
 .soon { grid-column: 2; justify-self: start; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--card); color: var(--muted); }
@@ -443,6 +443,7 @@ button.strand:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix
 .foot-brand { color: #FFFFFF; text-decoration: none; display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; margin-bottom: 4px; }
 .foot-brand .logo { width: 28px; height: 28px; }
 .foot-head { font-weight: 700; }
+.foot-also { margin-top: 8px; max-width: 30ch; }
 
 @media (max-width: 760px) {
   .site-foot { grid-template-columns: 1fr; gap: 20px; background: linear-gradient(170deg, var(--foot-a) 0 66%, var(--foot-b) 66% 100%); }
@@ -474,9 +475,9 @@ button.strand:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix
 /* Very narrow phones: the ring sits above the name, so long names ("Measurement", "Fractions, decimals, %") get the
    full width of the tile instead of being squeezed beside it */
 @media (max-width: 360px) {
-  .strand, .strand.locked { grid-template-columns: 1fr; grid-template-rows: auto; row-gap: 6px; padding: 10px 12px; align-content: start; }
-  .strand .ring, .strand .strand-icon, .strand.locked .ring, .strand.locked .strand-icon { width: 32px; height: 32px; grid-row: 1; grid-column: 1; }
-  .strand-name { grid-row: 2; font-size: 14px; }
+  .strand, .strand.locked { grid-template-columns: 1fr; grid-template-rows: auto; row-gap: 5px; padding: 9px 11px; align-content: start; }
+  .strand .ring, .strand .strand-icon, .strand.locked .ring, .strand.locked .strand-icon { width: 30px; height: 30px; grid-row: 1; grid-column: 1; }
+  .strand-name { grid-row: 2; font-size: 13.5px; }
   .soon { grid-column: 1; grid-row: 3; }
 }
 
