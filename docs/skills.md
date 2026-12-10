@@ -7,7 +7,7 @@ a little more often in practice.
 
 This file is generated from the code by `npm run skills-doc`, and a test checks it's up to date.
 
-**199 skills so far.** Strands not listed for a year are still to come.
+**211 skills so far.** Strands not listed for a year are still to come.
 
 ## Year 3
 
@@ -89,6 +89,14 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | Read bar charts with scales | Interpret and present data using bar charts, pictograms and tables. |  |
 | Check a bar chart against a table | Interpret and present data using bar charts, pictograms and tables. |  |
 | How many more? How many altogether? | Solve one-step and two-step questions using information presented in scaled bar charts and pictograms and tables. |  |
+
+### Problem solving
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| Two-step problems | Solve problems by applying their mathematics to a variety of routine and non-routine problems with increasing sophistication, including breaking down problems into a series of simpler steps and persevering in seeking solutions. |  |
+| Missing digit puzzles | Solve problems by applying their mathematics to a variety of routine and non-routine problems with increasing sophistication, including breaking down problems into a series of simpler steps and persevering in seeking solutions. |  |
+| Always, sometimes or never? | Solve problems by applying their mathematics to a variety of routine and non-routine problems with increasing sophistication, including breaking down problems into a series of simpler steps and persevering in seeking solutions. |  |
 
 ## Year 4
 
@@ -173,6 +181,14 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | Read time graphs | Interpret and present discrete and continuous data using appropriate graphical methods, including bar charts and time graphs. |  |
 | Discrete and continuous data | Interpret and present discrete and continuous data using appropriate graphical methods, including bar charts and time graphs. |  |
 | Compare, total and difference problems | Solve comparison, sum and difference problems using information presented in bar charts, pictograms, tables and other graphs. |  |
+
+### Problem solving
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| Two-step problems with measures | Solve problems by applying their mathematics to a variety of routine and non-routine problems with increasing sophistication, including breaking down problems into a series of simpler steps and persevering in seeking solutions. |  |
+| Work backwards | Solve problems by applying their mathematics to a variety of routine and non-routine problems with increasing sophistication, including breaking down problems into a series of simpler steps and persevering in seeking solutions. |  |
+| Always, sometimes or never? | Solve problems by applying their mathematics to a variety of routine and non-routine problems with increasing sophistication, including breaking down problems into a series of simpler steps and persevering in seeking solutions. |  |
 
 ## Year 5
 
@@ -261,6 +277,14 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 |---|---|:-:|
 | Line graph problems | Solve comparison, sum and difference problems using information presented in a line graph. |  |
 | Complete and read tables | Complete, read and interpret information in tables, including timetables. |  |
+
+### Problem solving
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| Multi-step problems | Solve problems by applying their mathematics to a variety of routine and non-routine problems with increasing sophistication, including breaking down problems into a series of simpler steps and persevering in seeking solutions. |  |
+| Missing digits in multiplication | Solve problems by applying their mathematics to a variety of routine and non-routine problems with increasing sophistication, including breaking down problems into a series of simpler steps and persevering in seeking solutions. |  |
+| Always, sometimes or never? | Solve problems by applying their mathematics to a variety of routine and non-routine problems with increasing sophistication, including breaking down problems into a series of simpler steps and persevering in seeking solutions. |  |
 
 ## Year 6
 
@@ -360,6 +384,14 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | Missing numbers as equations | Express missing number problems algebraically. |  |
 | Two unknowns | Find pairs of numbers that satisfy an equation with two unknowns. | 6AS/MD–4 |
 | Count the combinations | Enumerate possibilities of combinations of two variables. |  |
+
+### Problem solving
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| Multi-step problems with percentages and ratio | Solve problems by applying their mathematics to a variety of routine and non-routine problems with increasing sophistication, including breaking down problems into a series of simpler steps and persevering in seeking solutions. |  |
+| Work backwards through several steps | Solve problems by applying their mathematics to a variety of routine and non-routine problems with increasing sophistication, including breaking down problems into a series of simpler steps and persevering in seeking solutions. |  |
+| Always, sometimes or never? | Solve problems by applying their mathematics to a variety of routine and non-routine problems with increasing sophistication, including breaking down problems into a series of simpler steps and persevering in seeking solutions. |  |
 
 ---
 
