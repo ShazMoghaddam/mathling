@@ -582,3 +582,19 @@ button.strand:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix
 .coord-grid .mirror { stroke: var(--brand); stroke-width: 2.5; stroke-dasharray: 7 5; }
 .coord-grid .pt-label, .angle-set text, .geo text { paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
 .protractor text { paint-order: stroke; stroke: color-mix(in srgb, var(--tint, var(--brand)) 14%, var(--card)); stroke-width: 3px; }
+
+/* Statistics: Bezel Charts in Mathling's type, full width, and data tables */
+.chart-pic svg.bz { width: 100%; height: auto; max-width: 420px; display: block; margin: 0 auto; }
+.data-table { border-collapse: collapse; margin: 0 auto; font-size: 15px; font-variant-numeric: tabular-nums; }
+.data-table caption { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.data-table th, .data-table td { padding: 6px 12px; border-bottom: 1.5px solid var(--line); text-align: center; }
+.data-table thead th { font-size: 13px; color: var(--muted); }
+.data-table tbody th { text-align: left; font-weight: 700; }
+.chart-pic .chart-title { order: -1; text-align: center; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+.table-pic { overflow-x: auto; max-width: 100%; }
+@media (max-width: 380px) {
+  .data-table { font-size: 14px; }
+  .data-table th, .data-table td { padding: 6px 7px; }
+}
+/* Bezel Charts lays its labels out for 10px text, so keep chart text near that size in Mathling's font. */
+.pic svg.bz text { font: 600 11px "Lexend", sans-serif; }
