@@ -6,10 +6,15 @@
      {
        prompt,                 what the child reads
        speak?,                 how read-aloud should say it, when the prompt has symbols (e.g. "4,732")
-       input: "number" | "choice" | "order" | "fraction" | "time" | "coord",
+       input: "number" | "choice" | "order" | "fraction" | "time" | "coord" | "pair",
        answer,                 a number for "number", the right option's value for "choice", the values in the
                                right order for "order", { w, n, d } for "fraction" (whole, top, bottom), and
-                               { h, m } for "time" (hours 0 to 23, minutes), and { x, y } for "coord"
+                               { h, m } for "time" (hours 0 to 23, minutes), and { x, y } for "coord" and "pair"
+       names?,                 for "pair": the two letters, such as ["a", "b"]. x is the first, y the second
+       fits?,                  for "pair", when any pair that fits an equation is right: { x, y, total } for
+                               x × first + y × second = total (y can be negative, for a − b), or { product } for
+                               first × second = product. Both numbers must be whole numbers, 0 or more. answer
+                               is then one pair that fits, shown when the child asks to see how
        mixed?,                 for "fraction": show a box for a whole number, so 1 3⁄4 can be typed
        form?,                  for "fraction", when the question asks for a particular way of writing the answer:
                                "simplest", "mixed" or "improper". The right amount in another form is "nearly
@@ -164,6 +169,13 @@ export function readCoord(given) {
   return x === null || y === null ? null : coord(x, y);
 }
 
+/** Does a pair of whole numbers fit the question's equation? */
+export function pairFits(fits, { x, y }) {
+  if (!fits || x < 0 || y < 0) return false;
+  return fits.product !== undefined ? x * y === fits.product : fits.x * x + fits.y * y === fits.total;
+}
+export const fmtPair = ({ x, y }, names = ["a", "b"]) => `${names[0]} = ${fmt(x)}, ${names[1]} = ${fmt(y)}`;
+
 /** Money is always shown with pence: £1.50, never £1.5. */
 export const fmtMoney = (v) => (Number.isInteger(v) ? fmt(v) : fmt(Math.round(v * 100) / 100).replace(/\.(\d)$/, (_, d) => `.${d}0`));
 /** An answer as the child sees it: £1.50, 3⁄4 or 4,732. */
@@ -171,6 +183,7 @@ export function answerText(q, value) {
   if (q.input === "fraction") return fmtFrac(value);
   if (q.input === "time") return fmtTime(value, q.clock === "24" ? "24" : "12");
   if (q.input === "coord") return fmtCoord(value);
+  if (q.input === "pair") return fmtPair(value, q.names);
   if (q.unit) return `${q.money ? "£" : ""}${q.money ? fmtMoney(value) : fmt(value)}${q.unit === "°" ? "" : " "}${q.unit}`;
   if (q.input === "order") return value.map(fmt).join(", ");
   if (q.input === "choice") return q.options.find((o) => o.value === value)?.label ?? String(value);
@@ -202,10 +215,10 @@ function formMessage(q, value) {
 /** Check an answer. Returns { right, says, key, label }: for a wrong answer that matches a known slip, says is
     what to tell the child and key and label describe the slip for the grown-up corner. Otherwise they're null. */
 export function check(question, given) {
-  if (question.input === "coord") {
+  if (question.input === "coord" || question.input === "pair") {
     const value = readCoord(given);
     if (!value) return { right: false, empty: true, says: null, key: null, label: null };
-    if (value.x === question.answer.x && value.y === question.answer.y) return { right: true, says: null, key: null, label: null };
+    if ((value.x === question.answer.x && value.y === question.answer.y) || pairFits(question.fits, value)) return { right: true, says: null, key: null, label: null };
     const known = question.mistakes.find((m) => m.answer.x === value.x && m.answer.y === value.y);
     return { right: false, says: known?.says ?? null, key: known?.key ?? null, label: known?.label ?? null };
   }

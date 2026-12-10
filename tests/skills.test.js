@@ -1231,6 +1231,134 @@ const SECOND_WAY = {
     const pct = Math.round((n / d) * 100000) / 1000;
     return q.input === "choice" ? `${fmt(pct)}%` : pct;
   },
+
+  // Ratio and algebra
+  "y6-ra-scaling": (q) => {
+    const [, from, have, to] = q.prompt.match(/for (\d+) people uses ([\d,]+) .*?for (\d+) people/).map((x, i) => (i ? num(x) : x));
+    return (have * to) / from;
+  },
+  "y6-ra-for-every": (q) => {
+    const [, a, b] = q.prompt.match(/^For every (\d+) .+? there (?:is|are) (\d+) /).map(Number);
+    const firstGroup = q.prompt.replace(/^For every \d+ /, "");
+    const asked = q.prompt.match(/How many (.+?) are there\?$/)[1];
+    const isFirst = firstGroup.startsWith(asked.replace(/(ren|s)$/, ""));
+    const known = q.prompt.match(/There are (\d+) (?!altogether)/);
+    if (known) return (num(known[1]) / b) * a;
+    const total = num(q.prompt.match(/There are (\d+) altogether/)[1]);
+    return (total / (a + b)) * (isFirst ? a : b);
+  },
+  "y6-ra-percent-of": (q) => {
+    const toSmall = { kg: 1000, m: 100, litres: 1000, km: 1000 };
+    const m = q.prompt.match(/What is (\d+)% of ([\d,]+) (kg|m|litres|km)\?/);
+    if (m) return (Number(m[1]) / 100) * num(m[2]) * toSmall[m[3]];
+    const plain = q.prompt.match(/What is (\d+)% of ([\d,]+)\?/);
+    if (plain) return (Number(plain[1]) * num(plain[2])) / 100;
+    const [, price, off] = q.prompt.match(/costs £([\d,]+)\. There's (\d+)% off/);
+    return (num(price) * Number(off)) / 100;
+  },
+  "y6-ra-percent-compare": (q) => {
+    const one = q.prompt.match(/scored (\d+) out of (\d+) in .+\. What percentage is that\?$/);
+    if (one) return (100 * Number(one[1])) / Number(one[2]);
+    const [, n1, s1, o1, n2, s2, o2] = q.prompt.match(/, (\w+) scored (\d+) out of (\d+) and (\w+) scored (\d+) out of (\d+)\./);
+    const r1 = s1 / o1, r2 = s2 / o2;
+    return Math.abs(r1 - r2) < 1e-9 ? "They did equally well" : r1 > r2 ? n1 : n2;
+  },
+  "y6-ra-similar": (q) => {
+    const { a, b } = q.picture;
+    const pairs = [[a.top, b.top], [a.side, b.side]];
+    const full = pairs.find(([x, y]) => x !== null && y !== null);
+    const sf = full[1] / full[0];
+    if (/scale factor\?$/.test(q.prompt)) return sf;
+    const gap = pairs.find(([x, y]) => x === null || y === null);
+    return gap[0] === null ? gap[1] / sf : gap[0] * sf;
+  },
+  "y6-ra-sharing": (q) => {
+    const multi = { twice: 2, half: 2, "a third": 3, "a quarter": 4 };
+    const m = q.prompt.match(/^(\w+) has (twice|\d+ times|half|a third|a quarter) as many .+? as (\w+)\. They have (\d+) .+ altogether\. How many .+ does (\w+) have\?$/);
+    const k = multi[m[2]] ?? Number(m[2].split(" ")[0]);
+    const bigger = /twice|times/.test(m[2]) ? m[1] : m[3];
+    const part = Number(m[4]) / (k + 1);
+    return m[5] === bigger ? part * k : part;
+  },
+  "y6-al-formulae": (q) => {
+    // Evaluate the formula by putting the given values in place of its letter, as a calculator would.
+    const rhs = q.prompt.match(/(?:cost|P|T|y|c) = (.+?)(?:,| where|\. |\.$)/)[1];
+    const values = {};
+    const tickets = q.prompt.match(/cost of (\d+) tickets/); if (tickets) values.n = +tickets[1];
+    const lw = q.prompt.match(/l = (\d+) cm and w = (\d+) cm/); if (lw) { values.l = +lw[1]; values.w = +lw[2]; }
+    const kg = q.prompt.match(/a (\d+) kg chicken/); if (kg) values.k = +kg[1];
+    const x = q.prompt.match(/when x = (\d+)/); if (x) values.x = +x[1];
+    const tables = q.prompt.match(/round (\d+) tables/); if (tables) values.n = +tables[1];
+    const expr = rhs.replace(/×/g, "*").replace(/−/g, "-").replace(/(\d)([a-z])/g, "$1*$2").replace(/[a-z]/g, (v) => `(${values[v]})`);
+    return Function(`return ${expr}`)();
+  },
+  "y6-al-sequence-term": (q) => {
+    const n = Number(q.prompt.match(/the (\d+)(?:st|nd|rd|th) term\?$/)[1]);
+    const rule = q.prompt.match(/starts at (\d+) and goes up by (\d+)/);
+    const terms = rule ? [+rule[1], +rule[1] + +rule[2]] : q.prompt.match(/sequence: ([\d, ]+), …/)[1].split(", ").map(Number);
+    const list = [terms[0]];
+    while (list.length < n) list.push(list[list.length - 1] + (terms[1] - terms[0]));
+    return list[n - 1];
+  },
+  "y6-al-sequence-rule": (q) => {
+    const terms = q.prompt.match(/(-?\d+), (-?\d+), (-?\d+), (-?\d+), …/).slice(1).map(Number);
+    const makes = (rule) => {
+      const add = rule.match(/^Start at (\d+) and add (\d+) each time$/);
+      if (add) return terms.every((t, i) => t === +add[1] + i * +add[2]);
+      const dbl = rule.match(/^Start at (\d+) and double each time$/);
+      if (dbl) return terms.every((t, i) => t === +dbl[1] * 2 ** i);
+      const nth = rule.match(/^(\d*)n(?: ([+−]) (\d+))?$/);
+      const k = nth[1] === "" ? 1 : +nth[1], c = nth[2] ? (nth[2] === "+" ? +nth[3] : -nth[3]) : 0;
+      return terms.every((t, i) => t === k * (i + 1) + c);
+    };
+    return optionWhere(q, (v) => makes(v));
+  },
+  "y6-al-missing": (q) => {
+    const prompt = q.prompt.replace(/\u00a0/g, " ");
+    if (q.input === "choice") {
+      const letter = prompt.match(/if (\w) is the/)[1];
+      let start;
+      const given = prompt.match(/was given (\d+) more and now has (\d+)\./);
+      const gave = prompt.match(/gave (\d+) away\. \w+ has (\d+) left\./);
+      const packs = prompt.match(/^(\d+) packs of cards have (\d+) cards altogether/);
+      if (given) start = given[2] - given[1];
+      else if (gave) start = +gave[2] + +gave[1];
+      else start = packs[2] / packs[1];
+      const holds = (eq) => {
+        const [l, r] = eq.split(" = ");
+        return Function(`return ${l.replace(/×/g, "*").replace(/−/g, "-").replace(/÷/g, "/").replace(new RegExp(letter, "g"), `(${start})`)}`)() === Number(r);
+      };
+      return optionWhere(q, holds);
+    }
+    const eq = prompt.match(/^(\d+)\w ([+−]) (\d+) = (\d+)\./);
+    const think = prompt.match(/multiply it by (\d+), then (add|take away) (\d+)\. The answer is (\d+)\./);
+    const [m, plus, c, total] = eq ? [+eq[1], eq[2] === "+", +eq[3], +eq[4]] : [+think[1], think[2] === "add", +think[3], +think[4]];
+    for (let v = 0; v <= 100; v++) if (m * v + (plus ? c : -c) === total) return v;
+    return null;
+  },
+  "y6-al-two-unknowns": (q) => {
+    const prompt = q.prompt.replace(/\u00a0/g, " ");
+    const [A, B] = q.names;
+    const fits = prompt.match(/fits: (\d*)\w \+ (\d*)\w = (\d+)\.$/);
+    if (fits) {
+      const [ca, cb, total] = [fits[1] === "" ? 1 : +fits[1], fits[2] === "" ? 1 : +fits[2], +fits[3]];
+      assert.equal(ca * q.answer.x + cb * q.answer.y, total, `${prompt}: the example pair doesn't fit`);
+      for (const m of q.mistakes) assert.notEqual(ca * m.answer.x + cb * m.answer.y, total, `${prompt}: a slip fits the equation`);
+      return q.answer;
+    }
+    const sd = prompt.match(/= (\d+) and \w − \w = (\d+)\./);
+    if (sd) return { x: (+sd[1] + +sd[2]) / 2, y: (+sd[1] - +sd[2]) / 2 };
+    const t = prompt.match(/= (\d+), and \w is (twice|\d+ times) /);
+    const k = t[2] === "twice" ? 2 : Number(t[2].split(" ")[0]);
+    assert.ok(A && B);
+    return { x: (+t[1] / (k + 1)) * k, y: +t[1] / (k + 1) };
+  },
+  "y6-al-combinations": (q) => {
+    const pairs = q.prompt.replace(/\u00a0/g, " ").match(/a \+ b = (\d+)/);
+    if (pairs) { let count = 0; for (let a = 1; a < +pairs[1]; a++) count++; return count; }
+    const [, m, n] = q.prompt.match(/has (\d+) .+ and (\d+) /).map(Number);
+    return m * n;
+  },
 };
 
 test("every skill has a second way of checking its answers", () => {
@@ -1262,7 +1390,7 @@ for (const s of SKILLS) {
       else assert.deepEqual(q.answer, second, `${where}: the answer doesn't match the second way`);
       assert.ok(q.input === "order" ? q.answer.every(Number.isFinite) : q.input === "choice" ? q.answer !== undefined
         : q.input === "fraction" ? [q.answer.w, q.answer.n, q.answer.d].every(Number.isInteger) && q.answer.d > 0
-        : q.input === "coord" ? Number.isInteger(q.answer.x) && Number.isInteger(q.answer.y)
+        : q.input === "coord" || q.input === "pair" ? Number.isInteger(q.answer.x) && Number.isInteger(q.answer.y)
         : q.input === "time" ? Number.isInteger(q.answer.h) && q.answer.h >= 0 && q.answer.h < 24 && Number.isInteger(q.answer.m) && q.answer.m >= 0 && q.answer.m < 60
         : Number.isFinite(q.answer), where);
       if (q.input === "number" && !Number.isInteger(q.answer)) assert.ok(q.keys?.includes("."), `${where}: a decimal answer needs the decimal point key`);
@@ -1285,6 +1413,11 @@ for (const s of SKILLS) {
         assert.ok(!/data-tip=/.test(svg), `${where}: the chart mustn't carry tooltips`);
       }
       if (q.input === "coord") assert.ok(q.steps.join(" ").includes(`(${fmt(q.answer.x)}, ${fmt(q.answer.y)})`), `${where}: the worked method should reach the answer`);
+      if (q.input === "pair") {
+        assert.ok(q.names?.length === 2, `${where}: a pair needs its two letters`);
+        assert.ok(q.steps.join(" ").includes(`${q.names[0]} = ${fmt(q.answer.x)}`) && q.steps.join(" ").includes(`${q.names[1]} = ${fmt(q.answer.y)}`), `${where}: the worked method should reach the answer`);
+        assert.ok(q.answer.x >= 0 && q.answer.y >= 0, `${where}: pairs are whole numbers, 0 or more`);
+      }
       if (q.input === "coord" && (q.answer.x < 0 || q.answer.y < 0)) assert.ok(q.keys?.includes("−"), `${where}: negative coordinates need the minus key`);
       if (q.input === "time") assert.ok(q.steps.join(" ").includes(fmtTime(q.answer, q.clock === "24" ? "24" : "12")), `${where}: the worked method should reach the answer`);
       if (q.money && q.input === "number" && !Number.isInteger(q.answer)) assert.ok(q.steps.join(" ").includes(fmtMoney(q.answer)), `${where}: money in the method shows pence`);
