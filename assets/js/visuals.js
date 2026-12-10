@@ -45,6 +45,8 @@ export function picture(p) {
   if (p.kind === "circle") return circleParts(p);
   if (p.kind === "chart") return chart(p);
   if (p.kind === "table") return dataTable(p);
+  if (p.kind === "bar-model") return barModel(p);
+  if (p.kind === "similar") return similar(p);
   return "";
 }
 
@@ -145,6 +147,55 @@ function division({ dividend, divisor }) {
       <span class="bus-out"></span>${digits.map(() => `<span class="cols-blank"></span>`).join("")}
       <span class="bus-div">${divisor}</span>${digits.map((d) => `<span class="bus-in">${d}</span>`).join("")}
     </div></figure>`;
+}
+
+/* ---------- Ratio ---------- */
+
+/** A bar model, as taught in schools: one bar per person or thing, made of equal parts. Each row can show a value
+    in its parts (text) and a number at its end (end), and a bracket can show the total of every row (total).
+    rows: [{ label, parts, text?, end? }] */
+function barModel({ rows, total = null }) {
+  const most = Math.max(...rows.map((r) => r.parts));
+  // Names are letters, which run wider than digits: about 10.5px each at 14px bold.
+  const lab = Math.max(...rows.map((r) => [...r.label].length * 10.5)) + 16;
+  const u = Math.min(44, Math.floor(210 / most)), H = 34, gap = 12;
+  const ends = rows.map((r) => (r.end === undefined ? 0 : labelWidth(r.end) + 14));
+  const right = lab + most * u;
+  const bracket = total === null ? 0 : 20 + labelWidth(total) + 6;
+  const W = right + Math.max(...ends, 0) + bracket + 6, Hall = rows.length * (H + gap) - gap + 8;
+  const body = rows.map((r, i) => {
+    const y = 4 + i * (H + gap);
+    const boxes = Array.from({ length: r.parts }, (_, k) => `<rect x="${lab + k * u}" y="${y}" width="${u}" height="${H}"/>${r.text === undefined ? "" : `<text x="${lab + k * u + u / 2}" y="${y + H / 2}" dy=".35em" text-anchor="middle">${r.text}</text>`}`).join("");
+    return `<text class="bm-name" x="${lab - 10}" y="${y + H / 2}" dy=".35em" text-anchor="end">${r.label}</text>${boxes}${r.end === undefined ? "" : `<text x="${lab + r.parts * u + 10}" y="${y + H / 2}" dy=".35em">${r.end}</text>`}`;
+  }).join("");
+  const bx = right + Math.max(...ends, 0) + 8;
+  const br = total === null ? "" : `<path class="bm-bracket" d="M${bx} 4h6V${Hall - 4}h-6M${bx + 6} ${Hall / 2}h6"/><text x="${bx + 16}" y="${Hall / 2}" dy=".35em">${total}</text>`;
+  const words = rows.map((r) => `${r.label}: ${r.parts} equal part${r.parts === 1 ? "" : "s"}${r.text !== undefined ? `, each ${r.text === "?" ? "unknown" : r.text}` : ""}${r.end !== undefined ? `, worth ${r.end === "?" ? "an unknown amount" : r.end} in all` : ""}`).join("; ");
+  const label = `A bar model. ${words}${total === null ? "" : `. Altogether: ${total === "?" ? "unknown" : total}`}.`;
+  return `<figure class="pic"><svg class="bar-model" viewBox="0 0 ${W.toFixed(0)} ${Hall}" role="img" aria-label="${label}" style="max-width:${Math.min(W * 1.15, 380).toFixed(0)}px">${body}${br}</svg></figure>`;
+}
+
+/** Two similar rectangles, A and B, each side labelled or marked "?". Drawn to scale. a, b: { w, h, top, side } */
+function similar({ a, b, unit = "cm" }) {
+  const k = Math.min(110 / Math.max(a.w, b.w), 110 / Math.max(a.h, b.h));
+  const lab = (v) => (v === null ? "?" : `${fmt(v)} ${unit}`);
+  const pad = 30, top = 28;
+  const Hh = Math.max(a.h, b.h) * k;
+  const draw = (r, x0, name) => {
+    const w = r.w * k, h = r.h * k, y0 = top + (Hh - h);
+    return `<rect x="${x0}" y="${y0.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>`
+      + `<text x="${(x0 + w / 2).toFixed(1)}" y="${(y0 - 9).toFixed(1)}" text-anchor="middle">${lab(r.top)}</text>`
+      + `<text x="${(x0 + w + 8).toFixed(1)}" y="${(y0 + h / 2).toFixed(1)}" dy=".35em">${lab(r.side)}</text>`
+      + `<text class="sim-name" x="${(x0 + w / 2).toFixed(1)}" y="${(top + Hh + 22).toFixed(1)}" text-anchor="middle">${name}</text>`;
+  };
+  const bx = pad + a.w * k + 8 + labelWidth(lab(a.side)) + 30;
+  const W = bx + b.w * k + 20 + labelWidth(lab(b.side));
+  // A narrow shape's top label can be wider than the shape, so the picture starts far enough left to fit it.
+  const left = Math.min(pad - 10, pad + (a.w * k) / 2 - labelWidth(lab(a.top)) / 2 - 6);
+  const words = (r, n) => `Rectangle ${n}: ${r.top === null ? "an unknown length" : lab(r.top)} by ${r.side === null ? "an unknown length" : lab(r.side)}`;
+  return `<figure class="pic"><svg class="shape similar" viewBox="${left.toFixed(0)} 0 ${(W - left).toFixed(0)} ${(top + Hh + 32).toFixed(0)}" role="img" aria-label="${words(a, "A")}. ${words(b, "B")}." style="max-width:360px">
+      ${draw(a, pad, "A")}${draw(b, bx, "B")}
+    </svg><figcaption>B is an enlargement of A.</figcaption></figure>`;
 }
 
 /* ---------- Fractions ---------- */

@@ -172,7 +172,7 @@ for (const [width, height] of SIZES) {
         } else if (q.input === "number" || q.input === "time") {
           const text = q.input === "time" ? `${q.clock === "24" ? String(value.h).padStart(2, "0") : value.h % 12 || 12}:${String(value.m).padStart(2, "0")}` : String(value).replace("-", "−");
           await page.fill("#answer", text); await page.dispatchEvent("#answer", "input"); await page.click("[data-check]");
-        } else if (q.input === "coord") {
+        } else if (q.input === "coord" || q.input === "pair") {
           await page.fill("#coord-x", String(value.x).replace("-", "−")); await page.fill("#coord-y", String(value.y).replace("-", "−"));
           await page.dispatchEvent("#coord-x", "input"); await page.click("[data-check]");
         } else if (q.input === "fraction") {
@@ -182,7 +182,7 @@ for (const [width, height] of SIZES) {
         } else await page.click(`[data-option="${q.options.findIndex((o) => o.value === value)}"]`);
       };
       if (i % 2 === 0) {
-        const wrong = q.mistakes[0]?.answer ?? (q.input === "number" ? q.answer + 1 : q.input === "time" ? { h: q.answer.h, m: (q.answer.m + 7) % 60 } : q.input === "coord" ? { x: q.answer.x + 1, y: q.answer.y } : null);
+        const wrong = q.mistakes[0]?.answer ?? (q.input === "number" ? q.answer + 1 : q.input === "time" ? { h: q.answer.h, m: (q.answer.m + 7) % 60 } : q.input === "coord" || q.input === "pair" ? { x: q.answer.x + 1, y: q.answer.y } : null);
         if (wrong !== null) {
           await answer(wrong);
           await check(page, `${where} (not yet)`);

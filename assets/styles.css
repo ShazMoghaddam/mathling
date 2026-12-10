@@ -598,3 +598,12 @@ button.strand:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix
 }
 /* Bezel Charts lays its labels out for 10px text, so keep chart text near that size in Mathling's font. */
 .pic svg.bz text { font: 600 11px "Lexend", sans-serif; }
+.pair-entry { gap: 10px; }
+.pair-name { font-size: 26px; font-weight: 700; font-style: italic; color: var(--ink); white-space: nowrap; }
+.pair-entry .coord-box { width: 76px; }
+.bar-model rect { fill: color-mix(in srgb, var(--tint, var(--brand)) 28%, var(--card)); stroke: var(--ink); stroke-width: 2; }
+.bar-model text { font-size: 14px; font-weight: 700; fill: var(--ink); }
+.bar-model .bm-name { fill: var(--ink); }
+.bar-model .bm-bracket { fill: none; stroke: var(--ink); stroke-width: 2; }
+.shape.similar rect { fill: color-mix(in srgb, var(--tint, var(--brand)) 25%, var(--card)); stroke: var(--ink); stroke-width: 3; }
+.shape.similar .sim-name { font-size: 16px; fill: var(--muted); }

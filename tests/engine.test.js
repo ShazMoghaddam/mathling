@@ -1,7 +1,7 @@
 // The engine: seeded randomness, reading typed numbers and checking answers. Run with: npm test
 import test from "node:test";
 import assert from "node:assert/strict";
-import { seeded, tools, fmt, readNumber, check, frac, fmtFrac, readFraction, sameValue, sayFractions, fmtMoney, answerText, fracWords, time, fmtTime, readTime, coord, readCoord, fmtCoord } from "../assets/js/engine.js";
+import { seeded, tools, fmt, readNumber, check, frac, fmtFrac, readFraction, sameValue, sayFractions, fmtMoney, answerText, fracWords, time, fmtTime, readTime, coord, readCoord, fmtCoord, pairFits } from "../assets/js/engine.js";
 
 test("the same seed always gives the same numbers", () => {
   const a = seeded("y3:42"), b = seeded("y3:42"), c = seeded("y3:43");
@@ -143,4 +143,17 @@ test("coordinates are typed in two boxes and a swap is spotted", () => {
   assert.equal(fmtCoord(coord(-2, 4)), "(−2, 4)");
   assert.equal(answerText({ input: "coord" }, coord(1, 7)), "(1, 7)");
   assert.equal(answerText({ input: "number", unit: "°" }, 45), "45°", "degrees sit right next to the number");
+});
+
+test("a pair of unknowns: any pair that fits is right, and a swap is spotted", () => {
+  const q = { input: "pair", names: ["a", "b"], answer: coord(3, 4), fits: { x: 2, y: 1, total: 10 },
+    mistakes: [{ answer: coord(4, 3), key: "swapped-unknowns", says: "x", label: "y" }] };
+  assert.ok(check(q, { x: "3", y: "4" }).right);
+  assert.ok(check(q, { x: "5", y: "0" }).right, "0 is a whole number");
+  assert.ok(check(q, { x: "1", y: "8" }).right, "another pair that fits");
+  assert.equal(check(q, { x: "4", y: "3" }).key, "swapped-unknowns");
+  assert.ok(!check(q, { x: "2", y: "2" }).right);
+  assert.ok(check(q, { x: "", y: "2" }).empty);
+  assert.ok(pairFits({ product: 24 }, coord(4, 6)) && !pairFits({ product: 24 }, coord(5, 5)));
+  assert.equal(answerText(q, coord(3, 4)), "a = 3, b = 4");
 });

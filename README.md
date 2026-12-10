@@ -16,9 +16,10 @@ go, then walks through the method.
 It runs in any browser on a phone, tablet, laptop or desktop. No app to install, no account, no adverts, and nothing
 leaves the device.
 
-> **Mathling is being built in stages.** v0.13.0 has place value, addition and subtraction, multiplication and
-> division, fractions, decimals and percentages, measurement, shape and angles, and statistics for Years 3 to 6, with a
-> Times tables screen: 180+ skills. Ratio and algebra, and problem solving come next. See the [roadmap](#roadmap) and [everything covered so far](docs/skills.md).
+> **Mathling is being built in stages.** v0.14.0 covers every strand of the curriculum: place value, addition and
+> subtraction, multiplication and division, fractions, decimals and percentages, measurement, shape and angles, and
+> statistics for Years 3 to 6, and ratio and algebra for Year 6, with a Times tables screen: 190+ skills. Problem
+> solving comes next. See the [roadmap](#roadmap) and [everything covered so far](docs/skills.md).
 
 ## How it helps children learn
 
@@ -137,6 +138,10 @@ contributors know it's deliberate.
 | **Every chart has a hidden data table for screen readers**, except when spotting a wrong bar is the question. | A blind child can't read a bar's height, but they can still answer from the same numbers. Where the question is "which bar is wrong?", a table would give the answer away, so the chart is described in words instead. |
 | **Presenting data is practised by spotting the bar drawn wrong.** | As with angles and nets, the app can't check a drawn chart yet. Finding the one bar that doesn't match the table tests the same skill: reading the scale and matching each number to its bar. |
 | **Graphs use friendly numbers.** Every point sits on a gridline, and pie charts split into halves, thirds, quarters, sixths and eighths. | The curriculum is about reading and using graphs, not guessing between gridlines. Clear-cut values keep every answer exact. |
+| **Ratios are said with "for every", never written with a colon like 2:5.** | Colon notation is taught at Key Stage 3. The Year 6 curriculum talks about the relative sizes of two quantities, and "for every 2 red there are 5 blue" says exactly that. |
+| **Ratio and sharing questions come with a bar model.** | Bar models are how most schools in England teach these problems. Seeing the equal parts makes the method (find 1 part, then scale) easy to follow, and the worked help uses the same picture. |
+| **"Find a pair that fits" accepts any right pair.** For 2a + b = 10, a = 3 and b = 4 is right, and so is a = 1 and b = 8. | Finding pairs is the skill, and there's usually more than one. Marking just one pair right would tell a child their correct answer was wrong. When the worked help shows a pair, it says "one answer is". |
+| **Sequence rules are picked, not typed.** | A rule in words, like "add 4 each time", can be written many ways and can't be checked fairly when typed. Every wrong rule on offer comes from a real slip, like using the first number as the step. |
 | **Remainders depend on the question.** 31 children in minibuses of 8 needs 4 minibuses, not 3 r 7. | That's what the curriculum asks for ("interpret remainders appropriately for the context"), and it's where children most often go wrong. |
 | **Order of operations is said in plain words**: brackets first, then × and ÷, then + and −. | Mnemonics like BODMAS and BIDMAS can suggest division always comes before multiplication, or addition before subtraction. Plain words avoid that. |
 | **Halfway rounds up** (2.5 rounds to 3). | It's the rule taught in primary schools in England. |
@@ -145,7 +150,7 @@ contributors know it's deliberate.
 | **Ready-to-progress skills come up a little more often.** | The DfE marks these as the ideas children most need before moving on. |
 | **A skill is mastered only after practice on two different days.** | Getting something right four times in one sitting can be short-term memory. Coming back another day shows it's stuck. |
 | **Statements are quoted word for word from the DfE**, without the bracketed examples. | So anyone can check a skill against the curriculum. Where GOV.UK's web page has a typo ("tenths or hundreds" in Year 4), Mathling uses the wording from the statutory PDF. |
-| **Percentages of amounts (like 15% of 60) wait for the Ratio and algebra strand.** | That's where the Year 6 curriculum puts them. Year 5 still covers percentages as parts per hundred, and their fraction and decimal equivalents. |
+| **Percentages of amounts (like 15% of 60) are in Ratio and algebra, not Fractions.** | That's where the Year 6 curriculum puts them. Year 5 still covers percentages as parts per hundred, and their fraction and decimal equivalents. |
 | **No accounts, no adverts, nothing leaves the device.** | Children's data is safest when it's never collected. |
 
 ## Privacy
@@ -245,8 +250,9 @@ scripts/check-layout.mjs   plays every screen and skill at four widths and repor
 | v0.10.0 | Measurement for Years 5 and 6: 16 skills, timetables, imperial units, area and volume |
 | v0.11.0 | Shape and angles for Years 3 and 4: 14 skills, picture answers and coordinates |
 | v0.12.0 | Shape and angles for Years 5 and 6: 15 skills, protractors, nets, circles and four quadrants |
-| **v0.13.0** | Statistics for Years 3 to 6: 12 skills, pictograms, bar charts, tables, line graphs, pie charts and the mean, drawn with Bezel Charts (this release) |
-| v0.14.0 onwards | Ratio and algebra, problem solving |
+| v0.13.0 | Statistics for Years 3 to 6: 12 skills, pictograms, bar charts, tables, line graphs, pie charts and the mean, drawn with Bezel Charts |
+| **v0.14.0** | Ratio and algebra for Year 6: 12 skills, bar models, similar shapes, sequences, equations and pairs of unknowns (this release) |
+| v0.15.0 onwards | Problem solving |
 | v1.0.0 | Every strand for Years 3 to 6, an accessibility audit, banner and launch |
 
 ## Licence
