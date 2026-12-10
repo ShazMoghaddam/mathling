@@ -7,7 +7,7 @@ a little more often in practice.
 
 This file is generated from the code by `npm run skills-doc`, and a test checks it's up to date.
 
-**175 skills so far.** Strands not listed for a year are still to come.
+**187 skills so far.** Strands not listed for a year are still to come.
 
 ## Year 3
 
@@ -80,6 +80,15 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | Turns and right angles | Identify right angles, recognise that two right angles make a half-turn, three make three quarters of a turn and four a complete turn; identify whether angles are greater than or less than a right angle. |  |
 | Bigger or smaller than a right angle | Identify right angles, recognise that two right angles make a half-turn, three make three quarters of a turn and four a complete turn; identify whether angles are greater than or less than a right angle. | 3G–1 |
 | Horizontal, vertical, parallel and perpendicular | Identify horizontal and vertical lines and pairs of perpendicular and parallel lines. | 3G–2 |
+
+### Statistics
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| Read pictograms | Interpret and present data using bar charts, pictograms and tables. |  |
+| Read bar charts with scales | Interpret and present data using bar charts, pictograms and tables. |  |
+| Check a bar chart against a table | Interpret and present data using bar charts, pictograms and tables. |  |
+| How many more? How many altogether? | Solve one-step and two-step questions using information presented in scaled bar charts and pictograms and tables. |  |
 
 ## Year 4
 
@@ -156,6 +165,14 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | Coordinates | Describe positions on a 2-D grid as coordinates in the first quadrant. | 4G–1 |
 | Move a point: translations | Describe movements between positions as translations of a given unit to the left/right and up/down. | 4G–1 |
 | Plot points to finish a shape | Plot specified points and draw sides to complete a given polygon. | 4G–1 |
+
+### Statistics
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| Read time graphs | Interpret and present discrete and continuous data using appropriate graphical methods, including bar charts and time graphs. |  |
+| Discrete and continuous data | Interpret and present discrete and continuous data using appropriate graphical methods, including bar charts and time graphs. |  |
+| Compare, total and difference problems | Solve comparison, sum and difference problems using information presented in bar charts, pictograms, tables and other graphs. |  |
 
 ## Year 5
 
@@ -238,6 +255,13 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | Regular and irregular polygons | Distinguish between regular and irregular polygons based on reasoning about equal sides and angles. |  |
 | Reflections and translations | Identify, describe and represent the position of a shape following a reflection or translation, using the appropriate language, and know that the shape has not changed. |  |
 
+### Statistics
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| Line graph problems | Solve comparison, sum and difference problems using information presented in a line graph. |  |
+| Complete and read tables | Complete, read and interpret information in tables, including timetables. |  |
+
 ## Year 6
 
 ### Place value
@@ -311,6 +335,14 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | Vertically opposite angles | Recognise angles where they meet at a point, are on a straight line, or are vertically opposite, and find missing angles. |  |
 | Coordinates in all four quadrants | Describe positions on the full coordinate grid (all 4 quadrants). |  |
 | Reflect in the axes, and translate | Draw and translate simple shapes on the coordinate plane, and reflect them in the axes. |  |
+
+### Statistics
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| Pie charts | Interpret and construct pie charts and line graphs and use these to solve problems. |  |
+| Conversion graphs | Interpret and construct pie charts and line graphs and use these to solve problems. |  |
+| The mean | Calculate and interpret the mean as an average. |  |
 
 ---
 
