@@ -28,7 +28,7 @@ const setKeys = (fn) => { if (keyHandler) document.removeEventListener("keydown"
 export function stopPractice() {
   stopSpeaking();
   setKeys(null);
-  document.querySelector(".sheet-layer")?.remove();
+  closeSheet(document);
 }
 
 /**
@@ -201,8 +201,9 @@ function coordPad(q) {
   const digit = (d) => `<button type="button" class="key" data-key="${d}">${d}</button>`;
   const box = (id, label) => `<input id="${id}" class="answer-box coord-box" inputmode="none" autocomplete="off" maxlength="3" aria-label="${label}" placeholder="?">`;
   const [a, b] = q.names ?? ["a", "b"];
+  const spoken = (n) => ({ "▲": "the triangle", "■": "the square" }[n] ?? n);
   const entry = q.input === "pair"
-    ? `<div class="coord-entry pair-entry"><span class="pair-name" aria-hidden="true">${a} =</span>${box("coord-x", a)}<span class="pair-name" aria-hidden="true">${b} =</span>${box("coord-y", b)}</div>
+    ? `<div class="coord-entry pair-entry"><span class="pair-name" aria-hidden="true">${a} =</span>${box("coord-x", `The value of ${spoken(a)}`)}<span class="pair-name" aria-hidden="true">${b} =</span>${box("coord-y", `The value of ${spoken(b)}`)}</div>
       <p class="frac-tip muted small">Tap a box, then type.</p>`
     : `<div class="coord-entry"><span class="coord-mark" aria-hidden="true">(</span>${box("coord-x", "x, the number across")}<span class="coord-mark" aria-hidden="true">,</span>${box("coord-y", "y, the number up")}<span class="coord-mark" aria-hidden="true">)</span></div>
       <p class="frac-tip muted small">Across first, then up.</p>`;
@@ -443,13 +444,18 @@ function sheet(ctx, html, actions) {
   el.className = "sheet-layer";
   el.innerHTML = `<section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><span class="grip" aria-hidden="true"></span>${html}</section>`;
   ctx.app.appendChild(el);
+  // Everything behind the panel is made inert, so Tab and screen readers stay inside it until it closes.
+  for (const n of [...document.body.children, ...ctx.app.children]) if (n !== el && !n.contains(el) && n.id !== "announce") { n.inert = true; n.dataset.behindSheet = ""; }
   if (actions.retry) el.querySelector("[data-retry]").addEventListener("click", actions.retry);
   if (actions.show) el.querySelector("[data-show]").addEventListener("click", actions.show);
   (el.querySelector("[data-retry], [data-next]") ?? el.querySelector("button"))?.focus({ preventScroll: true });
   if (actions.retry) setKeys((e) => { if (e.key === "Escape") actions.retry(); });
 }
 
-function closeSheet(app) { app.querySelector(".sheet-layer")?.remove(); }
+function closeSheet(app) {
+  app.querySelector(".sheet-layer")?.remove();
+  document.querySelectorAll("[data-behind-sheet]").forEach((n) => { n.inert = false; delete n.dataset.behindSheet; });
+}
 
 function summary(ctx, session, progress) {
   setKeys(null);

@@ -678,7 +678,8 @@ function circleParts({ show, label = "" }) {
 /* ---------- Statistics: charts drawn by Bezel Charts ---------- */
 
 /** One bold colour per bar or row, from Bezel Charts' palettes, so the bars are easy to tell apart. */
-const CHART_COLOURS = { light: ["#6E70F0", "#E2508C", "#16A884", "#D99A0E", "#2F8FE0", "#EE6431"], dark: ["#9FA1FF", "#F675A8", "#5EE6C8", "#FFC857", "#7CC4FF", "#FF8A5B"] };
+// Every colour stands out at least 3:1 from the card behind it, so bars and slices are easy to tell apart from the page.
+export const CHART_COLOURS = { light: ["#6E70F0", "#E2508C", "#12957A", "#B27A00", "#2F8FE0", "#EE6431"], dark: ["#9FA1FF", "#F675A8", "#5EE6C8", "#FFC857", "#7CC4FF", "#FF8A5B"] };
 const pageTheme = () => (typeof document !== "undefined" && document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 
 /** A data table: a header row, then one row per item. A "?" cell is one to work out. */
