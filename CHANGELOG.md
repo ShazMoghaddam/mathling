@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.15.0 (2026-12-10)
+
+**Problem solving for Years 3 to 6: 12 skills.** Every strand now has its skills, and Mathling has 211 skills. Problem
+solving isn't a heading in the programmes of study, so each skill quotes the curriculum's problem-solving aim word for
+word instead.
+
+- **Multi-step problems** that mix strands: money and number in Year 3, measures and change in Year 4, fractions, time
+  and money in Year 5, and percentages, ratio and rounding up in Year 6.
+- **Puzzles:** missing digits in additions and subtractions (Year 3) and in multiplications (Year 5), and working
+  backwards from "I think of a number" (Year 4) through several steps and money stories (Year 6).
+- **"Always, sometimes or never true?"** for every year, from odd and even numbers to primes, angles, percentages and
+  algebra. Every answer comes with an example or a counter-example.
+- **Missing digit puzzles use shapes**, ▲ and ■, in the two answer boxes, and read-aloud says "triangle" and "square".
+- **New slips spotted and explained**, including stopping after the first step, mixing pounds and pence, using 100 g
+  in a kilogram or 100 minutes in an hour, rounding down when a context needs rounding up, forgetting a carried ten,
+  doing "think of a number" steps forwards instead of undoing them, and deciding "always" from one example.
+- The README's "Decisions, and why" explains quoting the aim, the always-sometimes-never choices, and why multi-step
+  problems have no picture.
+- 267 tests, with every new skill checked over 3,000 questions against a second, separate working-out. Every missing
+  digit puzzle is checked to have exactly one answer.
+
 ## v0.14.0 (2026-12-10)
 
 **Ratio and algebra for Year 6: 12 skills**, each quoting its statement from the DfE programmes of study word for word,
