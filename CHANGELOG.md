@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.16.0 (2026-12-10)
+
+**Polish before v1.0.0: new pictures, a tighter skill map, a banner and a social preview.**
+
+- **Four maths-sign pictures** for players: plus, minus, divide and per cent, each with a small face, like the star.
+  There are now 16 pictures, so the grid of 4 still fills evenly.
+- **The skill map tiles are smaller and closer together**, so more of the map fits on a phone without scrolling. The
+  colours are unchanged.
+- **The skill map note no longer mentions strands marked Soon**, since every strand is now open.
+- **A README banner and a social preview**, drawn as HTML in Mathling's own font and colours (`docs/brand`) and
+  redrawn with `npm run brand`. They show what makes Mathling different: a question, and the explanation of the slip.
+  The page now shares the social preview when it's linked.
+- **"Key Stage 2, Years 3 to 6"** is now the wording everywhere Mathling describes who it's for: the README, the page
+  description, the app's footer, the manifest and the package.
+- **Hunchy in the footer and the README**: "Enjoying Mathling? Try Hunchy, a free quiz for any get-together."
+- 268 tests, including one that every player picture has its icon in the page.
+
 ## v0.15.0 (2026-12-10)
 
 **Problem solving for Years 3 to 6: 12 skills.** Every strand now has its skills, and Mathling has 211 skills. Problem

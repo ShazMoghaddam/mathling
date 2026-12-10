@@ -16,6 +16,10 @@ export const AVATARS = [
   { id: "flower", name: "Flower", colour: "#C084FC", on: "#1B1A33" },
   { id: "tree", name: "Tree", colour: "#15803D", on: "#FFFFFF" },
   { id: "sun", name: "Sun", colour: "#FFD43B", on: "#1B1A33" },
+  { id: "plus", name: "Plus", colour: "#1FA9F0", on: "#1B1A33" },
+  { id: "minus", name: "Minus", colour: "#FF5A36", on: "#1B1A33" },
+  { id: "divide", name: "Divide", colour: "#84CC16", on: "#1B1A33" },
+  { id: "percent", name: "Per cent", colour: "#4B3BFF", on: "#FFFFFF" },
 ];
 
 // Colours for players without a picture, chosen from their name so each one stays the same.
