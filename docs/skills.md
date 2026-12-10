@@ -7,7 +7,7 @@ a little more often in practice.
 
 This file is generated from the code by `npm run skills-doc`, and a test checks it's up to date.
 
-**187 skills so far.** Strands not listed for a year are still to come.
+**199 skills so far.** Strands not listed for a year are still to come.
 
 ## Year 3
 
@@ -343,6 +343,23 @@ This file is generated from the code by `npm run skills-doc`, and a test checks 
 | Pie charts | Interpret and construct pie charts and line graphs and use these to solve problems. |  |
 | Conversion graphs | Interpret and construct pie charts and line graphs and use these to solve problems. |  |
 | The mean | Calculate and interpret the mean as an average. |  |
+
+### Ratio and algebra
+
+| Skill | Programme of study statement | Ready to progress |
+|---|---|:-:|
+| Scale up and down | Solve problems involving the relative sizes of two quantities where missing values can be found by using integer multiplication and division facts. | 6AS/MD–3 |
+| "For every" problems | Solve problems involving the relative sizes of two quantities where missing values can be found by using integer multiplication and division facts. | 6AS/MD–3 |
+| Percentages of amounts | Solve problems involving the calculation of percentages and the use of percentages for comparison. |  |
+| Compare with percentages | Solve problems involving the calculation of percentages and the use of percentages for comparison. |  |
+| Similar shapes and scale factors | Solve problems involving similar shapes where the scale factor is known or can be found. | 6AS/MD–3 |
+| Unequal sharing | Solve problems involving unequal sharing and grouping using knowledge of fractions and multiples. | 6AS/MD–3 |
+| Use a formula | Use simple formulae. |  |
+| Terms of a sequence | Generate and describe linear number sequences. |  |
+| Rules for sequences | Generate and describe linear number sequences. |  |
+| Missing numbers as equations | Express missing number problems algebraically. |  |
+| Two unknowns | Find pairs of numbers that satisfy an equation with two unknowns. | 6AS/MD–4 |
+| Count the combinations | Enumerate possibilities of combinations of two variables. |  |
 
 ---
 

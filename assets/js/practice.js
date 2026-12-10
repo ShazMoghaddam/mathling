@@ -57,7 +57,7 @@ function ask(ctx, session, progress) {
   const turn = { q, sk, tries: 0, firstMistake: null, wrongChoices: new Set() };
   const done = session.index / session.plan.length;
 
-  const answerArea = q.input === "number" || q.input === "time" ? numberPad(q) : q.input === "fraction" ? fractionPad(q) : q.input === "coord" ? coordPad(q) : q.input === "order" ? orderPad(q) : choices(q);
+  const answerArea = q.input === "number" || q.input === "time" ? numberPad(q) : q.input === "fraction" ? fractionPad(q) : q.input === "coord" || q.input === "pair" ? coordPad(q) : q.input === "order" ? orderPad(q) : choices(q);
   ctx.app.innerHTML = `
     <div class="page practice">
       <div class="wrap">
@@ -67,7 +67,7 @@ function ask(ctx, session, progress) {
           ${ctx.settings.readAloud && canSpeak() ? `<button class="icon-btn soft" data-speak aria-label="Read the question aloud">${icon("i-sound")}</button>` : `<span class="icon-gap"></span>`}
         </div>
         <article class="question" style="--tint:${strand.colour};--on:${strand.on}">
-          <div class="stripe"><span>Year ${sk.year} · ${esc(strand.label)}</span><span>${{ number: "Type the answer", time: "Type the time", coord: "Type x and y", fraction: "Type the fraction", choice: "Pick one", order: "Put in order" }[q.input]}</span></div>
+          <div class="stripe"><span>Year ${sk.year} · ${esc(strand.label)}</span><span>${{ number: "Type the answer", time: "Type the time", coord: "Type x and y", pair: "Type two numbers", fraction: "Type the fraction", choice: "Pick one", order: "Put in order" }[q.input]}</span></div>
           <div class="ask">
             <h1 id="q-text" tabindex="-1">${rich(q.prompt)}</h1>
             ${picture(q.picture)}
@@ -104,7 +104,7 @@ function ask(ctx, session, progress) {
   } else if (q.input === "fraction") {
     wireFraction(app, submit);
     setKeys(null);
-  } else if (q.input === "coord") {
+  } else if (q.input === "coord" || q.input === "pair") {
     wireCoord(app, submit);
     setKeys(null);
   } else if (q.input === "order") {
@@ -195,14 +195,20 @@ function wireFraction(app, submit) {
   if (!matchMedia("(pointer: coarse)").matches) n.focus({ preventScroll: true });
 }
 
-/** Coordinates: ( x , y ) in two boxes, typed with the number pad. The arrow key moves from x to y. */
+/** Coordinates: ( x , y ) in two boxes, typed with the number pad. The arrow key moves from x to y.
+    A pair of unknowns uses the same pad, set out as a = [ ] b = [ ]. */
 function coordPad(q) {
   const digit = (d) => `<button type="button" class="key" data-key="${d}">${d}</button>`;
   const box = (id, label) => `<input id="${id}" class="answer-box coord-box" inputmode="none" autocomplete="off" maxlength="3" aria-label="${label}" placeholder="?">`;
+  const [a, b] = q.names ?? ["a", "b"];
+  const entry = q.input === "pair"
+    ? `<div class="coord-entry pair-entry"><span class="pair-name" aria-hidden="true">${a} =</span>${box("coord-x", a)}<span class="pair-name" aria-hidden="true">${b} =</span>${box("coord-y", b)}</div>
+      <p class="frac-tip muted small">Tap a box, then type.</p>`
+    : `<div class="coord-entry"><span class="coord-mark" aria-hidden="true">(</span>${box("coord-x", "x, the number across")}<span class="coord-mark" aria-hidden="true">,</span>${box("coord-y", "y, the number up")}<span class="coord-mark" aria-hidden="true">)</span></div>
+      <p class="frac-tip muted small">Across first, then up.</p>`;
   return `
     <form class="pad coord-pad" novalidate>
-      <div class="coord-entry"><span class="coord-mark" aria-hidden="true">(</span>${box("coord-x", "x, the number across")}<span class="coord-mark" aria-hidden="true">,</span>${box("coord-y", "y, the number up")}<span class="coord-mark" aria-hidden="true">)</span></div>
-      <p class="frac-tip muted small">Across first, then up.</p>
+      ${entry}
       <div class="keys">
         ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(digit).join("")}
         ${q.keys?.includes("−") ? `<button type="button" class="key soft" data-key="−" aria-label="Minus">−</button>` : `<button type="button" class="key soft" data-key="next" aria-label="Next box">${icon("i-next")}</button>`}${digit(0)}
@@ -304,7 +310,7 @@ function answer(ctx, session, progress, turn, given, button) {
   const reveal = app.querySelector("#reveal");
   const shown = q.input === "time" ? (readTime(given) ? answerText(q, readTime(given)) : String(given))
     : q.input === "number" ? answerText(q, Number(String(given).replace(/[\s,£]/g, "").replace("−", "-")))
-    : q.input === "fraction" ? answerText(q, readFraction(given)) : q.input === "coord" ? answerText(q, readCoord(given)) : answerText(q, given);
+    : q.input === "fraction" ? answerText(q, readFraction(given)) : q.input === "coord" || q.input === "pair" ? answerText(q, readCoord(given)) : answerText(q, given);
 
   if (result.right) {
     play("right", ctx.settings.sound);
@@ -378,10 +384,10 @@ function worked(ctx, session, progress, turn, says = null) {
       <div><h2 id="sheet-title">Here's how to work it out</h2>${says ? `<p class="muted">${rich(says)}</p>` : ""}</div>
     </div>
     <ol class="steps numbered">${q.steps.map((s) => `<li><span>${rich(s)}</span></li>`).join("")}</ol>
-    <p class="answer-line">The answer is <strong>${rich(answerLabel)}</strong>.</p>
+    <p class="answer-line">${q.fits ? "One answer is" : "The answer is"} <strong>${rich(answerLabel)}</strong>.</p>
     <p class="muted small">A question like this will come back later, so you can try the method yourself.</p>
     <button class="piece primary" data-next>${session.index + 1 >= session.plan.length ? "Finish" : "Next question"}</button>`, {});
-  ctx.say(`Here's how to work it out. ${q.steps.join(" ")} The answer is ${answerLabel}.`);
+  ctx.say(`Here's how to work it out. ${q.steps.join(" ")} ${q.fits ? "One answer is" : "The answer is"} ${answerLabel}.`);
   nextButton(ctx, session, progress);
 }
 
@@ -394,7 +400,7 @@ function finishTurn(session, progress, turn, firstTry) {
 function lock(app, q, given, right) {
   app.querySelectorAll("[data-key], [data-check], [data-option], [data-tile], [data-placed]").forEach((b) => { b.disabled = true; });
   if (q.input === "order") app.querySelector(".order-pad")?.classList.add("answered", right ? "is-right" : "shown");
-  if (q.input === "fraction" || q.input === "coord") {
+  if (q.input === "fraction" || q.input === "coord" || q.input === "pair") {
     app.querySelectorAll(".frac-box, .coord-box").forEach((b) => { b.readOnly = true; b.classList.remove("on"); if (right) b.classList.add("is-right"); });
     app.querySelector(".pad")?.classList.add("answered");
   }
