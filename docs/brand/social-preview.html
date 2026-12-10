@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><title>Mathling social preview</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+  .frame { width: 640px; height: 320px; grid-template-columns: minmax(0, 1fr) 268px; padding: 40px 40px 46px 44px; column-gap: 28px; }
+  .left { display: flex; flex-direction: column; }
+  .eyebrow { font-size: 10px; margin-bottom: 16px; }
+  .word { font-size: 40px; }
+  .lede { font-size: 17px; margin-top: 14px; max-width: 250px; }
+  .facts { margin-top: auto; flex-direction: column; gap: 3px; font-size: 11px; }
+  .facts span + span::before { content: none; }
+  .right { position: relative; }
+  .right .q { position: absolute; top: -4px; left: 0; width: 228px; }
+  .q h3 { font-size: 17px; }
+  .right .sheet { position: absolute; top: 76px; left: 18px; width: 250px; }
+  .sheet p { font-size: 11.5px; }
+  .sheet .tag { font-size: 9px; letter-spacing: .06em; }
+</style></head>
+<body><div class="frame" id="shot">
+  <div class="left">
+    <span class="eyebrow">Key Stage 2 · Years 3 to 6</span>
+    <div class="mark"><span id="logo"></span><span class="word">Mathling</span></div>
+    <p class="lede">Maths practice that explains every mistake.</p>
+    <div id="facts"></div>
+  </div>
+  <div class="right" id="right"></div>
+  <div id="band"></div>
+</div>
+<script type="module">
+  import { LOGO, QUESTION, SHEET, BAND, FACTS } from "./parts.js";
+  document.getElementById("logo").outerHTML = LOGO(40);
+  document.getElementById("facts").outerHTML = FACTS;
+  document.getElementById("right").innerHTML = QUESTION + SHEET;
+  document.getElementById("band").outerHTML = BAND;
+  document.fonts.ready.then(() => document.body.dataset.ready = "1");
+</script></body></html>
