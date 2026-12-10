@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 // Players are added, edited and removed safely. Run with: npm test
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -95,7 +96,13 @@ test("a player without a picture gets their first letter on a colour that stays 
   assert.equal(avatar({ name: "Ava", avatar: "owl" }).id, "owl");
 });
 
-test("there are 12 pictures to choose from, so the grid of 4 fills evenly", () => {
-  assert.equal(AVATARS.length, 12);
-  assert.equal(new Set(AVATARS.map((a) => a.id)).size, 12);
+test("there are 16 pictures to choose from, so the grid of 4 fills evenly", () => {
+  assert.equal(AVATARS.length, 16);
+  assert.equal(AVATARS.length % 4, 0);
+  assert.equal(new Set(AVATARS.map((a) => a.id)).size, AVATARS.length);
+});
+
+test("every picture has an icon in the page", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  for (const a of AVATARS) assert.ok(html.includes(`<symbol id="a-${a.id}"`), `missing icon for ${a.id}`);
 });

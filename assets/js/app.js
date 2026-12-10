@@ -1,4 +1,4 @@
-/* Mathling: maths practice for Years 3 to 6 that explains every mistake.
+/* Mathling: maths practice for Key Stage 2, Years 3 to 6, that explains every mistake.
    No dependencies and no build step. Everything a child does is kept in this browser only. */
 
 import { makeStore } from "./store.js";
@@ -12,6 +12,7 @@ import { sayFractions } from "./engine.js";
 
 const REPO = "https://github.com/ShazMoghaddam/mathling";
 const SITE_BY = "https://shazmoghaddam.github.io/";
+const HUNCHY = "https://shazmoghaddam.github.io/hunchy/";
 
 const app = document.getElementById("app");
 const announce = document.getElementById("announce");
@@ -118,7 +119,9 @@ function siteFoot() {
       <div class="foot-col">
         <a class="foot-brand" href="#/${startScreen()}" data-go="start">${icon("i-logo", "logo")}Mathling</a>
         <span>Made by <a href="${SITE_BY}" target="_blank" rel="noopener">Shaz Moghaddam</a> in London</span>
+        <span>Maths for Key Stage 2, Years 3 to 6</span>
         <span>Free, no accounts, no adverts</span>
+        <span class="foot-also">Enjoying Mathling? Try <a href="${HUNCHY}" target="_blank" rel="noopener">Hunchy</a>, a free quiz for any get-together.</span>
       </div>
       <div class="foot-col">
         <span class="foot-head">Built to follow the National Curriculum in England</span>
@@ -293,7 +296,7 @@ function home() {
           <button class="link-btn" data-go="gate">Change year</button>
         </div>
         <ul class="strands count-${strands.length}" role="list">${tiles}</ul>
-        <p class="note small">Tap a strand to practise just that. Its ring fills as the skills stick. Strands marked Soon open in the next updates.</p>
+        <p class="note small">Tap a strand to practise just that. Its ring fills as the skills stick.</p>
       </div>
       ${siteFoot()}
     </div>`);
