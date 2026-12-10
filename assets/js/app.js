@@ -70,6 +70,22 @@ function back(fallback) {
 
 window.addEventListener("popstate", (e) => { depth = e.state?.depth ?? 0; show(currentRoute()); });
 
+// The skip link jumps to the screen's heading without touching the address, so it never changes screen.
+document.querySelector("[data-skip]")?.addEventListener("click", (e) => {
+  e.preventDefault();
+  (app.querySelector("h1") ?? app).focus();
+});
+
+// Each screen gets its own page title from its heading, so screen readers and browser tabs say where you are.
+const TITLE = document.title;
+new MutationObserver(() => {
+  const heading = app.querySelector("h1");
+  // A question's heading is the question itself, so practice screens are simply called Practice.
+  const h1 = heading?.id === "q-text" ? "Practice" : heading?.textContent.replace(/\s+/g, " ").trim();
+  const next = h1 ? `${h1} · Mathling` : TITLE;
+  if (document.title !== next) document.title = next;
+}).observe(app, { childList: true, subtree: true, characterData: true });
+
 function show(to) {
   if (route === "practice" && to !== "practice") { stopPractice(); pending = null; }
   if (route.startsWith("tables")) stopTables();
