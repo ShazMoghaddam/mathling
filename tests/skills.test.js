@@ -512,6 +512,68 @@ function timeGraphAnswer(q) {
 }
 
 // The second way of working out each answer, read only from what's on screen.
+
+// Problem solving: each multi-step story worked out from its own words.
+function multiStepAnswer(q) {
+  const p = q.prompt.replace(/,(\d{3})/g, "$1");
+  const n = (re) => { const m = p.match(re); return m ? m.slice(1).map((v) => (Number.isNaN(Number(v)) ? v : Number(v))) : null; };
+  let m;
+  if ((m = n(/has £(\d+)\. \w+ buys a book for £(\d+) and a game for £(\d+)\./))) return m[0] - m[1] - m[2];
+  if ((m = n(/buys (\d+) packs of stickers\. Each pack has (\d+) stickers\. \w+ gives (\d+) stickers/))) return m[0] * m[1] - m[2];
+  if ((m = n(/There are (\d+) people on a bus\. At the next stop, (\d+) people get off and (\d+) people get on/))) return m[0] - m[1] + m[2];
+  if ((m = n(/saves £(\d+) every week for (\d+) weeks, then spends £(\d+)/))) return m[0] * m[1] - m[2];
+  if ((m = n(/buys (\d+) pens at (\d+)p each and pays with a £(\d+) coin/))) return m[2] * 100 - m[0] * m[1];
+  if ((m = n(/A ribbon is (\d+) m long\. (\d+) pieces, each (\d+) cm long/))) return m[0] * 100 - m[1] * m[2];
+  if ((m = n(/A bag holds (\d+) kg of flour\. (\d+) cakes are baked, each using (\d+) g/))) return m[0] * 1000 - m[1] * m[2];
+  if ((m = n(/A theatre has (\d+) seats\. (\d+)⁄(\d+) of them are sold in the morning, and (\d+) more/))) return m[0] - (m[0] / m[2]) * m[1] - m[3];
+  if ((m = n(/for (\d+) minutes every day from Monday to Friday, and (\d+) minutes on Saturday\. How many more minutes does \w+ need to reach (\d+) hours/))) return m[2] * 60 - 5 * m[0] - m[1];
+  if ((m = n(/cost £([\d.]+) for an adult and £(\d+) for a child\. (\d+) adults? and (\d+) children go, and they pay with £(\d+)\./))) return Math.round((m[4] - m[0] * m[2] - m[1] * m[3]) * 100) / 100;
+  if ((m = n(/A coat costs £(\d+)\. In the sale it has (\d+)% off, and then a £(\d+) voucher/))) return m[0] - (m[0] * m[1]) / 100 - m[2];
+  if ((m = n(/uses (\d+) g of flour for each person\. Flour comes in (\d+) g bags\. How many bags are needed to make bread for (\d+) people/))) { let bags = 0; while (bags * m[1] < m[0] * m[2]) bags++; return bags; }
+  if ((m = n(/In a class of (\d+) children, there are (\d+) boys? for every (\d+) girls\. 1⁄(\d+) of the girls/))) return ((m[0] / (m[1] + m[2])) * m[2]) / m[3];
+  if ((m = n(/saves £(\d+) a week for (\d+) weeks, then spends (\d+)% of the savings/))) return m[0] * m[1] * (1 - m[2] / 100);
+  throw new Error(`No second way for: ${q.prompt}`);
+}
+
+function thinkAnswer(q) {
+  const [, steps, end] = q.prompt.match(/^I think of a number\. I (.+)\. The answer is (\d+)\./);
+  const ops = steps.replace(", then ", ", ").split(", ").map((w) => {
+    let m;
+    if ((m = w.match(/^add (\d+)$/))) return (v) => v + +m[1];
+    if ((m = w.match(/^take away (\d+)$/))) return (v) => v - +m[1];
+    if ((m = w.match(/^multiply it by (\d+)$/))) return (v) => v * +m[1];
+    if ((m = w.match(/^divide it by (\d+)$/))) return (v) => v / +m[1];
+    if (w === "double it") return (v) => v * 2;
+    if (w === "halve it") return (v) => v / 2;
+    throw new Error(`Unknown step: ${w}`);
+  });
+  // Try every starting number and follow the steps forwards.
+  for (let v = 0; v <= 1000; v++) if (ops.reduce((x, f) => f(x), v) === +end) return v;
+  return null;
+}
+
+// The truth of each "always, sometimes or never" statement, decided here from the statement's own words.
+function reasoningAnswer(q) {
+  const t = q.prompt.replace(/^“|” Is this always, sometimes or never true\?$/g, "");
+  const A = "Always true", S = "Sometimes true", N = "Never true";
+  let m;
+  if ((m = t.match(/^A multiple of (\d+), like (\d+), is also a multiple of (\d+)\.$/))) return +m[1] % +m[3] === 0 ? A : S;
+  if ((m = t.match(/^A multiple of (\d+), like \d+, is a factor of \d+\.$/))) return S;
+  const table = [
+    [/^Adding two odd numbers/, A], [/^Adding an odd number and an even number/, N], [/^Adding two even numbers.+4 times table/, S],
+    [/^A number in the 10 times table.+5 times table/, A], [/^A number in the 5 times table.+10 times table/, S], [/^A number in the 4 times table.+odd/, N],
+    [/^A 3-digit number/, A], [/^Adding 10 to a number/, N], [/^When you multiply two whole numbers/, S], [/^Multiplying two odd numbers/, A],
+    [/^The digits of a number in the 9 times table/, A], [/^A rectangle/, A], [/^A quadrilateral/, S], [/by 1 makes it bigger/, N],
+    [/^A prime number/, S], [/^A square number.+odd number of factors/, A], [/^Adding two prime numbers/, S], [/top number is bigger than its bottom number/, A],
+    [/^Multiplying a number by 10.+one place to the left/, A], [/^A number ending in 5.+prime/, S], [/^A whole number ending in 0/, A],
+    [/2n is even/, A], [/3n is bigger than n \+ 3/, S], [/two obtuse angles/, N], [/^An isosceles triangle.+right angle/, S],
+    [/by 10%, then decreasing the answer by 10%/, N], [/gives less than the amount you started with/, A], [/^The mean of a set of numbers/, S], [/^Halving a number.+doubling/, A],
+  ];
+  const hit = table.find(([re]) => re.test(t));
+  if (!hit) throw new Error(`No second way for: ${t}`);
+  return hit[1];
+}
+
 const SECOND_WAY = {
   "y3-pv-counting": missingInSequence,
   "y3-pv-more-less": moreLess,
@@ -1359,6 +1421,46 @@ const SECOND_WAY = {
     const [, m, n] = q.prompt.match(/has (\d+) .+ and (\d+) /).map(Number);
     return m * n;
   },
+  // Problem solving
+  "y3-ps-multi-step": (q) => multiStepAnswer(q),
+  "y4-ps-multi-step": (q) => multiStepAnswer(q),
+  "y5-ps-multi-step": (q) => multiStepAnswer(q),
+  "y6-ps-multi-step": (q) => multiStepAnswer(q),
+  "y3-ps-missing-digits": (q) => {
+    // Try every pair of digits and keep the one that makes the sum true. There must be exactly one.
+    const [, x, op, y, r] = q.prompt.replace(/ /g, " ").match(/^(\S+) ([+−]) (\S+) = (\d+)\./);
+    const fits = [];
+    for (let t = 0; t <= 9; t++) for (let s = 1; s <= 9; s++) {
+      const X = Number(x.replace("▲", t)), Y = Number(y.replace("■", s));
+      if ((op === "+" ? X + Y : X - Y) === Number(r)) fits.push({ x: t, y: s });
+    }
+    assert.equal(fits.length, 1, `${q.prompt}: the puzzle must have exactly one answer`);
+    return fits[0];
+  },
+  "y5-ps-missing-digits": (q) => {
+    const [, l, r, p] = q.prompt.replace(/ /g, " ").match(/^(\S+) × (\S+) = ([\d,]+)\./);
+    const fits = [];
+    for (let g = 0; g <= 9; g++) {
+      const [a, b] = [l, r].map((v) => v.replace("■", g));
+      if ([a, b].some((v) => v.length > 1 && v.startsWith("0"))) continue;
+      if (Number(a) * Number(b) === num(p)) fits.push(g);
+    }
+    assert.equal(fits.length, 1, `${q.prompt}: the puzzle must have exactly one answer`);
+    return fits[0];
+  },
+  "y4-ps-work-backwards": (q) => thinkAnswer(q),
+  "y6-ps-work-backwards": (q) => {
+    const spent = q.prompt.match(/spends (half|a third|a quarter) of their money on .+?, then £(\d+) on lunch, and has £(\d+) left\./);
+    if (!spent) return thinkAnswer(q);
+    const part = { half: 2, "a third": 3, "a quarter": 4 }[spent[1]];
+    // Try every starting amount and follow the story forwards.
+    for (let m = 1; m <= 500; m++) if (m - m / part - +spent[2] === +spent[3]) return m;
+    return null;
+  },
+  "y3-ps-reasoning": (q) => reasoningAnswer(q),
+  "y4-ps-reasoning": (q) => reasoningAnswer(q),
+  "y5-ps-reasoning": (q) => reasoningAnswer(q),
+  "y6-ps-reasoning": (q) => reasoningAnswer(q),
 };
 
 test("every skill has a second way of checking its answers", () => {
