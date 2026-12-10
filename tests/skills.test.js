@@ -468,6 +468,49 @@ function foldsToCube(cells) {
 }
 const NET_FACES = { "square-based pyramid": "square-based pyramid", "triangular prism": "triangular prism", "triangular-based pyramid": "triangular-based pyramid", cuboid: "cuboid" };
 
+
+/* ---------- Statistics, read from the chart or table on screen ---------- */
+
+/** The data a picture shows: { label: value } from a chart, or from a table's rows. */
+function shownData(pic) {
+  if (pic.kind === "table") return Object.fromEntries(pic.rows.map((r) => [r[0], r[1]]));
+  return Object.fromEntries(pic.labels.map((l, i) => [l, pic.values[i]]));
+}
+const itemIn = (q) => {
+  const m = q.prompt.match(/chose (.+?)\?$/) ?? q.prompt.match(/did (.+) read\?$/) ?? q.prompt.match(/how many (.+) were seen\?$/) ?? q.prompt.match(/bar for (.+) show\?$/);
+  const labels = Object.keys(shownData(q.picture));
+  return labels.find((l) => l.toLowerCase() === m[1].toLowerCase());
+};
+const CONTINUOUS_TEST = ["temperature", "height", "how long it takes", "mass", "amount of water"];
+
+
+function statQuestion(q) {
+  const d = shownData(q.picture);
+  const p = q.prompt;
+  let m;
+  if ((m = p.match(/How many more \w+ chose (.+) than (.+) and (.+) put together\?$/))) return d[m[1]] - d[m[2]] - d[m[3]];
+  if ((m = p.match(/How many more \w+ chose (.+) than (.+)\?$/))) return d[m[1]] - d[m[2]];
+  if ((m = p.match(/How many fewer \w+ chose (.+) than (.+)\?$/))) return d[m[2]] - d[m[1]];
+  if ((m = p.match(/chose (.+) or (.+) altogether\?$/))) return d[m[1]] + d[m[2]];
+  if (/are shown altogether\?$/.test(p)) return Object.values(d).reduce((a, b) => a + b, 0);
+  assert.fail(`no reading for: ${p}`);
+}
+function timeGraphAnswer(q) {
+  const { labels, values } = q.picture;
+  const p = q.prompt;
+  let m;
+  if ((m = p.match(/^What was the .+? at (.+)\?$/))) return values[labels.indexOf(m[1])];
+  if (/highest\?$/.test(p)) return labels[values.indexOf(Math.max(...values))];
+  if ((m = p.match(/^At (.+), how much more was the .+ for (.+) than for (.+)\?$/))) {
+    const i = labels.indexOf(m[1]);
+    const [s0, s1] = q.picture.series;
+    const v = { [s0]: values[0][i], [s1]: values[1][i] };
+    return v[m[2]] - v[m[3]];
+  }
+  m = p.match(/between (.+) and (.+)\?$/);
+  return Math.abs(values[labels.indexOf(m[2])] - values[labels.indexOf(m[1])]);
+}
+
 // The second way of working out each answer, read only from what's on screen.
 const SECOND_WAY = {
   "y3-pv-counting": missingInSequence,
@@ -1127,6 +1170,57 @@ const SECOND_WAY = {
     for (const [, k, d] of q.prompt.matchAll(/(\d+) (right|left|up|down)/g)) ({ right: () => (x += Number(k)), left: () => (x -= Number(k)), up: () => (y += Number(k)), down: () => (y -= Number(k)) })[d]();
     return { x, y };
   },
+  "y3-st-pictograms": (q) => shownData(q.picture)[itemIn(q)],
+  "y3-st-bar-charts": (q) => shownData(q.picture)[itemIn(q)],
+  "y3-st-present": (q) => {
+    const table = Object.fromEntries(q.picture.table.rows.map((r) => [r[0], r[1]]));
+    const wrong = q.picture.labels.filter((l, i) => q.picture.values[i] !== table[l]);
+    assert.equal(wrong.length, 1, `${q.prompt}: exactly one bar should be wrong`);
+    return wrong[0];
+  },
+  "y3-st-questions": (q) => statQuestion(q),
+  "y4-st-problems": (q) => statQuestion(q),
+  "y4-st-time-graphs": (q) => timeGraphAnswer(q),
+  "y5-st-line-graphs": (q) => timeGraphAnswer(q),
+  "y4-st-graph-choice": (q) => {
+    if (/Which of these is continuous data/.test(q.prompt)) return optionWhere(q, (v) => CONTINUOUS_TEST.some((c) => v.includes(c)));
+    return "A time graph (line graph)";
+  },
+  "y5-st-tables": (q) => {
+    const rows = q.picture.rows;
+    const gap = rows.find((r) => r.includes("?"));
+    if (gap) { const nums = gap.slice(1, -1).filter((v) => v !== "?"); return gap[gap.length - 1] - nums.reduce((a, b) => a + b, 0); }
+    const vals = rows.map((r) => r[1]).sort((a, b) => b - a);
+    return vals[0] - vals[1];
+  },
+  "y6-st-pie-charts": (q) => {
+    const data = shownData(q.picture);
+    const sum = Object.values(data).reduce((a, b) => a + b, 0);
+    const item = Object.keys(data).find((l) => q.prompt.endsWith(`chose ${l}?`));
+    const part = data[item];
+    if (q.input === "fraction") return { w: 0, n: part, d: sum };
+    if (q.percent) return (100 * part) / sum;
+    const total = Number(q.prompt.match(/^(\d+) /)[1]);
+    return (total * part) / sum;
+  },
+  "y6-st-line-graphs": (q) => {
+    const { labels, values } = q.picture;
+    const num = (t) => Number(String(t).replace(/[£€,]/g, ""));
+    const m = q.prompt.match(/How much is (.+?) in /)[1];
+    const amount = num(m.split(" ")[0]);
+    const xi = labels.findIndex((l) => num(l) === amount);
+    const yi = values.findIndex((v) => v === amount);
+    // Which axis did the amount come from? Its unit says.
+    // Which axis did the amount come from? The unit it's turned into says: the bottom axis's unit means read down.
+    const bottomUnit = { "kilometres to miles": "km", "pounds to euros": "pounds", "litres to pints": "litres", "kilograms to pounds": "kg", "centimetres to inches": "cm" }[q.picture.heading.replace("Converting ", "")];
+    return q.prompt.endsWith(`in ${bottomUnit}?`) ? num(labels[yi]) : values[xi];
+  },
+  "y6-st-mean": (q) => {
+    const all = q.prompt.match(/scored ([\d, ]+) in (\d+) games/);
+    if (all) { const v = all[1].split(", ").map(Number); assert.equal(v.length, Number(all[2])); return v.reduce((a, b) => a + b, 0) / v.length; }
+    const [, n, m, rest] = q.prompt.match(/mean of (\d+) numbers is (\d+)\. \d+ of the numbers are ([\d, ]+)\./);
+    return Number(n) * Number(m) - rest.split(", ").map(Number).reduce((a, b) => a + b, 0);
+  },
   "y6-fr-fdp": (q) => {
     if (q.input === "order") {
       const value = (label) => (label.endsWith("%") ? Number(label.slice(0, -1)) / 100 : label.includes("⁄") ? fracNum(label) : Number(label));
@@ -1185,6 +1279,11 @@ for (const s of SKILLS) {
       assert.ok(q.steps.length >= 2, `${where}: the worked method needs at least two steps`);
       if (q.input === "number") assert.ok(q.steps.join(" ").includes(fmt(q.answer)), `${where}: the worked method should reach the answer`);
       if (q.input === "fraction") assert.ok(q.steps.join(" ").includes(fmtFrac(q.answer)), `${where}: the worked method should reach the answer`);
+      if (q.picture?.kind === "chart") {
+        const svg = picture(q.picture).replace(/<table class="sr-only">[\s\S]*?<\/table>/, "");
+        assert.ok(!/aria-label="[^"]*\d/.test(svg), `${where}: the chart's name mustn't give a value away`);
+        assert.ok(!/data-tip=/.test(svg), `${where}: the chart mustn't carry tooltips`);
+      }
       if (q.input === "coord") assert.ok(q.steps.join(" ").includes(`(${fmt(q.answer.x)}, ${fmt(q.answer.y)})`), `${where}: the worked method should reach the answer`);
       if (q.input === "coord" && (q.answer.x < 0 || q.answer.y < 0)) assert.ok(q.keys?.includes("−"), `${where}: negative coordinates need the minus key`);
       if (q.input === "time") assert.ok(q.steps.join(" ").includes(fmtTime(q.answer, q.clock === "24" ? "24" : "12")), `${where}: the worked method should reach the answer`);

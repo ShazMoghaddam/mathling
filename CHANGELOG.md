@@ -1,5 +1,29 @@
 # Changelog
 
+## v0.13.0 (2026-12-10)
+
+**Statistics for Years 3 to 6: 12 skills**, each quoting its statement from the DfE programmes of study word for word.
+Statistics is now complete for Years 3 to 6, and Mathling has 187 skills.
+
+- **Year 3:** reading pictograms with whole and half symbols, reading scaled bar charts, presenting data by spotting
+  the bar drawn wrong, and one-step and two-step questions using bar charts, pictograms and tables.
+- **Year 4:** reading time graphs, choosing between a bar chart and a time graph for discrete or continuous data, and
+  comparison, sum and difference problems.
+- **Year 5:** line graphs, including two lines on one graph, and two-way and frequency tables with a missing number.
+- **Year 6:** pie charts as numbers, fractions and percentages, conversion graphs, and the mean, including a missing
+  number from a given mean.
+- **Every chart is drawn with [Bezel Charts](https://github.com/ShazMoghaddam/bezel-charts) 1.16.1**, copied into
+  `assets/js/vendor/` so the app still needs no build step and works offline. Its hide-values option keeps numbers off
+  the bars and out of tooltips, since reading the chart is the skill. Bezel Charts gained axes, scale steps, hide-values,
+  pie charts and pictograms for this release, and 1.16.1 fixed a stray square Chrome drew under some pie charts.
+- **A hidden data table for screen readers** sits with every chart, except where it would give the answer away.
+- **New slips spotted and explained**, including counting pictogram symbols without using the key, counting gridlines
+  instead of reading the scale, reading the wrong axis on a conversion graph, thinking every pie slice is the same
+  size, mixing up discrete and continuous data, and forgetting to divide when finding the mean.
+- The README's "Decisions, and why" explains the charts, the screen-reader tables and spotting the wrong bar.
+- The layout check now allows for pictures whose viewBox doesn't start at 0, 0.
+- 242 tests, with every new skill checked over 3,000 questions against a second, separate working-out.
+
 ## v0.12.0 (2026-12-09)
 
 **Shape and angles for Years 5 and 6: 15 skills**, each quoting its statement from the DfE programmes of study word

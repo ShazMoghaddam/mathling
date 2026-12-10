@@ -3,6 +3,7 @@
 
 import { fmt } from "./engine.js";
 import { SHAPES, rotatePoints, centre, cornerAngles, sideLengths } from "./shapes.js";
+import { toSVG } from "./vendor/bezel-charts.js";
 
 const PLACES = ["Millions", "Hundred thousands", "Ten thousands", "Thousands", "Hundreds", "Tens", "Ones"];
 // Wide charts use the short headings children see in school: M, HTh, TTh, Th, H, T, O.
@@ -42,6 +43,8 @@ export function picture(p) {
   if (p.kind === "corners") return corners(p);
   if (p.kind === "net") return net(p);
   if (p.kind === "circle") return circleParts(p);
+  if (p.kind === "chart") return chart(p);
+  if (p.kind === "table") return dataTable(p);
   return "";
 }
 
@@ -619,4 +622,51 @@ function circleParts({ show, label = "" }) {
       <circle class="disc" cx="${C[0]}" cy="${C[1]}" r="${R}"/><circle class="pin" cx="${C[0]}" cy="${C[1]}" r="3.5"/>${part}
       ${label ? `<text x="${lx}" y="${ly}" text-anchor="${show === "circumference" ? "start" : "middle"}">${label}</text>` : ""}
     </svg></figure>`;
+}
+
+/* ---------- Statistics: charts drawn by Bezel Charts ---------- */
+
+/** One bold colour per bar or row, from Bezel Charts' palettes, so the bars are easy to tell apart. */
+const CHART_COLOURS = { light: ["#6E70F0", "#E2508C", "#16A884", "#D99A0E", "#2F8FE0", "#EE6431"], dark: ["#9FA1FF", "#F675A8", "#5EE6C8", "#FFC857", "#7CC4FF", "#FF8A5B"] };
+const pageTheme = () => (typeof document !== "undefined" && document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+
+/** A data table: a header row, then one row per item. A "?" cell is one to work out. */
+function dataTable({ head, rows, caption }) {
+  return `<figure class="pic table-pic"><table class="data-table">${caption ? `<caption>${caption}</caption>` : ""}
+      <thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead>
+      <tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i === 0 ? `<th scope="row">${c}</th>` : `<td>${typeof c === "number" ? fmt(c) : c}</td>`)).join("")}</tr>`).join("")}</tbody>
+    </table></figure>`;
+}
+
+/**
+ * A chart from Bezel Charts: bars, line, pie or pictogram, with hide-values on, so no number on the chart gives the
+ * answer away. Only the scale shows: axis numbers, gridlines and the pictogram's key. Screen readers get the same
+ * data as a table instead, since reading a picture they can't see isn't the skill being practised.
+ * Pass table: { head, rows } to show a data table above the chart too.
+ */
+function chart({ type, values, labels, series = [], step, per, keyLabel, heading, icon, zero = true, table, srTable = true }) {
+  const theme = pageTheme();
+  const palette = CHART_COLOURS[theme];
+  const multi = Array.isArray(values[0]);
+  const opts = {
+    values: multi ? values.map((v) => v.join(",")).join("|") : values.join(","),
+    labels: labels.join(","),
+    theme, frame: "none", hideValues: true, static: true, width: 300,
+  };
+  // The title is drawn by Mathling, not the chart, so a long one wraps instead of running off the edge.
+  if (series.length) opts.series = series.join(",");
+  if (step) opts.step = step;
+  if (type === "bars") { opts.axis = true; opts.highlight = "none"; opts.color = multi ? palette.slice(0, values.length).join(",") : labels.map((_, i) => palette[i % palette.length]).join(","); }
+  if (type === "line") { opts.straight = true; opts.markers = multi ? true : "circle"; opts.fill = "none"; if (zero) opts.zero = true; if (multi) opts.dash = true; }
+  if (type === "pie") opts.color = labels.map((_, i) => palette[i % palette.length]).join(",");
+  if (type === "pictogram") { opts.per = per; if (keyLabel) opts.keyLabel = keyLabel; if (icon) opts.icon = icon; opts.color = labels.map((_, i) => palette[i % palette.length]).join(","); }
+  // Mathling's rounder font is a touch taller and wider than the chart's own, so a small margin
+  // round the edge keeps the top and widest axis numbers inside the picture.
+  const svg = toSVG(type, opts)
+    .replace("<svg ", '<svg class="bz" ')
+    .replace(/viewBox="0 0 ([\d.]+) ([\d.]+)" width="[\d.]+" height="[\d.]+"/,
+      (_, w, h) => `viewBox="-8 -8 ${+w + 16} ${+h + 16}" width="${+w + 16}" height="${+h + 16}"`);
+  const rows = multi ? labels.map((l, i) => [l, ...values.map((v) => v[i])]) : labels.map((l, i) => [l, values[i]]);
+  const sr = srTable ? `<table class="sr-only"><caption>The chart's data</caption><thead><tr><th scope="col">${type === "line" ? "Time" : "Item"}</th>${multi ? series.map((s) => `<th scope="col">${s}</th>`).join("") : `<th scope="col">Value</th>`}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${fmt(c)}</td>` : `<th scope="row">${c}</th>`)).join("")}</tr>`).join("")}</tbody></table>` : "";
+  return `${table ? dataTable(table) : ""}<figure class="pic chart-pic">${heading ? `<figcaption class="chart-title">${heading}</figcaption>` : ""}${svg}${sr}</figure>`;
 }
