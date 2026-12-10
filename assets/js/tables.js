@@ -108,7 +108,7 @@ function picker(ctx) {
           </section>` : ""}
         <ul class="tt-grid" role="list">
           ${ALL_TABLES.map(tile).join("")}
-          <li><button class="tt mixed" data-play="mixed" aria-label="Mixed tables"><span class="tt-num">Mixed</span><span class="tt-sub">All your tables</span></button></li>
+          <li><button class="tt mixed" data-play="mixed"><span class="tt-num">Mixed</span><span class="tt-sub">All your tables</span></button></li>
         </ul>
         ${player.year === 3 ? `<p class="note small">In Year 3 you learn the 3, 4 and 8 times tables, building on the 2s, 5s and 10s. The others are there when you're ready.</p>` : ""}
         ${player.year >= 4 ? `
