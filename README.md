@@ -23,6 +23,15 @@ leaves the device.
 > and ratio and algebra for Year 6, with a Times tables screen: 210+ skills. See [every skill](docs/skills.md) and
 > [how it's made accessible](docs/accessibility.md).
 
+## See it in a minute
+
+A one-minute film about Mathling and its sibling, [Hunchy](https://shazmoghaddam.github.io/hunchy/), made in code
+with [Bezel Film](https://github.com/ShazMoghaddam/bezel-film), my open-source toolkit for short films. The numbers in
+it: 210+ skills across 9 strands, and every skill tested over 3,000 generated questions
+([how the maths is checked](#how-the-maths-is-checked)).
+
+https://github.com/user-attachments/assets/656e5bb9-c4fa-431e-a8a0-3764fe7b06d9
+
 ## How it helps children learn
 
 | When the answer is... | Mathling shows |
