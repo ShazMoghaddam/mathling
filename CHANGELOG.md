@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **A one-minute film in the README** about Mathling and Hunchy, made in code with
+  [Bezel Film](https://github.com/ShazMoghaddam/bezel-film).
+
 ## v1.0.0 (2026-12-10)
 
 **Mathling 1.0: the whole Key Stage 2 curriculum, Years 3 to 6, checked for accessibility.** 210+ skills across 9
